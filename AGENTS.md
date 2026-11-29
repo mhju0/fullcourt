@@ -2,6 +2,9 @@
 NBA rest-advantage analytics (Next.js 16, Postgres/Supabase, Python pipelines). Full rule text: docs/agent-notes.md.
 Evidence order: source/tests, Git, docs/DECISIONS.md, docs/ROADMAP.md, historical Claude material. Log decisions in DECISIONS.md, roadmap changes in ROADMAP.md.
 
+Execution: CLOUD-OK
+UI checks in the cloud: headless Playwright against a dev server inside the VM, or the PR preview URL; never the owner's Chrome.
+
 ## Layout
 - `src/` app, `src/lib/` helpers (db/schema.ts, fatigue.ts, queries.ts, api-route.ts); `e2e/` Playwright specs
 - `scripts/` pipelines, checks, tests; `ml/` fatigue modeling; `drizzle/` manual SQL records
