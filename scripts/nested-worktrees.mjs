@@ -3,8 +3,8 @@
 // source, so scanning it reports its errors and duplicate declarations as if they were ours.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
-import ts from "typescript";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 
@@ -20,12 +20,14 @@ export function nestedWorktrees(root = repoRoot) {
     return [];
   }
   return out
-    .split("\0")
-    .filter((line) => line.startsWith("worktree "))
-    .map((line) => path.relative(root, line.slice("worktree ".length)))
+    .split("\0\0")
+    .map((record) => record.split("\0"))
+    .filter(([first, ...fields]) => first.startsWith("worktree ") && !fields.some((field) => field.startsWith("prunable ")))
+    .map(([first]) => path.relative(root, first.slice("worktree ".length)))
     .map((rel) => rel.split(path.sep).join("/"))
     .filter((rel) => rel && rel !== ".." && !rel.startsWith("../") && !path.isAbsolute(rel))
-    .filter((rel) => rel !== ".local" && !rel.startsWith(".local/"));
+    .filter((rel) => rel !== ".local" && !rel.startsWith(".local/"))
+    .filter((rel) => fs.lstatSync(path.join(root, rel, ".git"), { throwIfNoEntry: false })?.isFile());
 }
 
 /**
@@ -40,6 +42,7 @@ export function worktreeFreeTsconfig(root = repoRoot) {
   if (wildcardPath) {
     throw new Error(`TypeScript cannot exclude ${JSON.stringify(wildcardPath)} literally. Keep worktrees under .local/worktrees/.`);
   }
+  const ts = createRequire(import.meta.url)("typescript");
   const base = ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile);
   if (base.error) throw new Error(ts.flattenDiagnosticMessageText(base.error.messageText, "\n"));
   const dir = path.join(root, "node_modules", ".cache", "fullcourt-typecheck");
