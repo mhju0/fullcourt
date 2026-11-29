@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import { nestedWorktrees } from "./scripts/nested-worktrees.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -27,6 +28,8 @@ const eslintConfig = defineConfig([
     "docs/reports/**",
     // Local worktrees, archives and scratch, gitignored (AGENTS.md).
     ".local/**",
+    // Git worktrees checked out anywhere else inside the repo folder, found at run time.
+    ...nestedWorktrees().map((dir) => `${dir}/**`),
   ]),
 ]);
 

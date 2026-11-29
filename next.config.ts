@@ -3,6 +3,7 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { worktreeFreeTsconfig } from "./scripts/nested-worktrees.mjs";
 
 // Content-Security-Policy. The app is a read-only dashboard with no user-authored
 // HTML, so 'unsafe-inline' for script/style (required by Next's hydration bootstrap
@@ -79,6 +80,12 @@ const nextConfig: NextConfig = {
 export default function config(phase: string): NextConfig {
   if (phase !== PHASE_PRODUCTION_BUILD) return nextConfig;
 
+  // A git worktree nested in the repo folder would be type-checked as part of this app.
+  const tsconfigPath = worktreeFreeTsconfig();
+  const buildConfig: NextConfig = tsconfigPath
+    ? { ...nextConfig, typescript: { ...nextConfig.typescript, tsconfigPath } }
+    : nextConfig;
+
   const authToken = process.env.SENTRY_AUTH_TOKEN?.trim();
   const isVercelDeployment = ["production", "preview"].includes(
     process.env.VERCEL_ENV ?? "",
@@ -88,10 +95,10 @@ export default function config(phase: string): NextConfig {
       throw new Error("SENTRY_AUTH_TOKEN is required for Vercel source-map uploads.");
     }
     console.info("Sentry source-map upload skipped: SENTRY_AUTH_TOKEN is unset (local/CI build).");
-    return nextConfig;
+    return buildConfig;
   }
 
-  const sentryConfig = withSentryConfig({ ...nextConfig, experimental: { ...nextConfig.experimental }, compiler: { ...nextConfig.compiler } }, {
+  const sentryConfig = withSentryConfig({ ...buildConfig, experimental: { ...buildConfig.experimental }, compiler: { ...buildConfig.compiler } }, {
     org: "michael-ju-46",
     project: "javascript-nextjs",
     authToken,
