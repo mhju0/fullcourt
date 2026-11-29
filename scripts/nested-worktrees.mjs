@@ -27,7 +27,14 @@ export function nestedWorktrees(root = repoRoot) {
     .map((rel) => rel.split(path.sep).join("/"))
     .filter((rel) => rel && rel !== ".." && !rel.startsWith("../") && !path.isAbsolute(rel))
     .filter((rel) => rel !== ".local" && !rel.startsWith(".local/"))
-    .filter((rel) => fs.statSync(path.join(root, rel, ".git"), { throwIfNoEntry: false })?.isFile());
+    .filter((rel) => {
+      try {
+        return fs.lstatSync(path.join(root, rel, ".git"), { throwIfNoEntry: false })?.isFile();
+      } catch (error) {
+        if (error.code === "ENOTDIR" || error.code === "ELOOP") return false;
+        throw error;
+      }
+    });
 }
 
 /**
