@@ -12,7 +12,7 @@ const repoRoot = path.resolve(import.meta.dirname, "..");
 export function nestedWorktrees(root = repoRoot) {
   let out;
   try {
-    out = execFileSync("git", ["-C", root, "worktree", "list", "--porcelain"], {
+    out = execFileSync("git", ["-C", root, "worktree", "list", "--porcelain", "-z"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     });
@@ -20,11 +20,12 @@ export function nestedWorktrees(root = repoRoot) {
     return [];
   }
   return out
-    .split("\n")
+    .split("\0")
     .filter((line) => line.startsWith("worktree "))
     .map((line) => path.relative(root, line.slice("worktree ".length)))
-    .filter((rel) => rel && !rel.startsWith("..") && !path.isAbsolute(rel))
-    .map((rel) => rel.split(path.sep).join("/"));
+    .map((rel) => rel.split(path.sep).join("/"))
+    .filter((rel) => rel && rel !== ".." && !rel.startsWith("../") && !path.isAbsolute(rel))
+    .filter((rel) => rel !== ".local" && !rel.startsWith(".local/"));
 }
 
 /**
@@ -35,6 +36,10 @@ export function nestedWorktrees(root = repoRoot) {
 export function worktreeFreeTsconfig(root = repoRoot) {
   const nested = nestedWorktrees(root);
   if (nested.length === 0) return null;
+  const wildcardPath = nested.find((dir) => /[*?]/.test(dir));
+  if (wildcardPath) {
+    throw new Error(`TypeScript cannot exclude ${JSON.stringify(wildcardPath)} literally. Keep worktrees under .local/worktrees/.`);
+  }
   const base = ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile);
   if (base.error) throw new Error(ts.flattenDiagnosticMessageText(base.error.messageText, "\n"));
   const dir = path.join(root, "node_modules", ".cache", "fullcourt-typecheck");

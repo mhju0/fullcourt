@@ -29,7 +29,7 @@ const eslintConfig = defineConfig([
     // Local worktrees, archives and scratch, gitignored (AGENTS.md).
     ".local/**",
     // Git worktrees checked out anywhere else inside the repo folder, found at run time.
-    ...nestedWorktrees().map((dir) => `${dir}/**`),
+    ...nestedWorktrees().map((dir) => `${dir.replace(/[\\*?[\]{}()!+@]/g, "\\$&")}/**`),
   ]),
 ]);
 
