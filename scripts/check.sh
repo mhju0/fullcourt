@@ -27,6 +27,8 @@ trap 'rc=$?; [ "$rc" -eq 0 ] || echo "GATE: FAIL"' EXIT
 py=python
 command -v python >/dev/null 2>&1 || py=python3
 
+heavy() { h="$HOME/.agents/bin/heavy"; if [ -x "$h" ]; then "$h" "$@"; else shift; [ "${1-}" = -- ] && shift; "$@"; fi; }
+
 step() {
   echo "==> $*"
   "$@"
@@ -56,7 +58,7 @@ run_checks() {
 }
 
 run_browser() {
-  step pnpm exec playwright test --config playwright.smoke.config.ts
+  step heavy browser -- pnpm exec playwright test --config playwright.smoke.config.ts
 }
 
 case "$part" in
