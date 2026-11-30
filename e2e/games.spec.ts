@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { GameResponse } from "../src/types";
 
 test.describe("Games page", () => {
   test("leads with the thesis, and loads the season control and month tabs", async ({ page }) => {
@@ -354,19 +355,24 @@ test.describe("game status from the clock", () => {
   const unplayed = async (page: import("@playwright/test").Page) => {
     await page.route("**/api/games/2026-10-20", async (route) => {
       const res = await route.fetch();
-      const body = (await res.json()) as { data: Record<string, unknown>[] };
-      body.data = body.data.map((g) => ({ ...g, status: "scheduled", homeScore: null, awayScore: null }));
+      const body = (await res.json()) as { data: GameResponse[] };
+      body.data = body.data.map((game) => {
+        const tip = game.awayTeam.abbreviation === "OKC" && game.homeTeam.abbreviation === "SAS"
+          ? { tipOffEt: "9:50 PM ET", tipOffUtc: "2026-10-21T01:50:00.000Z" }
+          : {};
+        return { ...game, ...tip, status: "scheduled", homeScore: null, awayScore: null };
+      });
       await route.fulfill({ response: res, json: body });
     });
   };
-  // Rows come in tip-off order: BOS at DET 3:00 PM, PHI at NYK 7:00 PM, OKC at SAS 9:30 PM.
+  // Rows come in tip-off order: BOS at DET 3:00 PM, PHI at NYK 7:00 PM, OKC at SAS 9:50 PM.
   const status = (page: import("@playwright/test").Page, row: number) =>
     page.locator(".fc-game-grid").nth(row).locator(".fc-game-status");
 
   for (const width of [1280, 390]) {
     test(`an evening slate shows each phase at one row height at ${width}px`, async ({ page }) => {
       // 7:30 PM ET on opening night: the 3 PM game is over, the 7 PM game is being played,
-      // the 9:30 PM game has not tipped.
+      // the 9:50 PM game has not tipped.
       await page.clock.setFixedTime(new Date("2026-10-20T23:30:00Z"));
       await page.setViewportSize({ width, height: 900 });
       await unplayed(page);
@@ -377,7 +383,7 @@ test.describe("game status from the clock", () => {
       // The top line is the state and the bottom line is the data, in every state.
       await expect(status(page, 0)).toHaveText(/PENDING\s*3:00 PM ET/);
       await expect(status(page, 1)).toHaveText(/LIVE\s*7:00 PM ET/);
-      await expect(status(page, 2)).toHaveText("9:30 PM ET");
+      await expect(status(page, 2)).toHaveText("9:50 PM ET");
       await expect(page.locator(".fc-game-status").filter({ hasText: "FINAL" })).toHaveCount(0);
 
       // LIVE is a label only: the dot is still and the row carries no tint, so the accent
@@ -390,7 +396,7 @@ test.describe("game status from the clock", () => {
       // A button's name replaces its contents for a screen reader, so the state is in the name.
       await expect(rows.nth(0)).toHaveAccessibleName(/^Expand .* at .*, result pending, on 2026-10-20 game details$/);
       await expect(live).toHaveAccessibleName(/^Expand .* at .*, live, on 2026-10-20 game details$/);
-      await expect(rows.nth(2)).toHaveAccessibleName(/^Expand [^,]* on 2026-10-20 game details$/);
+      await expect(rows.nth(2)).toHaveAccessibleName(/^Expand Thunder(?: \([^)]*\))? at Spurs(?: \([^)]*\))? on 2026-10-20 game details$/);
 
       const heights = await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
       expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
@@ -407,7 +413,7 @@ test.describe("game status from the clock", () => {
   });
 
   test("the board stays on the game day past midnight ET and moves on at 6 AM", async ({ page }) => {
-    // 12:30 AM ET on Oct 21: the 9:30 PM game is still being played.
+    // 12:30 AM ET on Oct 21: the 9:50 PM game is still being played.
     await page.clock.setFixedTime(new Date("2026-10-21T04:30:00Z"));
     await unplayed(page);
     await page.goto("/games");
