@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { GameResponse } from "../src/types";
 
 test.describe("Games page", () => {
   test("leads with the thesis, and loads the season control and month tabs", async ({ page }) => {
@@ -354,8 +355,13 @@ test.describe("game status from the clock", () => {
   const unplayed = async (page: import("@playwright/test").Page) => {
     await page.route("**/api/games/2026-10-20", async (route) => {
       const res = await route.fetch();
-      const body = (await res.json()) as { data: Record<string, unknown>[] };
-      body.data = body.data.map((g) => ({ ...g, status: "scheduled", homeScore: null, awayScore: null }));
+      const body = (await res.json()) as { data: GameResponse[] };
+      body.data = body.data.map((game) => {
+        const tip = game.awayTeam.abbreviation === "OKC" && game.homeTeam.abbreviation === "SAS"
+          ? { tipOffEt: "9:50 PM ET", tipOffUtc: "2026-10-21T01:50:00.000Z" }
+          : {};
+        return { ...game, ...tip, status: "scheduled", homeScore: null, awayScore: null };
+      });
       await route.fulfill({ response: res, json: body });
     });
   };
