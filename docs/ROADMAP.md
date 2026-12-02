@@ -187,6 +187,7 @@ The [read-only audit](research/2026-10-20-opening-quarter-travel-review.md) and 
 - Represent Austin’s actual venue independently from the Spurs’ home-court status.
 - Refresh the confirmed October 23 CHI–MIL tip change; reconcile October 24 HOU–ATL’s provider conflict.
 - Replace “Miles flown” with explicit estimated venue-distance wording; distinguish scheduled away streaks from actual time on the road.
+- Cup-window fixtures: D-160 adds the reviewed insert-only ingest and the Schedule Edge hold. Apply the 26 confirmed fixtures, then the semifinals, the quarterfinal-loser games and the Dec. 11 championship as each is confirmed, refreshing projections through Jan. 10 after every batch.
 - Recheck December after Cup assignments, including subsequent rolling travel/workload. Airport preferences and intermediate home returns remain sourced research candidates rather than verified itineraries.
 
 ### Full-season extension and itinerary evidence (2026-10-20)

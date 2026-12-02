@@ -117,6 +117,16 @@ describe("publishableGames", () => {
     expect(bodyOf("latestPlayoffPredictionSubquery")).toContain("eq(playoffSeriesPredictions.modelVersion, PLAYOFF_MODEL_VERSION)");
   });
 
+  it("withholds Cup-pending comparisons from Schedule Edge the way Games does", () => {
+    const body = bodyOf("getRegularSeasonScheduleForDisparity");
+    expect(body).toContain("getCupSchedulePending(rows");
+    expect(body).toContain("needsCupScheduleContext(");
+    // Schedule Edge compares stored rows only; passing published Games rows here would mark every side pending.
+    expect(body).not.toContain("publishedCupFatigue(");
+    expect(body).toContain("withheld || r.homeFatigueScore === null ? null");
+    expect(body).toContain("withheld || r.awayFatigueScore === null ? null");
+  });
+
   it("is the only place the predicates are written", () => {
     // A second hand-written copy is exactly how the four readers drifted. One occurrence,
     // inside the helper, makes repeating that impossible rather than merely discouraged.
