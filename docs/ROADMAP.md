@@ -138,7 +138,7 @@ released until its PR, independent review and deployment checks are complete.
 | 10 | Supabase plan | Pro for launch; owner review around November 5. |
 | 11–16 | Real finals, state sequence, rescore, evening cron, nightly writes, launch checklist | Opening-night validation, excluded. |
 | 17 | Concurrency | Bounded structural investigation completed; no production capacity guarantee or load test claimed. |
-| 18 | Odds feed | Owner excluded feeds from scope; closed. |
+| 18 | Odds feed | Owner excluded feeds from scope; closed. Reopened 2026-12-02 for offline research only (D-161); no product feed. |
 | 19 | Postponement | Explicit postponed/cancelled support shipped in PR #174; source mapping, transactional persistence and display contracts are tested. A real provider postponement remains future operational observation. |
 | 20 | Hosting limits | Read-only investigation completed; actual launch usage remains future evidence. |
 | 21 | TLS | Fresh verified TLS 1.3 connection; certificate expires January 4, 2027. Future renewal is not yet observed. |
@@ -156,7 +156,7 @@ Other decisions and limits:
   lifecycle support, current GitHub scheduler plus monitor with its timing limitation documented.
 - **Deferred by the owner:** shareable Model Results filters, additional chart keyboard actions,
   configurable Schedule column. Broader table redesign remains deferred without a measured defect.
-- **Already settled:** 12px footer notice, visible Find a page entry, no odds feed, no phone push
+- **Already settled:** 12px footer notice, visible Find a page entry, no odds feed (research-only historical lines allowed, D-161), no phone push
   or off-Mac backup. Shared stat tiles already exist.
 - **No calculation change needed:** Schedule Edge sums capped per-side date intervals. Because
   both sides require a previous game, `min(daysSince, 5) - min(oppDaysSince, 5)` equals

@@ -2522,3 +2522,15 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
   경기로 센다. 같은 저장 값을 Games는 감추고 Schedule Edge는 순위에 쓰는 불일치를 막는다.
   날짜로 계산하는 연전·3-in-4 지표와 provisional 표시는 그대로다.
   [감사 보고서](research/2026-12-02-nba-cup-fatigue-audit.md)
+
+## D-161 — 배당 데이터를 연구용으로 허용 (2026-12-02)
+
+- 소유자가 ROADMAP 18번과 D-110의 odds feed 범위 제외를 연구 한정으로 뒤집었다.
+  과거 마감 포인트 스프레드와 토털을 `ml/data/odds/`(git 제외)에 원본 그대로 보관하고,
+  휴식 우위가 시장 라인 이상의 정보를 가지는지 검증하는 데만 쓴다.
+- DB 쓰기, 일일 파이프라인, 제품 화면의 배당 표시는 이 결정에 포함되지 않는다.
+  `home_moneyline`/`away_moneyline` 컬럼은 그대로 둔다. 결과 게시와 실시간 배당 사용
+  방식은 별도 결정으로 남긴다.
+- 분석은 `ml/spread_preregistration.md`를 커밋한 뒤에만 결과와 결합한다. 비준된
+  `src/lib/fatigue.ts` 계수는 바꾸지 않는다.
+  [연구 계획](research/2026-12-02-spread-research-plan.md)
