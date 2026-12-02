@@ -1,0 +1,150 @@
+{
+  "study": "shot_mix",
+  "registered_commit": "1aea7bb8",
+  "historical_provenance": {
+    "historical_feature_sha256": "e244ab3c47ba2a4618a94f225a394fd1879198a4ff447e4ccb084d80408e7995",
+    "model_sha256": "b1d522e55855ca810a51b99ae57f7fc4d771a70432d5b6e17c395fec3e2c6c44",
+    "model_receipt_sha256": "f26240a3495a42645165b44420620aa870af3db11f29fbb5ef1c0beb0f23b6d0",
+    "current_feature_receipt": "missing",
+    "basis": "Frozen historical bytes; the current export failed fidelity. No receipt issued."
+  },
+  "discovery": {
+    "n": 19337,
+    "clusters": 2571,
+    "coef": 0.02339394180382752,
+    "se": 0.03995832029141497,
+    "ci95": [
+      -0.05492292685006185,
+      0.10171081045771689
+    ],
+    "p": 0.5582394037136272,
+    "formula": "location ~ per_five_rest + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+    "term": "per_five_rest",
+    "home_win_pct": 59.72487976418266,
+    "first_date": "2002-10-29",
+    "last_date": "2018-04-11",
+    "exposure_positive": 13353,
+    "exposure_negative": 5703,
+    "same_games_actual": {
+      "n": 19337,
+      "clusters": 2571,
+      "coef": 0.18924032861697135,
+      "se": 0.18058788157878497,
+      "ci95": [
+        -0.16470541532183144,
+        0.5431860725557741
+      ],
+      "p": 0.29467884563578095,
+      "formula": "actual ~ per_five_rest + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+      "term": "per_five_rest",
+      "home_win_pct": 59.72487976418266,
+      "first_date": "2002-10-29",
+      "last_date": "2018-04-11",
+      "exposure_positive": 13353,
+      "exposure_negative": 5703
+    },
+    "same_games_making": {
+      "n": 19337,
+      "clusters": 2571,
+      "coef": 0.1658463868131437,
+      "se": 0.18257882871505401,
+      "ci95": [
+        -0.19200154180786957,
+        0.523694315434157
+      ],
+      "p": 0.36369070758335365,
+      "formula": "making ~ per_five_rest + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+      "term": "per_five_rest",
+      "home_win_pct": 59.72487976418266,
+      "first_date": "2002-10-29",
+      "last_date": "2018-04-11",
+      "exposure_positive": 13353,
+      "exposure_negative": 5703
+    },
+    "coverage": {
+      "2002-03": {
+        "regular": 1189,
+        "both_boxes_match": 1188,
+        "attempts": 191935
+      },
+      "2003-04": {
+        "regular": 1189,
+        "both_boxes_match": 1188,
+        "attempts": 189627
+      },
+      "2004-05": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 197626
+      },
+      "2005-06": {
+        "regular": 1230,
+        "both_boxes_match": 1229,
+        "attempts": 194156
+      },
+      "2006-07": {
+        "regular": 1230,
+        "both_boxes_match": 1229,
+        "attempts": 195896
+      },
+      "2007-08": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 200501
+      },
+      "2008-09": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 199054
+      },
+      "2009-10": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 200989
+      },
+      "2010-11": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 199790
+      },
+      "2011-12": {
+        "regular": 990,
+        "both_boxes_match": 990,
+        "attempts": 161225
+      },
+      "2012-13": {
+        "regular": 1229,
+        "both_boxes_match": 1229,
+        "attempts": 201609
+      },
+      "2013-14": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 204172
+      },
+      "2014-15": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 205570
+      },
+      "2015-16": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 208049
+      },
+      "2016-17": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 210114
+      },
+      "2017-18": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 211707
+      }
+    },
+    "shot_cache_sha256": "948d2dcabde38fa0121e8adb838572f857ae8fcc4c93854e27b8aeba4dfb8af8",
+    "eligible_before_shot_check": 19341,
+    "p_holm_seven": 1.0
+  }
+}

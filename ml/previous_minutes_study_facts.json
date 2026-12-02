@@ -1,0 +1,36 @@
+{
+  "study": "previous_minutes",
+  "registered_commit": "1aea7bb8",
+  "historical_provenance": {
+    "historical_feature_sha256": "e244ab3c47ba2a4618a94f225a394fd1879198a4ff447e4ccb084d80408e7995",
+    "model_sha256": "b1d522e55855ca810a51b99ae57f7fc4d771a70432d5b6e17c395fec3e2c6c44",
+    "model_receipt_sha256": "f26240a3495a42645165b44420620aa870af3db11f29fbb5ef1c0beb0f23b6d0",
+    "current_feature_receipt": "missing",
+    "basis": "Frozen historical bytes; the current export failed fidelity. No receipt issued."
+  },
+  "discovery": {
+    "n": 15632,
+    "clusters": 2518,
+    "coef": 0.4807122609756911,
+    "se": 0.19994286269635858,
+    "ci95": [
+      0.08883145112499119,
+      0.8725930708263909
+    ],
+    "p": 0.01620576772254338,
+    "formula": "oriented ~ heavy + magnitude + C(season)",
+    "term": "heavy",
+    "exposure_positive": 7997,
+    "coverage": {
+      "eligible_edges": 16463,
+      "edges_with_close": 16441
+    },
+    "first_date": "2007-11-09",
+    "last_date": "2024-04-14",
+    "group_means": {
+      "0": -0.12246234446627374,
+      "1": 0.3542578466925097
+    },
+    "p_holm_seven": 0.09723460633526027
+  }
+}

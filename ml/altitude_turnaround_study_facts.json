@@ -1,0 +1,30 @@
+{
+  "study": "altitude_turnaround",
+  "registered_commit": "1aea7bb8",
+  "historical_provenance": {
+    "historical_feature_sha256": "e244ab3c47ba2a4618a94f225a394fd1879198a4ff447e4ccb084d80408e7995",
+    "model_sha256": "b1d522e55855ca810a51b99ae57f7fc4d771a70432d5b6e17c395fec3e2c6c44",
+    "model_receipt_sha256": "f26240a3495a42645165b44420620aa870af3db11f29fbb5ef1c0beb0f23b6d0",
+    "current_feature_receipt": "missing",
+    "basis": "Frozen historical bytes; the current export failed fidelity. No receipt issued."
+  },
+  "discovery": {
+    "n": 19341,
+    "clusters": 2571,
+    "coef": 0.6456498423357603,
+    "se": 0.7276601893495738,
+    "ci95": [
+      -0.7805379217730005,
+      2.071837606444521
+    ],
+    "p": 0.37491965697045293,
+    "formula": "margin ~ high_on_b2b + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+    "term": "high_on_b2b",
+    "home_win_pct": 59.72286851765679,
+    "first_date": "2002-10-29",
+    "last_date": "2018-04-11",
+    "exposure_positive": 465,
+    "exposure_negative": 0,
+    "p_holm_seven": 1.0
+  }
+}
