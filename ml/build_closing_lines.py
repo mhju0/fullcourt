@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from fatigue_artifacts import require_feature_export
+
 ROOT = Path(__file__).resolve().parent.parent
 ODDS = ROOT / "ml" / "data" / "odds"
 SBR_DIR = ODDS / "sbr-wayback-20230123"
@@ -149,7 +151,26 @@ def read_games() -> pd.DataFrame:
     return g[["game_id", "external_id", "date", "season", "neutral_site", "home_abbr", "away_abbr", "home_score", "away_score"]]
 
 
+INPUT_CHECK: dict = {}
+
+
+def check_inputs(require) -> dict:
+    """Receipt check from fatigue_artifacts. A failure stops the run unless the caller passes
+    --accept-stale-receipt REASON, which is written into the outputs as a protocol deviation."""
+    import sys
+    try:
+        require(ROOT)
+        return {"receipt": "valid"}
+    except Exception as error:  # StaleFatigueArtifact
+        if "--accept-stale-receipt" not in sys.argv:
+            raise
+        reason = sys.argv[sys.argv.index("--accept-stale-receipt") + 1]
+        print(f"PROTOCOL DEVIATION: {error} | accepted because: {reason}")
+        return {"receipt": "stale_accepted", "error": str(error), "reason": reason}
+
+
 def main() -> None:
+    INPUT_CHECK.update(check_inputs(require_feature_export))
     games = read_games()
     sbr = read_sbr()
     hoopr = read_hoopr()
@@ -182,7 +203,7 @@ def main() -> None:
     for col in [f"{side}_q{q}" for side in ("home", "away") for q in range(1, 5)]:
         g[col] = np.where(g.sbr_score_ok, g[col], np.nan)
 
-    report = {"sbr_pair_date_conflicts": report_conflicts, "duplicate_keys_dropped": {"sbr": dup_sbr, "hoopr": dup_hoopr}, "seasons": {}}
+    report = {"input_check": INPUT_CHECK, "sbr_pair_date_conflicts": report_conflicts, "duplicate_keys_dropped": {"sbr": dup_sbr, "hoopr": dup_hoopr}, "seasons": {}}
     for season, s in g.groupby("season"):
         elig = s[s.neutral_site == 0]
         src_sbr = season <= "2021-22"

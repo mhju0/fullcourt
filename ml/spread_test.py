@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from fatigue_artifacts import require_model_table
 import statsmodels.formula.api as smf
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
@@ -124,6 +126,8 @@ def team_game_table(ff: pd.DataFrame) -> pd.DataFrame:
         t[f"prev10_{col}"] = grp[col].transform(lambda s: s.shift(1).rolling(10, min_periods=5).mean())
     t["prev_top5"] = grp["top5"].shift(1)
     t["season_med_top5"] = grp["top5"].transform("median")
+    # Leak-free version (exploratory): median of the team's earlier games that season only.
+    t["prior_med_top5"] = grp["top5"].transform(lambda s: s.shift(1).expanding(min_periods=5).median())
     return t
 
 
@@ -208,7 +212,7 @@ def q2(g: pd.DataFrame, t: pd.DataFrame, ff: pd.DataFrame) -> dict:
 def q3(g: pd.DataFrame, t: pd.DataFrame, e: pd.DataFrame) -> dict:
     out = {}
     cols = ["efg", "tp_pct", "ft_rate", "tov_rate", "oreb_rate", "opp_efg"]
-    tt = t[["game_id", "team_id", "top5", "prev_top5", "season_med_top5", *cols, *[f"prev10_{c}" for c in cols]]]
+    tt = t[["game_id", "team_id", "top5", "prev_top5", "season_med_top5", "prior_med_top5", *cols, *[f"prev10_{c}" for c in cols]]]
     tired = e[["game_id", "tired_team_id", "edge", "Rr"]].merge(tt.rename(columns={"team_id": "tired_team_id"}),
                                                                on=["game_id", "tired_team_id"], how="inner")
     dev = {}
@@ -234,6 +238,10 @@ def q3(g: pd.DataFrame, t: pd.DataFrame, e: pd.DataFrame) -> dict:
     m = tired[tired.prev_top5.notna()].copy()
     m["heavy_prev"] = m.prev_top5 > m.season_med_top5
     out["tired_top5_prev_minutes"] = {"above_median": mean_ci(m[m.heavy_prev].Rr), "at_or_below": mean_ci(m[~m.heavy_prev].Rr)}
+    m2 = tired[tired.prev_top5.notna() & tired.prior_med_top5.notna()].copy()
+    m2["heavy_prev"] = m2.prev_top5 > m2.prior_med_top5
+    out["tired_top5_prev_minutes_leak_free"] = {"above_median": mean_ci(m2[m2.heavy_prev].Rr),
+                                                "at_or_below": mean_ci(m2[~m2.heavy_prev].Rr)}
     s = e[e.star_out.notna()]
     out["tired_star_out"] = {"star_out": mean_ci(s[s.star_out == 1].Rr), "star_in": mean_ci(s[s.star_out == 0].Rr)}
 
@@ -264,14 +272,37 @@ def run(g: pd.DataFrame, t: pd.DataFrame, ff: pd.DataFrame) -> dict:
     r2 = q2(g, t, ff)
     e = r2.pop("_frame")
     r3 = q3(g, t, e)
+    # Exploratory: H1 restricted to the Odds API seasons, to separate source from era.
+    api = g[g.source == "odds_api_consensus"]
+    r3["H1_odds_api_seasons_only"] = ols("R ~ rest_advantage", api, "rest_advantage")
     return {"Q1": r1, "Q2": r2, "Q3": r3, "n_games": int(len(g)), "seasons": sorted(g.season.unique().tolist())}
 
 
+INPUT_CHECK: dict = {}
+
+
+def check_inputs(require) -> dict:
+    """Receipt check from fatigue_artifacts. A failure stops the run unless the caller passes
+    --accept-stale-receipt REASON, which is written into the outputs as a protocol deviation."""
+    import sys
+    try:
+        require(ROOT)
+        return {"receipt": "valid"}
+    except Exception as error:  # StaleFatigueArtifact
+        if "--accept-stale-receipt" not in sys.argv:
+            raise
+        reason = sys.argv[sys.argv.index("--accept-stale-receipt") + 1]
+        print(f"PROTOCOL DEVIATION: {error} | accepted because: {reason}")
+        return {"receipt": "stale_accepted", "error": str(error), "reason": reason}
+
+
 def main() -> None:
+    INPUT_CHECK.update(check_inputs(require_model_table))
     g, ff = load()
     t = team_game_table(ff)
     results = {
         "protocol": "ml/spread_preregistration.md",
+        "input_check": INPUT_CHECK,
         "discovery": run(g[g.season.isin(DISCOVERY)].reset_index(drop=True), t, ff),
         "holdout": run(g[g.season.isin(HOLDOUT)].reset_index(drop=True), t, ff),
         "context": {

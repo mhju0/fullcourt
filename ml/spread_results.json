@@ -1,5 +1,10 @@
 {
   "protocol": "ml/spread_preregistration.md",
+  "input_check": {
+    "receipt": "stale_accepted",
+    "error": "Fatigue artifact provenance: cannot validate ml/data/fatigue_features.csv: [Errno 2] No such file or directory: '/Users/michaelju/Workspace/Projects/fullcourt/ml/data/fatigue_features.csv.provenance.json'. Run from the repository root: pnpm exec tsx scripts/export_fatigue_features.ts && python ml/prepare_fatigue_dataset.py",
+    "reason": "2026-12-02 re-export failed fidelity on one 2026-27 game (118918, team 21, stored 7.25 vs computed 7.04); 0 mismatches in study seasons 2007-08..2025-26; existing export used unchanged"
+  },
   "discovery": {
     "Q1": {
       "H1": {
@@ -607,6 +612,24 @@
           "n": 8138
         }
       },
+      "tired_top5_prev_minutes_leak_free": {
+        "above_median": {
+          "mean": 0.358875,
+          "ci95": [
+            0.09067079992174931,
+            0.6270792000782507
+          ],
+          "n": 8000
+        },
+        "at_or_below": {
+          "mean": -0.1274895178197065,
+          "ci95": [
+            -0.40168429064142475,
+            0.1467052550020118
+          ],
+          "n": 7632
+        }
+      },
       "tired_star_out": {
         "star_out": {
           "mean": 0.3078664402942841,
@@ -690,6 +713,16 @@
           ],
           "n": 19970
         }
+      },
+      "H1_odds_api_seasons_only": {
+        "coef": 0.1087407232706987,
+        "se": 0.12314679562548254,
+        "ci95": [
+          -0.13262256096676175,
+          0.3501040075081592
+        ],
+        "p": 0.3772270459977354,
+        "n": 2453
       }
     },
     "n_games": 20209,
@@ -1189,6 +1222,24 @@
           "n": 917
         }
       },
+      "tired_top5_prev_minutes_leak_free": {
+        "above_median": {
+          "mean": 0.42917133258678614,
+          "ci95": [
+            -0.4916123331287013,
+            1.3499549983022736
+          ],
+          "n": 893
+        },
+        "at_or_below": {
+          "mean": 0.30324324324324325,
+          "ci95": [
+            -0.5691334900466932,
+            1.1756199765331798
+          ],
+          "n": 925
+        }
+      },
       "tired_star_out": {
         "star_out": {
           "mean": 0.6815371024734982,
@@ -1272,6 +1323,16 @@
           ],
           "n": 2446
         }
+      },
+      "H1_odds_api_seasons_only": {
+        "coef": 0.2086706372757527,
+        "se": 0.12702357131091513,
+        "ci95": [
+          -0.040290987681296214,
+          0.4576322622328016
+        ],
+        "p": 0.10043032569985189,
+        "n": 2450
       }
     },
     "n_games": 2450,

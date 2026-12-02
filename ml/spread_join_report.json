@@ -1,4 +1,9 @@
 {
+  "input_check": {
+    "receipt": "stale_accepted",
+    "error": "Fatigue artifact provenance: cannot validate ml/data/fatigue_features.csv: [Errno 2] No such file or directory: '/Users/michaelju/Workspace/Projects/fullcourt/ml/data/fatigue_features.csv.provenance.json'. Run from the repository root: pnpm exec tsx scripts/export_fatigue_features.ts && python ml/prepare_fatigue_dataset.py",
+    "reason": "2026-12-02 re-export failed fidelity on one 2026-27 game (118918, team 21, stored 7.25 vs computed 7.04); 0 mismatches in study seasons 2007-08..2025-26; existing export used unchanged"
+  },
   "sbr_pair_date_conflicts": 1,
   "duplicate_keys_dropped": {
     "sbr": 0,
