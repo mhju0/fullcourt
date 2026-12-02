@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": { "research/codex-deep-dive": false }
+  },
   "regions": ["hnd1"],
   "crons": [
     { "path": "/api/cron/update", "schedule": "0 21 * * *" },
