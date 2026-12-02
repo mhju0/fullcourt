@@ -1,6 +1,6 @@
 # Follow a team through its next two weeks
 
-**Owner discussion · December 3, 2026.** Make the team the place a fan starts, the player the place they can go deeper, and the streak the reason they might come back for the next game. Of the original 24 concepts, I would pursue these three together and leave the others in the backlog.
+**Current owner direction · December 3, 2026.** Focus on the team calendar and player workload. Retain the optional matchup notebook. The general trends section is deferred.
 
 ## What the closing spread tells us
 
@@ -24,7 +24,7 @@ The archive already contains season player boxes and rosters from 1996–97 thro
 
 **Give ratings a separate brief.** A workload rank can answer “Who played the most?” A player power rating needs a basketball target. My preferred first target is a player’s *expected contribution per 100 possessions*, with recent playing time shown separately. Box scores alone make defense and teammate effects difficult to distinguish. Start by asking whether a simple, minutes-qualified box-score estimate beats a season-average benchmark on future games. Only consider an adjusted impact model after possession and lineup coverage passes an audit. Show uncertainty and shrink small samples. A 39-minute night is an observation about workload, and on its own says little about player quality.
 
-## 3. Give fans a streak they can open and check
+## Deferred concept: a historical streak explorer
 
 **Houston had won three straight home meetings with New York through the end of 2025–26.** The run began after an 88–108 loss on December 31, 2022.
 
@@ -42,11 +42,11 @@ Start with three fixed definitions: consecutive head-to-head wins at a specified
 
 All eight recommendations were accepted on December 3: keep the existing historical sources; use the close for the aggregate benchmark and paired endpoints for movement; end the current collection at the freeze; keep odds offline; retain the research for owner review; close the minutes replication and register any disjoint follow-up in advance; preserve the recorded projection and design an as-of fidelity check; review the game explanation first. The player and streak directions are the next scope discussion. [Decision record](2026-12-02-proposed-decisions.md)
 
-**My recommendation for the next prototype:** Houston’s two-week calendar, one expandable rotation table, and one streak with its full game list. The question for the next discussion is whether tapping a player should first explain their changing role or compare them with peers. I would start with the role, because a fan can verify the answer game by game.
+**Current prototype scope.** Houston’s two-week calendar, player workload per appearance, and the optional matchup notebook.
 
 ## Houston prototype
 
-[Open the interactive Houston team page](http://127.0.0.1:8774/mocks/houston-team.html). Its two-week calendar begins March 30, 2026 and supports comparison with all eight opponents in that window. It uses the final schedule as played. Player and streak histories stop on March 29. Houston’s 74 regular-season player boxes through that date reconcile to the corresponding team minutes, including overtime, within the tolerance for rounding individual durations to seconds. The revised prototype shows two Monday–Sunday calendar rows. Choose a second team to overlay its games, or choose a date to read both teams’ schedule load. Rotation rows compare consecutive five-team-game windows before the cutoff, ranked by absolute change in minutes per team game. Each opens to both windows, appearance counts and a season log. Alperen Sengun moved from 18.6 to 35.5 minutes per team game; Josh Okogie moved from 15.4 to 2.3. DNPs and unlisted games contribute zero Houston minutes. These descriptive changes can reflect availability as well as coaching choices.
+[Open the interactive Houston team page](http://127.0.0.1:8774/mocks/houston-team.html). Its two-week calendar begins March 30, 2026 and supports comparison with all eight opponents in that window. It uses the final schedule as played. Player and streak histories stop on March 29. Houston’s 74 regular-season player boxes through that date reconcile to the corresponding team minutes, including overtime, within the tolerance for rounding individual durations to seconds. The revised prototype shows two Monday–Sunday calendar rows. Choose a second team to overlay its games, or choose a date to read both teams’ schedule load. Workload rows compare minutes per recorded appearance across consecutive five-team-game windows. DNP, unlisted and missing minutes do not enter the denominator. A recorded 0:00 appearance counts, and an empty window has no average or change. Appearance counts are visible alongside both averages. Each player opens to game details and total court time over the preceding seven days. Sengun averaged 31.0 minutes over three earlier appearances and 35.5 over five recent appearances, a change of +4.4 using unrounded minutes. His March 23–29 total was 144:53. Minutes describe workload exposure; physical fatigue was not measured.
 
 ## Optional broadcast notes
 

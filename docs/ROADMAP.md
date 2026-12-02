@@ -214,4 +214,4 @@ The independent spread reconstruction reproduced the main estimates. Seven addit
 
 ## December 3 owner direction
 
-The owner [ratified all eight research recommendations](research/2026-12-02-proposed-decisions.md). Review the game explanation first. Narrow subsequent exploration to a two-week team schedule with an optional comparison, player-game minutes and historical streaks. Player ratings need a separate definition and validation before implementation. Publication and production changes require separate approval.
+The owner [ratified all eight research recommendations](research/2026-12-02-proposed-decisions.md). Review the game explanation first. Narrow subsequent exploration to a two-week team schedule with an optional comparison, player workload per recorded appearance and optional matchup notes. Defer the general trends explorer. Player ratings need a separate definition and validation before implementation. Publication and production changes require separate approval.
