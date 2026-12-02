@@ -16,7 +16,7 @@ import { planCupIngest, type CupIngestPlan, type CupManifest, type CupStoredGame
 export async function ingestCupFixtures(
   sql: postgres.Sql,
   manifest: CupManifest,
-  options: { dryRun: boolean },
+  options: { dryRun: boolean; startedEspnIds?: readonly string[] },
 ): Promise<CupIngestPlan> {
   const run = async (tx: postgres.TransactionSql): Promise<CupIngestPlan> => {
     await tx`set local lock_timeout = '5s'`;
@@ -28,7 +28,7 @@ export async function ingestCupFixtures(
     if (unknown.length) refuse([`unknown team abbreviation(s): ${unknown.join(", ")}`]);
 
     const read = () => readStored(tx, manifest);
-    const { plan, problems } = planCupIngest(manifest, await read());
+    const { plan, problems } = planCupIngest(manifest, await read(), options.startedEspnIds);
     if (problems.length) refuse(problems);
     if (options.dryRun || plan.inserts.length === 0) return plan;
 
@@ -41,7 +41,7 @@ export async function ingestCupFixtures(
       })))}`;
     if (result.count !== plan.inserts.length) throw new Error("Cup ingest row count changed; transaction rolled back");
 
-    const after = planCupIngest(manifest, await read());
+    const after = planCupIngest(manifest, await read(), options.startedEspnIds);
     if (after.problems.length || after.plan.inserts.length !== 0 || after.plan.regularGames !== plan.regularGames
       || after.plan.cupFinals !== plan.cupFinals) {
       throw new Error(`Cup ingest post-insert check failed; transaction rolled back: ${after.problems.join("; ")}`);

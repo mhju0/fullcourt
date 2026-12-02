@@ -186,6 +186,14 @@ export function parseCupProviderEvent(ev: any): CupProviderEvent {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+const STARTED_OR_SCHEDULED = new Set(["scheduled", "live", "final"]);
+
+/** ESPN IDs of manifest fixtures the provider shows as live or final. */
+export function providerStartedIds(manifest: CupManifest, events: readonly CupProviderEvent[]): string[] {
+  const ids = new Set(manifest.fixtures.map(f => f.espnId));
+  return events.filter(e => ids.has(e.espnId) && e.status !== "scheduled").map(e => e.espnId).sort();
+}
+
 /** The manifest must still describe what the provider publishes right now. */
 export function checkCupProvider(manifest: CupManifest, events: readonly CupProviderEvent[]): string[] {
   const problems: string[] = [];
@@ -197,7 +205,9 @@ export function checkCupProvider(manifest: CupManifest, events: readonly CupProv
     const differs: string[] = [];
     if (event.dateEt !== f.dateEt) differs.push(`date ${event.dateEt}`);
     if (event.home !== f.home || event.away !== f.away) differs.push(`teams ${event.away}@${event.home}`);
-    if (event.status !== "scheduled") differs.push(`status ${event.status}`);
+    // A fixture that has tipped or finished is fine only if it is already stored identically:
+    // planCupIngest refuses to insert anything in providerStartedIds().
+    if (!STARTED_OR_SCHEDULED.has(event.status)) differs.push(`status ${event.status}`);
     if (event.gameType !== f.gameType) differs.push(`type ${event.gameType}`);
     if (event.neutralSite !== f.neutralSite) differs.push(`neutral ${event.neutralSite}`);
     if (event.venueId !== f.espnVenueId) differs.push(`venue ${event.venueId}`);
@@ -215,8 +225,13 @@ export function checkCupProvider(manifest: CupManifest, events: readonly CupProv
  * Plan the insert against everything stored for the season (plus any row already holding one of the
  * manifest's IDs, whatever its season). Throws nothing; returns problems instead.
  */
-export function planCupIngest(manifest: CupManifest, stored: readonly CupStoredGame[]): { plan: CupIngestPlan; problems: string[] } {
+export function planCupIngest(
+  manifest: CupManifest,
+  stored: readonly CupStoredGame[],
+  startedEspnIds: readonly string[] = [],
+): { plan: CupIngestPlan; problems: string[] } {
   const problems = validateCupManifest(manifest);
+  const started = new Set(startedEspnIds.map(id => `espn-${id}`));
   const rows = manifest.fixtures.map(f => toIngestRow(manifest.season, f));
   const byId = new Map(stored.map(game => [game.externalId, game]));
   const nbaIds = new Set(manifest.fixtures.map(f => f.nbaId));
@@ -237,6 +252,7 @@ export function planCupIngest(manifest: CupManifest, stored: readonly CupStoredG
       else problems.push(`${label}: stored row differs (${same.date} ${same.away}@${same.home}, ${same.gameType}, tip ${same.tipOffUtc}); refusing to overwrite`);
       continue;
     }
+    if (started.has(row.externalId)) problems.push(`${label}: already started on the provider but not stored; refusing to insert it as scheduled`);
     for (const game of stored) {
       if (game.season !== row.season) continue;
       if (game.date === row.date && game.home === row.home && game.away === row.away) {

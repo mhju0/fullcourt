@@ -20,7 +20,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
 import { formatEasternTipTime } from "@/lib/nba-season";
-import { checkCupProvider, cupExternalId, parseCupProviderEvent, validateCupManifest, type CupManifest, type CupProviderEvent } from "./cup-fixture-contract";
+import { checkCupProvider, cupExternalId, providerStartedIds, parseCupProviderEvent, validateCupManifest, type CupManifest, type CupProviderEvent } from "./cup-fixture-contract";
 import { ingestCupFixtures } from "./cup-fixture-write";
 
 async function providerEvents(dates: string[], providerDir: string | null): Promise<CupProviderEvent[]> {
@@ -57,7 +57,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (structural.length) throw new Error(`REFUSING — manifest problems:\n  ${structural.join("\n  ")}`);
 
   const dates = [...new Set(manifest.fixtures.map(f => f.dateEt))].sort();
-  const provider = checkCupProvider(manifest, await providerEvents(dates, providerDir));
+  const events = await providerEvents(dates, providerDir);
+  const provider = checkCupProvider(manifest, events);
+  const started = providerStartedIds(manifest, events);
   if (provider.length) throw new Error(`REFUSING — provider no longer matches the manifest:\n  ${provider.join("\n  ")}`);
   console.log(`[cup-ingest] ${season}: ${manifest.fixtures.length} manifest fixture(s) match ESPN ${providerDir ? `(saved ${providerDir})` : "(live)"}`);
 
@@ -66,7 +68,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   console.log(`[cup-ingest] target ${new URL(url).hostname}:${new URL(url).port || 5432} — ${apply ? "APPLY" : "dry run (read-only transaction)"}`);
   const sql = postgres(url, { max: 1, connect_timeout: 10 });
   try {
-    const plan = await ingestCupFixtures(sql, manifest, { dryRun: !apply });
+    if (started.length) console.log(`[cup-ingest] ${started.length} fixture(s) already started on ESPN; each must already be stored`);
+    const plan = await ingestCupFixtures(sql, manifest, { dryRun: !apply, startedEspnIds: started });
     const byId = new Map(manifest.fixtures.map(f => [cupExternalId(f), f]));
     for (const row of plan.inserts) {
       const f = byId.get(row.externalId)!;

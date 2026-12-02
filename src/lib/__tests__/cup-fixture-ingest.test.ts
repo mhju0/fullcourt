@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  checkCupProvider, parseCupProviderEvent, planCupIngest, validateCupManifest,
+  checkCupProvider, parseCupProviderEvent, planCupIngest, providerStartedIds, validateCupManifest,
   type CupFixture, type CupManifest, type CupProviderEvent, type CupStoredGame,
 } from "../../../scripts/cup-fixture-contract";
 
@@ -144,6 +144,19 @@ describe("ingest plan", () => {
     const problems = planCupIngest(manifest, []).problems.join("\n");
     expect(problems).toMatch(/expected 2 regular-season fixtures after ingest, plan gives 1/);
     expect(problems).toMatch(/expected teams below 82: ATL;/);
+  });
+
+  it("lets a later manifest carry fixtures that have since been played, but only if they are stored", () => {
+    const manifest = small([qf, second], [stored(qf, { status: "final" })]);
+    const events = [event(qf, { status: "final" }), event(second)];
+    expect(checkCupProvider(manifest, events)).toEqual([]);
+    expect(checkCupProvider(manifest, [event(qf, { status: "postponed" }), event(second)]).join()).toMatch(/status postponed/);
+    const started = providerStartedIds(manifest, events);
+    expect(started).toEqual(["401909450"]);
+    const ok = planCupIngest(manifest, [stored(qf, { status: "final" })], started);
+    expect(ok.problems).toEqual([]);
+    expect(ok.plan.inserts.map(r => r.externalId)).toEqual(["espn-401909451"]);
+    expect(planCupIngest(small([qf, second]), [], started).problems.join()).toMatch(/already started on the provider but not stored/);
   });
 
   it("keeps the championship outside the regular-season count", () => {
