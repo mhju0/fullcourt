@@ -1,7 +1,8 @@
 # Rest advantage against the betting line: research plan
 
-Status: **draft, not pre-registered.** No spread has been joined to a game result yet. Nothing
-below has been measured except the ESPN source probe.
+Status: **superseded by the pre-registration and results.** Pre-registration:
+[ml/spread_preregistration.md](../../ml/spread_preregistration.md). Results:
+[2026-12-02 results](2026-12-02-spread-results.md). Kept as the record of the original plan.
 
 ## Why
 

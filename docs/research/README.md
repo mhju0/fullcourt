@@ -5,7 +5,7 @@ coverage. Current officiating figures come from the [publication pipeline](../OF
 
 | Question | Record |
 | --- | --- |
-| Does rest advantage say anything the point spread doesn't? | [Research plan (draft), 2026-12-02](2026-12-02-spread-research-plan.md) |
+| Does rest advantage say anything the point spread doesn't? | [Results, 2026-12-02](2026-12-02-spread-results.md), [plan](2026-12-02-spread-research-plan.md) |
 | Why is current-season Shot Value missing? | [Collection diagnosis, 2026-10-30](2026-10-30-shot-value-collection.md) |
 | Can ESPN or hoopR replace the shot source? | [Measured source comparison, 2026-10-30](2026-10-30-shot-source-comparison.md) |
 | Do stored fatigue scores and picks follow from the stored games? | [Recompute audit, 2026-10-11](2026-10-11-fatigue-recompute-audit.md) |

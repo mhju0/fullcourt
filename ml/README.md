@@ -12,6 +12,7 @@ behind a published claim or a rejected model change.
 | Availability | `availability_cost.py`, `availability_quality.py`, `availability_facts.py` | `availability_facts.json` and the pinned frontend facts |
 | Ratified-fatigue evaluation | `prepare_fatigue_dataset.py`, `fit_fatigue_weights.py`, `ablate_fatigue_terms.py`, `four_term_model.py`, `ceiling_test.py` | [ADR 0006](../docs/adr/0006-fatigue-weights-were-fitted-and-the-model-was-not-changed.md); no authorization to change coefficients |
 | Time zones | `timezone_test.py` | [Pre-registration](timezone_preregistration.md), [report](TIMEZONE_REPORT.md) |
+| Rest against the closing spread | `build_closing_lines.py`, `spread_test.py` | [Pre-registration](spread_preregistration.md), [results](../docs/research/2026-12-02-spread-results.md), `spread_results.json` |
 | Historical referee studies | `extract_referee_corpus.py`, `referee_axes.py`, `referee_player_axes.py`, `referee_career_windows.py`, related `referee_*.py`, `build_referee_legends.py` | Pre-registrations and `REFEREE_*_REPORT.md`; rendered in the historical archive |
 
 `requirements.txt` defines the analysis environment. Tests under `tests/` verify publication
