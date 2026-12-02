@@ -1,0 +1,356 @@
+{
+  "provenance": {
+    "historical_feature_sha256": "e244ab3c47ba2a4618a94f225a394fd1879198a4ff447e4ccb084d80408e7995",
+    "model_sha256": "b1d522e55855ca810a51b99ae57f7fc4d771a70432d5b6e17c395fec3e2c6c44",
+    "model_receipt_sha256": "f26240a3495a42645165b44420620aa870af3db11f29fbb5ef1c0beb0f23b6d0",
+    "current_feature_receipt": "missing",
+    "basis": "Frozen historical bytes; the current export failed fidelity. No receipt issued."
+  },
+  "sbr": {
+    "source_ranges": {
+      "2007-08": [
+        "2007-10-30",
+        "2008-06-17",
+        1316
+      ],
+      "2008-09": [
+        "2008-10-28",
+        "2009-06-14",
+        1315
+      ],
+      "2009-10": [
+        "2009-10-27",
+        "2010-06-17",
+        1312
+      ],
+      "2010-11": [
+        "2010-10-26",
+        "2011-06-12",
+        1311
+      ],
+      "2011-12": [
+        "2011-12-25",
+        "2012-06-21",
+        1074
+      ],
+      "2012-13": [
+        "2012-10-30",
+        "2013-06-20",
+        1314
+      ],
+      "2013-14": [
+        "2013-10-29",
+        "2014-06-15",
+        1319
+      ],
+      "2014-15": [
+        "2014-10-28",
+        "2015-06-16",
+        1311
+      ],
+      "2015-16": [
+        "2015-10-27",
+        "2016-06-19",
+        1316
+      ],
+      "2016-17": [
+        "2016-10-25",
+        "2017-06-12",
+        1309
+      ],
+      "2017-18": [
+        "2017-10-17",
+        "2018-06-08",
+        1312
+      ],
+      "2018-19": [
+        "2018-10-16",
+        "2019-06-13",
+        1312
+      ],
+      "2019-20": [
+        "2019-10-22",
+        "2020-10-11",
+        1143
+      ],
+      "2020-21": [
+        "2020-12-22",
+        "2021-07-20",
+        1171
+      ],
+      "2021-22": [
+        "2021-10-19",
+        "2022-06-16",
+        1323
+      ],
+      "2022-23": [
+        "2022-10-18",
+        "2023-01-16",
+        664
+      ]
+    },
+    "exception_count_by_flag": {
+      "both below 70": 18,
+      "neither below 70": 5,
+      "total below 150": 1
+    },
+    "exception_fields": 24,
+    "date_conflicts": [
+      [
+        "2010-11",
+        1394,
+        "2011-01-29",
+        "2011-01-30",
+        "CHA",
+        "LAC"
+      ]
+    ],
+    "tokens": {
+      "Open/pk": 458,
+      "Close/pk": 250,
+      "Open/197.5u10": 1,
+      "Close/none": 3
+    },
+    "mapped_franchise_rows": {
+      "Seattle": 82,
+      "NewJersey": 394,
+      "Charlotte": 1249,
+      "NewOrleans": 1282
+    }
+  },
+  "hoopr": {
+    "n": 7942,
+    "known_et_keys": 7942,
+    "nonpick": 7925,
+    "favorite_sign_disagreements": 0,
+    "other_field_is_negative_home_point": 7925
+  },
+  "per_season": {
+    "2007-08": {
+      "eligible": 1230,
+      "found": 1227,
+      "bad": 2,
+      "close": 1225,
+      "pct": 99.59
+    },
+    "2008-09": {
+      "eligible": 1230,
+      "found": 1230,
+      "bad": 2,
+      "close": 1228,
+      "pct": 99.84
+    },
+    "2009-10": {
+      "eligible": 1230,
+      "found": 1230,
+      "bad": 0,
+      "close": 1230,
+      "pct": 100.0
+    },
+    "2010-11": {
+      "eligible": 1228,
+      "found": 1223,
+      "bad": 1,
+      "close": 1222,
+      "pct": 99.51
+    },
+    "2011-12": {
+      "eligible": 990,
+      "found": 990,
+      "bad": 0,
+      "close": 990,
+      "pct": 100.0
+    },
+    "2012-13": {
+      "eligible": 1228,
+      "found": 1228,
+      "bad": 2,
+      "close": 1226,
+      "pct": 99.84
+    },
+    "2013-14": {
+      "eligible": 1229,
+      "found": 1229,
+      "bad": 2,
+      "close": 1227,
+      "pct": 99.84
+    },
+    "2014-15": {
+      "eligible": 1228,
+      "found": 1228,
+      "bad": 1,
+      "close": 1227,
+      "pct": 99.92
+    },
+    "2015-16": {
+      "eligible": 1228,
+      "found": 1228,
+      "bad": 0,
+      "close": 1228,
+      "pct": 100.0
+    },
+    "2016-17": {
+      "eligible": 1227,
+      "found": 1227,
+      "bad": 1,
+      "close": 1226,
+      "pct": 99.92
+    },
+    "2017-18": {
+      "eligible": 1227,
+      "found": 1227,
+      "bad": 1,
+      "close": 1226,
+      "pct": 99.92
+    },
+    "2018-19": {
+      "eligible": 1227,
+      "found": 1227,
+      "bad": 0,
+      "close": 1227,
+      "pct": 100.0
+    },
+    "2019-20": {
+      "eligible": 968,
+      "found": 968,
+      "bad": 0,
+      "close": 967,
+      "pct": 99.9
+    },
+    "2020-21": {
+      "eligible": 1080,
+      "found": 1079,
+      "bad": 0,
+      "close": 1079,
+      "pct": 99.91
+    },
+    "2021-22": {
+      "eligible": 1230,
+      "found": 1230,
+      "bad": 0,
+      "close": 1228,
+      "pct": 99.84
+    },
+    "2022-23": {
+      "eligible": 1228,
+      "found": 1227,
+      "bad": 0,
+      "close": 1227,
+      "pct": 99.92
+    },
+    "2023-24": {
+      "eligible": 1226,
+      "found": 1226,
+      "bad": 0,
+      "close": 1226,
+      "pct": 100.0
+    },
+    "2024-25": {
+      "eligible": 1225,
+      "found": 1225,
+      "bad": 0,
+      "close": 1225,
+      "pct": 100.0
+    },
+    "2025-26": {
+      "eligible": 1225,
+      "found": 1225,
+      "bad": 0,
+      "close": 1225,
+      "pct": 100.0
+    },
+    "2026-27": {
+      "eligible": 3,
+      "found": 0,
+      "bad": 0,
+      "close": 0,
+      "pct": 0.0
+    }
+  },
+  "all_rates_match": true,
+  "canonical_column_differences": {
+    "close_spread": 0,
+    "open_spread": 0,
+    "close_total": 0,
+    "home_q1": 0,
+    "home_q2": 0,
+    "home_q3": 0,
+    "home_q4": 0,
+    "away_q1": 0,
+    "away_q2": 0,
+    "away_q3": 0,
+    "away_q4": 0
+  },
+  "mismatches": 12,
+  "duplicate_keys": {
+    "sbr": 0,
+    "hoopr": 0
+  },
+  "overlap": {
+    "n": 2296,
+    "median_absolute": 0.0,
+    "within_1": 2276,
+    "share_within_1": 0.9912891986062717
+  },
+  "espn_20": {
+    "ids": [
+      401810196,
+      401810492,
+      401809508,
+      401810124,
+      401810895,
+      401810337,
+      401810978,
+      401810336,
+      401809502,
+      401810473,
+      401810830,
+      401811001,
+      401809818,
+      401810541,
+      401810162,
+      401810171,
+      401810006,
+      401811009,
+      401809989,
+      401810542,
+      401810505,
+      401810634,
+      401810896,
+      401810718,
+      401810321
+    ],
+    "labeled_closes": 20,
+    "sign_agree": 20,
+    "fixtures_match": 25,
+    "recaps": 25,
+    "exact_lines": 13,
+    "median_abs_diff": 0.0
+  },
+  "raw_sha256": {
+    "nba odds 2007-08.xlsx": "5b44099880126a1bbc50203a3a5caef2fc82d2e323be303966c73dbf66e75d43",
+    "nba odds 2008-09.xlsx": "f1e74aa597d7a205625184d80f7800295cc57203a7ede490952bc6a5d7e9d9a0",
+    "nba odds 2009-10.xlsx": "8284fb899f73be82ab1ccddc9371b7d8c057454426bcc6b87ec1353ec0d70d59",
+    "nba odds 2010-11.xlsx": "a7226f594eb9d68b0b947d5a5469cab3333ad34206f570b44499f01a2cb61fa5",
+    "nba odds 2011-12.xlsx": "f7236c8d0ee4be8b74348f248f61df49feb100ea3d1eb541688f8cb8dc27fd09",
+    "nba odds 2012-13.xlsx": "6850fce55a8d9deb25ffd67710406bc8525f178c9bddbc32b466f9c6d4a8a853",
+    "nba odds 2013-14.xlsx": "1184c692167b73e777a8a0a93773df1d3137fe7dbaedf2aef63f492b648516b5",
+    "nba odds 2014-15.xlsx": "9a9a6f34c615ba802b7df89bc7347693c526310f63c05cacba88fc9f798d891f",
+    "nba odds 2015-16.xlsx": "817f8538b4ac5a13cd5f1fe9c6cd64467b05b581a6865bfbdce17a0db089b425",
+    "nba odds 2016-17.xlsx": "aa4b15fa01504dd36b71c2f5f99698a1c46826e9f292188306a811c69cd0f659",
+    "nba odds 2017-18.xlsx": "3aa394a83c87169f17206a0d7179d8fe540c8da2e530585e353daaf9bff73f6c",
+    "nba odds 2018-19.xlsx": "a1e6c3bc472208b75a1c14a4f1fd12df25809ba3bb794c194dc3f9cc5e249b82",
+    "nba odds 2019-20.xlsx": "f30cf77496629190bdb9b050625bc1fd66805fac90030fc99b365974abcdf3da",
+    "nba odds 2020-21.xlsx": "3a0762457f980a8a44394d3a63a480205e16f73dd933fd2cf6c5f77c0cc6ec0f",
+    "nba odds 2021-22.xlsx": "23f287c2723db80ed3978557d37f34f5b7957cf638d709ad2923282aae6d09f4",
+    "nba odds 2022-23.xlsx": "29ee5af73be64b3c4d2a50ae07dd3a1593e6ab90975ab6ed7ce5dbb2c9dbab28",
+    "closing_lines_odds_api.parquet": "b58911bf54af2cff9f33b214787cf90a8e8545ebe4b807e11569e178f542ede7",
+    "nba_schedule_2020.parquet": "402485c4c3638838eade99aeba795bc0dda869c29089a5062baa28a34bd3b752",
+    "nba_schedule_2021.parquet": "0c2eab5b22cc956646ac0351ddf6110d9527e46f4ee4d9200bf2945051688392",
+    "nba_schedule_2022.parquet": "e3a764147f108c6fb3883eaa5617234ab41aa95e668dd7eb9506616c8a953d2f",
+    "nba_schedule_2023.parquet": "9532db81a254b2ea9982111fbea970bb61ea34b6aa3fc4607b2cad17ba55c60b",
+    "nba_schedule_2024.parquet": "2069783562b531b91ee9ad6a85358761ad6a611ce3291a60ed124bb978969b63",
+    "nba_schedule_2025.parquet": "239829fdcf99629ee682bca4d6d0a6709b3c095be39c39f425664754ae1a979e",
+    "nba_schedule_2026.parquet": "b3884aa4aa276d1fcafc71b69394675904a968902068bff634932e5d7afacae4"
+  }
+}

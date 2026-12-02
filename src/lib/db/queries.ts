@@ -163,7 +163,7 @@ const gameIsNormallyPlayed =
  * - `getCupSchedulePending` — reads physical schedule context, including the Cup final, to
  *   withhold estimates whose inputs are incomplete. These context rows are never published.
  */
-function publishableGames(...extra: (SQL | undefined)[]): SQL | undefined {
+export function publishableGames(...extra: (SQL | undefined)[]): SQL | undefined {
   return and(eq(games.gameType, "regular"), gameIsNormallyPlayed, ...extra);
 }
 
