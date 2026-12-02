@@ -138,6 +138,40 @@ def check_sample(frame):
             "median_abs_diff":float((d.source_close-d.espn_close).abs().median())}
 
 
+def compare_historical_recaps(frame):
+    fixtures = pd.read_csv(DATA/"referee/games.csv", usecols=["event_id","date_et","home_abbr","away_abbr"])
+    fixtures = fixtures.rename(columns={"date_et":"date","home_abbr":"home","away_abbr":"away"})
+    for side in ["home","away"]:
+        fixtures[side] = fixtures[side].replace(ESPN)
+    shared = frame[frame.season.le("2021-22") & frame.close_spread.notna()].merge(
+        fixtures.drop_duplicates(KEY,keep=False), on=KEY, validate="one_to_one")
+    cases = []
+    tried = 0
+    for game in shared.sort_values("event_id").sample(frac=1,random_state=711).itertuples():
+        tried += 1
+        source = DATA / "officials" / f"ev-{game.event_id}.json"
+        if not source.exists():
+            continue
+        data = json.loads(source.read_bytes())
+        odds = next((x for x in data.get("pickcenter",[]) if x["provider"]["name"]=="consensus"),None)
+        recap = data.get("article") or {}
+        if not odds or odds.get("spread") is None or not recap.get("headline"):
+            continue
+        sides = data["header"]["competitions"][0]["competitors"]
+        fixture = all(ESPN.get(t["team"]["abbreviation"],t["team"]["abbreviation"])==getattr(game,t["homeAway"])
+                      and int(t["score"])==getattr(game,"actual_"+t["homeAway"]) for t in sides)
+        espn_home = abs(odds["spread"])*(-1 if odds["homeTeamOdds"].get("favorite") else 1)
+        cases.append({"event":game.event_id,"season":game.season,"away":game.away,"home":game.home,
+                      "sbr":game.close_spread,"consensus":espn_home,"provider_label":odds.get("details"),
+                      "recap":recap["headline"],"fixture_ok":fixture,"same_sign":np.sign(game.close_spread)==np.sign(espn_home)})
+        if len(cases)==20:
+            break
+    result = pd.DataFrame(cases)
+    result.to_csv(CACHE/"sbr-twenty-recaps.csv",index=False)
+    return {"examined":tried,"with_consensus_and_recap":len(result),"same_sign":int(result.same_sign.sum()),
+            "fixture_ok":int(result.fixture_ok.sum()),"events":result.event.tolist()}
+
+
 def main():
     provenance = frozen_inputs()
     sbr, sbr_stats = sbr_archive()
@@ -180,7 +214,7 @@ def main():
     rates_match = all(r[k]==report["seasons"][s][v] for s,r in rates.items() for k,v in fields.items())
     save("ml/spread_source_audit_facts.json", {
         "provenance":provenance,"sbr":sbr_stats,"hoopr":hp_stats,"per_season":rates,"all_rates_match":rates_match,
-        "canonical_column_differences":differences,"mismatches":len(mismatch),
+        "canonical_column_differences":differences,"mismatches":len(mismatch),"historical_sign_check":compare_historical_recaps(df),
         "duplicate_keys":dict(sbr=int(sbr.duplicated(KEY).sum()),hoopr=int(hp.duplicated(KEY).sum())),
         "overlap":{"n":len(dif),"median_absolute":float(dif.median()),"within_1":int(dif.le(1).sum()),
                    "share_within_1":float(dif.le(1).mean())},"espn_20":check_sample(df),

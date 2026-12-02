@@ -5,15 +5,13 @@ before any rest figure was joined to a line). Producers: `ml/build_closing_lines
 `ml/spread_test.py`. Figures: `ml/spread_results.json`, join report `ml/spread_join_report.json`.
 Decision: D-161. Plan: [research plan](2026-12-02-spread-research-plan.md).
 
+**Correction, 2026-12-02.** Independent reconstruction reproduced H1, H2, S1 and the six implemented Q2 contrasts. The audit corrected the baseline, the adjusted back-to-back contrast, the pre-game status of missing minutes, and the scope of several interpretations, and three rounded box-score cells. The original owner HTML is archived. [Verification and correction ledger](2026-12-02-spread-verification.md)
+
 ## Short answer
 
-The closing spread already prices rest advantage. Measured against it, rest advantage predicts
-nothing more: +0.04 points of margin per point of rest advantage, 95% CI −0.03 to +0.11,
-p = 0.23, over 20,209 games (2007-08 to 2023-24). The rested side covered 50.2% of the time.
+After accounting for the closing spread, the estimated association was +0.04 points of home margin per signed rest point (95% CI −0.03 to +0.11, p = 0.23) over 20,209 games in 2007–08 through 2023–24. The interval includes zero and small positive effects. The rested side covered in 50.2% of non-push games with a rest edge.
 
-Rest does predict the margin beyond the **opening** line (+0.15 per point, CI +0.08 to +0.23),
-and lines move toward the rested team between open and close. The market starts out slightly
-underpricing rest and corrects before tip-off.
+The opening-line residual was larger, +0.15 points per rest point (95% CI +0.08 to +0.23). The opening and closing observations establish the direction of average movement across the interval. The timing of any adjustment and the information driving it are unknown.
 
 ## Data
 
@@ -23,7 +21,7 @@ underpricing rest and corrects before tip-off.
 | Lines 2022-23 to 2025-26 | hoopR-nba-data, The Odds API consensus close, snapshot a median 9 minutes before tip. Close only. |
 | Join | 99.5% to 100% of eligible games each season. Every joined row's final score equals the stored score; 12 rows with a score mismatch were excluded. |
 | Cross-check | 2,296 games in both sources (2020-22): median absolute difference 0.0 points, 99.1% within one point. |
-| Sanity | Mean home spread falls from −3.4 (2007-08) to −1.9 (2025-26), with −1.2 in 2020-21 (no crowds). Mean of actual margin minus expected margin is within ±0.5 of zero every season. |
+| Sanity | Mean home spread falls from −3.4 (2007-08) to −1.9 (2025-26), with −1.2 in 2020-21 (attendance restrictions). Mean residuals round to within ±0.5 every season at one decimal. The exact means were −0.532 in 2009–10 and −0.515 in 2021–22. |
 
 Pre-2007 lines were not found in any verified source.
 
@@ -40,17 +38,11 @@ Pre-2007 lines were not found in any verified source.
 | Robustness: spreads within ±15 | +0.04 (−0.03, +0.11) | +0.13 (−0.13, +0.39) |
 | Era 2007-15 / 2015-24 | +0.06 / +0.03, both CIs include 0 | — |
 
-Reading H2: the result fits a market that prices rest fully. A small underpricing isn't ruled
-out: at the upper end of the interval, a five-point rest edge could be worth up to about
-0.55 points the close doesn't carry. That is below the 52.38% cover rate needed to profit at −110.
+At the upper discovery confidence bound, a five-point rest edge corresponds to +0.563 margin points beyond the close. A margin coefficient alone does not give a probability of covering.
 
-Holdout: the slope is larger but its interval includes zero. All holdout seasons come from The
-Odds API. On the two discovery seasons from the same source the slope is +0.11 (−0.13, +0.35)
-(exploratory), so source alone doesn't explain it. Watch it as 2026-27 accrues.
+The holdout slope is larger, with a wider interval that crosses zero. The two discovery seasons from the same provider gave +0.11 (−0.13, +0.35), an exploratory check. Source and era overlap, so the reason for the shift is unresolved.
 
-Back-to-backs, exploratory: the market charges 1.75 points for a back-to-back gap (CI 1.66 to
-1.85). The actual margin cost is 1.92 (1.58 to 2.26). The difference, +0.16, is not distinguishable
-from zero.
+For a back-to-back gap, the exploratory adjusted association was 1.754 points of market-implied margin and 1.923 points of actual margin. The difference under the same adjustment was +0.169 (−0.158 to +0.496). A separate unadjusted residual regression gave +0.161 (−0.163 to +0.486). [Audit estimates](../../ml/spread_report_audit_facts.json)
 
 ## Q2. Where does the market misprice rest? (Holm across six)
 
@@ -65,14 +57,9 @@ Outcome: margin beyond the close, oriented to the rested side, games with |rest 
 | F5 Missing minutes | −0.12 (−0.32, +0.08) | 0.68 | +0.09 |
 | F6 On a back-to-back | +0.10 (−0.35, +0.56) | 1.00 | −0.03 |
 
-- **F1 is a general market bias, not a rest effect.** Exploratory check added after F1 was read:
-  favourites miss the close by about half a point in every kind of game, −0.52 (−0.91, −0.12)
-  when there is no rest edge. Rested favourites miss by −0.26, tired favourites by −0.71. The F1
-  gap is mostly that ordinary favourite effect.
-- **F4** passes Holm in discovery and keeps its direction in the holdout, but the holdout interval
-  includes zero. Tired teams that take many threes hold up slightly better than the line expects.
-  Not replicated.
-- Depth, pace, missing players and back-to-back status do not change how well the line prices rest.
+- No-edge favourites had a mean closing residual of −0.52 (−0.91 to −0.12), an exploratory comparison. Rested and tired favourites averaged −0.26 and −0.71 respectively. This design cannot attribute the whole F1 contrast to a general favourite effect.
+- F4 passed Holm in discovery. Its holdout interval includes zero. F2, F3, F5 and F6 also have insufficient replication evidence.
+- F3 in the original table averages both sides’ possession estimates. Using the registered tired side’s own possessions gives +0.319 in discovery and +0.287 in holdout. F5 uses the completed game’s minutes to identify absences. It is retrospective. Reserving its place in the six-test family and using literal F3 preserves the substantive replication verdict. [Recomputed family](../../ml/spread_report_audit_facts.json)
 
 ## Q3. Mechanisms (exploratory)
 
@@ -80,38 +67,27 @@ Outcome: margin beyond the close, oriented to the rested side, games with |rest 
 
 | Edge size | eFG% | 3P% | FT rate | OREB% | Opponent eFG% |
 | --- | --- | --- | --- | --- | --- |
-| All team-games (baseline) | +0.1 | +0.1 | −0.2 | −0.0 | +0.1 |
-| Small | −0.1 | −0.2 | −0.4 | −0.3 | +0.4 |
-| Medium | −0.6 | −0.4 | −0.7 | −0.4 | +0.8 |
-| Large | −0.5 | −0.2 | −0.8 | −0.7 | +1.8 |
+| All available team-games (baseline) | +0.1 | +0.1 | −0.2 | −0.0 | +0.1 |
+| Small | −0.1 | −0.2 | −0.4 | −0.2 | +0.4 |
+| Medium | −0.6 | −0.4 | −0.6 | −0.4 | +0.8 |
+| Large | −0.5 | −0.2 | −0.8 | −0.7 | +1.7 |
 
-Percentage points (FT rate ×100). The biggest change is opponent eFG%. That can't separate a
-tired team defending worse from a rested team shooting better. The tired team also gets to the
-line less and rebounds its own misses less. Turnovers don't change.
+Units are percentage points (FT rate ×100). The reference row uses all available team-games, including dates outside discovery. Opponent eFG rose by 1.745 pp for the tired team in large-edge games relative to its own trailing reference. FT and offensive-rebound rates fell. These box scores do not identify effort, defender proximity or who changed shot quality.
 
-**Quarters (2007-23).** The rested side's margin is spread across all four quarters with less in
-the fourth, as for any leading team: shares 29/28/26/17% for large edges against 31/36/15/18% for
-the home team in no-edge games. No sign of a rest-specific late fade.
+**Quarters.** SBR coverage extends through January 16, 2023. The rested side’s quarter shares of aggregate margin in large-edge games were 29/28/26/17%. The designated home side in no-edge games had shares of 31/36/15/18%. The denominator is the mean full-game quarter sum for each group. These groups were defined before examining any lead.
 
-**Totals.** Rest advantage does not predict scoring beyond the closing total: +0.08 points per rest
-point (−0.06, +0.21).
+**Totals.** The scoring residual slope was +0.08 points per point of absolute rest advantage (−0.06 to +0.21).
 
-**Minutes.** When the tired team's top five played more than their usual minutes in the previous
-game, the rested side beat the close by +0.36 (+0.09, +0.63), against −0.13 (−0.40, +0.15)
-otherwise. "Usual" here is the median of earlier games only; the pre-registered season median used
-later games and gave the same result. The holdout points the same way with wide intervals:
-+0.43 against +0.30.
+**Minutes.** The rested-side mean closing residual was +0.36 (+0.09 to +0.63) after the tired team’s five most-used players logged above-usual minutes in its *previous game*, and −0.13 (−0.40 to +0.15) otherwise. The expanding reference uses earlier games only. The season-wide median used future games. The corresponding old holdout means were +0.43 and +0.30. A newly registered adjusted contrast went the other way in 182 fresh games and did not replicate. [New minutes study](2026-12-02-previous-minutes.md)
 
-**Star out.** Tired team resting a star: rested side +0.31 (−0.11, +0.72) against +0.07. Not
-distinguishable.
+**Star absence.** The retrospective box-score flag gave a rested-side mean of +0.31 (−0.11 to +0.72), versus +0.07 otherwise. Missing participation does not document an injury, a team decision or advance notice.
 
 ## Protocol deviations
 
-1. The fatigue-artifact receipt was stale because exporter sources changed on `main`. A fresh
+1. The current feature receipt is missing. A fresh
    export on 2026-12-02 failed its fidelity check on one 2026-27 game (118918, team 21, stored 7.25,
    computed 7.04) and therefore did not replace the CSV. The study ran on the existing export with
-   `--accept-stale-receipt`; the reason is recorded in both JSON outputs. The study seasons had no
-   mismatches.
+   `--accept-stale-receipt`; the reason is recorded in both JSON outputs. The exporter recorded no fatigue-score mismatches in the historical study seasons. The stored 7.25 matches a projection while the previous game was still in progress. Replaying its final 22-point margin gives 7.04. [Provenance replay](../../ml/spread_fidelity_facts.json)
 2. The holdout ran in the same session as discovery, after discovery code was final but before
    the discovery write-up, not "after the discovery results are written".
 3. The favourite context, the Odds-API-only H1, the leak-free minutes split and the quarter shares
@@ -119,11 +95,11 @@ distinguishable.
 4. The pre-registered minutes split uses a season median that includes later games. The leak-free
    version is reported beside it.
 
+5. H1 uses date-clustered intervals, H2 uses a date bootstrap, S1 uses an exact binomial interval, and the descriptive group means use ordinary mean ±1.96 standard errors.
+6. The historical JSON’s holdout S3 row is labeled 2015–16 to 2023–24 although the code accepts later seasons and, within the holdout frame, uses the later dates. The opening-line series has no holdout coverage. The verification ledger records additional reporting gaps, including the availability timing.
+
 ## What this means for the product
 
-- Rest advantage is a real effect on the floor, about a third of a point of margin per rest point
-  and nearly two points for a back-to-back gap. The betting market already knows it.
-- FullCourt's value is explaining where a game's rest edge comes from, not finding hidden
-  value against the line. Any claim of an edge against the line would be false for the closing line.
-- The opening line is where rest is still underpriced. Comparing calls against openers would show
-  an edge that exists only because early lines are less efficient.
+FullCourt can explain a matchup’s schedule with the stored rest score, the venue baseline and the underlying workload. The closing comparison belongs in an offline methods record. This observational study supports neither a betting recommendation nor an inference that the market ignored or completely absorbed rest.
+
+[Independent estimates](../../ml/spread_verification_facts.json) · [Original estimates](../../ml/spread_results.json) · [Join coverage](../../ml/spread_join_report.json)

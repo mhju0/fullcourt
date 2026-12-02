@@ -16,15 +16,16 @@ FEATURES = ["favorite", "prev_depth", "prev_pace", "prev_tpa", "missing_minutes"
 LINES = DATA / "odds/codex-audit-20261202/independent-lines.parquet"
 
 
-def date_boot(frame, rng):
-    # Sufficient statistics per date, demeaned within season at each bootstrap draw.
+def cluster_boot(frame, rng, cluster="date"):
+    # The same resampled clusters fit both slopes, with season demeaning at every draw.
     variables = frame[["rest_advantage", "d_strength", "market", "margin"]].to_numpy()
     x, z, m, y = variables.T
     sums = np.column_stack([np.ones(len(x)),x,z,m,y,x*x,z*z,x*z,x*m,z*m,x*y,z*y])
-    date_codes, dates = pd.factorize(frame.date)
-    totals = np.zeros((len(dates),sums.shape[1]))
-    np.add.at(totals,date_codes,sums)
-    season_id = pd.factorize(frame.drop_duplicates("date").season)[0]
+    labels = frame.date if cluster=="date" else frame.season + ":" + frame[cluster].astype(str)
+    codes, keys = pd.factorize(labels)
+    totals = np.zeros((len(keys),sums.shape[1]))
+    np.add.at(totals,codes,sums)
+    season_id = pd.factorize(frame.loc[~labels.duplicated(),"season"])[0]
 
     def solve(weights):
         s = np.zeros((max(season_id)+1,sums.shape[1]))
@@ -34,12 +35,12 @@ def date_boot(frame, rng):
         u,v = (xm-x*m/n).sum(), (zm-z*m/n).sum()
         w,t = (xy-x*y/n).sum(), (zy-z*y/n).sum()
         return np.array([(c*u-b*v)/(a*c-b*b),(c*w-b*t)/(a*c-b*b)])
-    est = solve(np.ones(len(dates)))
-    draws = np.array([solve(np.bincount(rng.choice(len(dates),len(dates)),minlength=len(dates))) for _ in range(1000)])
+    est = solve(np.ones(len(keys)))
+    draws = np.array([solve(np.bincount(rng.choice(len(keys),len(keys)),minlength=len(keys))) for _ in range(1000)])
     return {"market":est[0],"actual":est[1],"difference":est[1]-est[0],
             "market_ci":np.quantile(draws[:,0],[.025,.975]).tolist(),
             "actual_ci":np.quantile(draws[:,1],[.025,.975]).tolist(),
-            "difference_ci":np.quantile(draws[:,1]-draws[:,0],[.025,.975]).tolist(),"date_clusters":len(dates)}
+            "difference_ci":np.quantile(draws[:,1]-draws[:,0],[.025,.975]).tolist(),("date_clusters" if cluster=="date" else "team_season_clusters"):len(keys)}
 
 
 def means(s):
@@ -52,7 +53,7 @@ def tables(d, rng, orig):
     d = d.sort_values("date",kind="stable")
     e = d[d.band.ne("none")].copy()
     h = regression("residual ~ rest_advantage", d, "rest_advantage")
-    h2 = date_boot(d,rng)
+    h2 = cluster_boot(d,rng)
     s1 = e.loc[e.oriented.ne(0),"oriented"].gt(0)
     ci = stats.binomtest(s1.sum(),len(s1)).proportion_ci()
     s2 = {k:dict(means(x.oriented),cover=x.loc[x.oriented.ne(0),"oriented"].gt(0).mean()) for k,x in e.groupby("band")}
@@ -74,7 +75,8 @@ def tables(d, rng, orig):
     p3["feature"] = (p3.prev_poss-p3.prev_poss.mean())/p3.prev_poss.std()
     strict_pace = regression("oriented ~ feature + magnitude + C(season)",p3,"feature")
     raw_called = d.rest_advantage.round(2).ge(.5)
-    return {"H1":h,"H2":h2,"H2_second_seed":date_boot(d,np.random.default_rng(72137)),
+    return {"H1":h,"H2":h2,"H2_second_seed":cluster_boot(d,np.random.default_rng(72137)),
+            "H2_role_bootstrap":{role:cluster_boot(d,np.random.default_rng(72137),role+"_team_id") for role in ["home","away"]},
             "S1":{"covered":s1.sum(),"decided":len(s1),"rate":s1.mean(),"pushes":len(e)-len(s1),"ci95":list(ci)},
             "S2":{"called":means(called.residual),"called_rate":called.loc[called.residual.ne(0),"residual"].gt(0).mean(),
                   "different_calls":int((raw_called!=d.called).sum()),"bands":s2},

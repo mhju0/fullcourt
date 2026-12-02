@@ -1,0 +1,17 @@
+{
+  "target": 118918,
+  "prior": 118915,
+  "priorEvent": "401910016",
+  "computedAt": "2026-11-19T02:35:19.490Z",
+  "priorTip": "2026-11-19T01:00:00.000Z",
+  "targetTip": "2026-11-20T01:00:00.000Z",
+  "priorEnd": "2026-11-19T03:23:18Z",
+  "periodAtCalculation": 3,
+  "clockAtCalculation": "8:31",
+  "priorAbsoluteMargin": 22,
+  "home": 7.4,
+  "awayStored": 7.25,
+  "awayPlayed": 7.04,
+  "decayStored": 2.24,
+  "decayPlayed": 2.1
+}

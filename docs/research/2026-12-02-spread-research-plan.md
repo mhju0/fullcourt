@@ -6,9 +6,7 @@ Status: **superseded by the pre-registration and results.** Pre-registration:
 
 ## Why
 
-The headline backtest already shows the limit of win-rate evidence. Calling the rested team at
-home is right 59.8% of the time, and always calling the home team is right 59.9%
-(`ml/rest_split_facts.json`). Win rate can't separate rest from home court and team strength.
+**Correction, 2026-12-02.** The original plan attributed 59.8% to rested teams at home. That figure belongs to a counterfactual that called either venue. The actual rested-at-home group won 17,182 of 28,117 games (61.1%) against a 59.9% home baseline. Win rate alone cannot separate rest, venue and team strength. [Published splits](../../ml/rest_split_facts.json) · [Verification](2026-12-02-spread-verification.md)
 
 An outside reader (Roland, 2026-12) suggested the stronger test: does rest advantage tell us
 anything the closing point spread doesn't already price? The spread is the market's best
