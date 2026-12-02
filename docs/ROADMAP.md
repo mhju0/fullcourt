@@ -211,3 +211,7 @@ Released as v1.0.9 on 2026-10-20. No model refit or publication regeneration is 
 ## December 2 research follow-up (proposed)
 
 The independent spread reconstruction reproduced the main estimates. Seven additional tests reached the later-season check without a replicated result. The owner can review the [verification](research/2026-12-02-spread-verification.md), [study index](research/README.md), [ranked product opportunities](research/2026-12-02-product-opportunities.md) and [proposed decision entries](research/2026-12-02-proposed-decisions.md). The next proposed product step is a review of the existing Games matchup explanation. The provenance follow-up is an as-of replay design for historically recorded projections. Both await owner direction.
+
+## December 3 owner direction
+
+The owner [ratified all eight research recommendations](research/2026-12-02-proposed-decisions.md). Review the game explanation first. Narrow subsequent exploration to a two-week team schedule with an optional comparison, player-game minutes and historical streaks. Player ratings need a separate definition and validation before implementation. Publication and production changes require separate approval.

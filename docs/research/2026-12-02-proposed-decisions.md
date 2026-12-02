@@ -1,6 +1,6 @@
-# Proposed decisions for the owner
+# Owner decisions on the December 2 research
 
-**PROPOSED · 2026-12-02 · owner ratification pending.** Draft entries for the decision register. D-110 and D-161 continue to govern production. The first six rows revisit each decision in the previous owner report. Costs are acquisition or engineering categories. No vendor price or commercial rights were verified.
+**RATIFIED · 2026-12-03.** The owner accepted the recommended option in all eight rows. The alternatives remain here as the record of the choice. P8 approves reviewing the game explanation first. The subsequent product discussion prioritizes a team view, individual player minutes and exploratory streaks. D-110 and D-161 continue to govern production. The first six rows revisit each decision in the previous owner report. Costs are acquisition or engineering categories. No vendor price or commercial rights were verified.
 
 | Draft entry | Recommended option | Alternatives and trade-offs | Boundary |
 | --- | --- | --- | --- |
