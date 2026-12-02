@@ -61,3 +61,19 @@ These guards establish local content consistency and a successful export fidelit
 They do not query the database at consumption time or prove that the database/cache is current
 or that provider facts are correct. They do not authorize coefficient changes or publication.
 Historical reports, preregistrations and evidence receipts remain frozen.
+
+## December 2, 2026 research handoff
+
+[Spread verification](../docs/research/2026-12-02-spread-verification.md) · [Data inventory](../docs/research/2026-12-02-data-inventory.md) · [Literature](../docs/research/2026-12-02-literature.md) · [Candidate questions and planning power](../docs/research/2026-12-02-candidates.md) · [Product opportunities](../docs/research/2026-12-02-product-opportunities.md) · [Proposed decisions](../docs/research/2026-12-02-proposed-decisions.md)
+
+| Confirmatory question | Pre-registration | Producer | Facts | Result |
+| --- | --- | --- | --- | --- |
+| Home after a long trip | [Protocol](homecoming_preregistration.md) | [Family producer](schedule_studies.py) | [Estimates](homecoming_study_facts.json) | [Report](../docs/research/2026-12-02-homecoming.md) |
+| Fourth road stop | [Protocol](road_sequence_preregistration.md) | [Family producer](schedule_studies.py) | [Estimates](road_sequence_study_facts.json) | [Report](../docs/research/2026-12-02-road-sequence.md) |
+| Four games in six nights | [Protocol](schedule_density_preregistration.md) | [Family producer](schedule_studies.py) | [Estimates](schedule_density_study_facts.json) | [Report](../docs/research/2026-12-02-schedule-density.md) |
+| Overtime turnaround | [Protocol](overtime_turnaround_preregistration.md) | [Family producer](schedule_studies.py) | [Estimates](overtime_turnaround_study_facts.json) | [Report](../docs/research/2026-12-02-overtime-turnaround.md) |
+| Altitude on consecutive nights | [Protocol](altitude_turnaround_preregistration.md) | [Family producer](schedule_studies.py) | [Estimates](altitude_turnaround_study_facts.json) | [Report](../docs/research/2026-12-02-altitude-turnaround.md) |
+| Shot mix and making | [Protocol](shot_mix_preregistration.md) | [Family producer](schedule_studies.py) | [Estimates](shot_mix_study_facts.json) | [Report](../docs/research/2026-12-02-shot-mix.md) |
+| Previous-game minutes | [Protocol](previous_minutes_preregistration.md) | [Family producer](schedule_studies.py) | [Estimates](previous_minutes_study_facts.json) | [Report](../docs/research/2026-12-02-previous-minutes.md) |
+
+Protocols are frozen in `1aea7bb8`; discovery-only estimates are frozen in `2e23dd0d`. From the repository root use the research interpreter in `.local/spread-research-2026-12-02/venv/bin/python` to run `ml/schedule_studies.py discovery` then `ml/schedule_studies.py holdout`. Reruns use the frozen historical hashes and the bounded fresh-season cache. The [schedule examples](schedule_context_facts.json) and [producer](schedule_context.py) are descriptive. The [independent spread reconstruction](verify_spread.py), [parsing audit](audit_spread_sources.py), [report audit](spread_report_audit.py) and [fidelity replay](replay_spread_fidelity.ts) have separate records linked in the verification report.

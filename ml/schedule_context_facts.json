@@ -1,0 +1,774 @@
+{
+  "provenance": {
+    "historical_feature_sha256": "e244ab3c47ba2a4618a94f225a394fd1879198a4ff447e4ccb084d80408e7995",
+    "model_sha256": "b1d522e55855ca810a51b99ae57f7fc4d771a70432d5b6e17c395fec3e2c6c44",
+    "model_receipt_sha256": "f26240a3495a42645165b44420620aa870af3db11f29fbb5ef1c0beb0f23b6d0",
+    "current_feature_receipt": "missing",
+    "basis": "Frozen historical bytes; the current export failed fidelity. No receipt issued."
+  },
+  "season_counts": {
+    "2015-16": {
+      "b2b_median": 18.0,
+      "dense_median": 28.0,
+      "teams": {
+        "ATL": {
+          "games": 82,
+          "b2b": 19,
+          "dense": 30
+        },
+        "BKN": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 25
+        },
+        "BOS": {
+          "games": 82,
+          "b2b": 19,
+          "dense": 28
+        },
+        "CHA": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 30
+        },
+        "CHI": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 28
+        },
+        "CLE": {
+          "games": 82,
+          "b2b": 19,
+          "dense": 26
+        },
+        "DAL": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 26
+        },
+        "DEN": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 25
+        },
+        "DET": {
+          "games": 82,
+          "b2b": 20,
+          "dense": 28
+        },
+        "GSW": {
+          "games": 82,
+          "b2b": 20,
+          "dense": 31
+        },
+        "HOU": {
+          "games": 82,
+          "b2b": 20,
+          "dense": 30
+        },
+        "IND": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 29
+        },
+        "LAC": {
+          "games": 82,
+          "b2b": 20,
+          "dense": 31
+        },
+        "LAL": {
+          "games": 82,
+          "b2b": 18,
+          "dense": 31
+        },
+        "MEM": {
+          "games": 82,
+          "b2b": 18,
+          "dense": 29
+        },
+        "MIA": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 26
+        },
+        "MIL": {
+          "games": 82,
+          "b2b": 20,
+          "dense": 27
+        },
+        "MIN": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 26
+        },
+        "NOP": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 24
+        },
+        "NYK": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 26
+        },
+        "OKC": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 26
+        },
+        "ORL": {
+          "games": 82,
+          "b2b": 19,
+          "dense": 31
+        },
+        "PHI": {
+          "games": 82,
+          "b2b": 19,
+          "dense": 28
+        },
+        "PHX": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 25
+        },
+        "POR": {
+          "games": 82,
+          "b2b": 19,
+          "dense": 28
+        },
+        "SAC": {
+          "games": 82,
+          "b2b": 19,
+          "dense": 30
+        },
+        "SAS": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 29
+        },
+        "TOR": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 32
+        },
+        "UTA": {
+          "games": 82,
+          "b2b": 18,
+          "dense": 23
+        },
+        "WAS": {
+          "games": 82,
+          "b2b": 20,
+          "dense": 32
+        }
+      }
+    },
+    "2024-25": {
+      "b2b_median": 15.0,
+      "dense_median": 26.0,
+      "teams": {
+        "ATL": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 28
+        },
+        "BKN": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 25
+        },
+        "BOS": {
+          "games": 82,
+          "b2b": 13,
+          "dense": 23
+        },
+        "CHA": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 28
+        },
+        "CHI": {
+          "games": 82,
+          "b2b": 13,
+          "dense": 21
+        },
+        "CLE": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 26
+        },
+        "DAL": {
+          "games": 82,
+          "b2b": 13,
+          "dense": 19
+        },
+        "DEN": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 31
+        },
+        "DET": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 27
+        },
+        "GSW": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 27
+        },
+        "HOU": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 26
+        },
+        "IND": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 28
+        },
+        "LAC": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 30
+        },
+        "LAL": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 24
+        },
+        "MEM": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 22
+        },
+        "MIA": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 23
+        },
+        "MIL": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 24
+        },
+        "MIN": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 27
+        },
+        "NOP": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 25
+        },
+        "NYK": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 23
+        },
+        "OKC": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 26
+        },
+        "ORL": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 22
+        },
+        "PHI": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 23
+        },
+        "PHX": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 31
+        },
+        "POR": {
+          "games": 82,
+          "b2b": 13,
+          "dense": 28
+        },
+        "SAC": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 28
+        },
+        "SAS": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 31
+        },
+        "TOR": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 21
+        },
+        "UTA": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 24
+        },
+        "WAS": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 29
+        }
+      }
+    },
+    "2025-26": {
+      "b2b_median": 14.5,
+      "dense_median": 25.0,
+      "teams": {
+        "ATL": {
+          "games": 82,
+          "b2b": 13,
+          "dense": 22
+        },
+        "BKN": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 27
+        },
+        "BOS": {
+          "games": 82,
+          "b2b": 13,
+          "dense": 28
+        },
+        "CHA": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 29
+        },
+        "CHI": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 23
+        },
+        "CLE": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 22
+        },
+        "DAL": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 31
+        },
+        "DEN": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 25
+        },
+        "DET": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 26
+        },
+        "GSW": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 24
+        },
+        "HOU": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 26
+        },
+        "IND": {
+          "games": 82,
+          "b2b": 13,
+          "dense": 20
+        },
+        "LAC": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 23
+        },
+        "LAL": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 25
+        },
+        "MEM": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 28
+        },
+        "MIA": {
+          "games": 82,
+          "b2b": 17,
+          "dense": 23
+        },
+        "MIL": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 26
+        },
+        "MIN": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 21
+        },
+        "NOP": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 26
+        },
+        "NYK": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 24
+        },
+        "OKC": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 18
+        },
+        "ORL": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 29
+        },
+        "PHI": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 23
+        },
+        "PHX": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 27
+        },
+        "POR": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 26
+        },
+        "SAC": {
+          "games": 82,
+          "b2b": 14,
+          "dense": 23
+        },
+        "SAS": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 24
+        },
+        "TOR": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 27
+        },
+        "UTA": {
+          "games": 82,
+          "b2b": 15,
+          "dense": 24
+        },
+        "WAS": {
+          "games": 82,
+          "b2b": 16,
+          "dense": 26
+        }
+      }
+    }
+  },
+  "game_examples": [
+    {
+      "id": 71898,
+      "date": "2026-01-03",
+      "teams": [
+        {
+          "team": "ATL",
+          "score": 7.05,
+          "b2b": true,
+          "four_in_six": true,
+          "rest_days": 0,
+          "miles": 2598,
+          "altitude": false
+        },
+        {
+          "team": "TOR",
+          "score": 1.5,
+          "b2b": false,
+          "four_in_six": false,
+          "rest_days": 2,
+          "miles": 350,
+          "altitude": false
+        }
+      ],
+      "gap": 5.55,
+      "band": "large"
+    },
+    {
+      "id": 71896,
+      "date": "2026-01-03",
+      "teams": [
+        {
+          "team": "UTA",
+          "score": 4.06,
+          "b2b": false,
+          "four_in_six": false,
+          "rest_days": 1,
+          "miles": 3117,
+          "altitude": false
+        },
+        {
+          "team": "GSW",
+          "score": 8.42,
+          "b2b": true,
+          "four_in_six": true,
+          "rest_days": 0,
+          "miles": 5433,
+          "altitude": false
+        }
+      ],
+      "gap": -4.36,
+      "band": "medium"
+    },
+    {
+      "id": 71908,
+      "date": "2026-01-02",
+      "teams": [
+        {
+          "team": "POR",
+          "score": 4.32,
+          "b2b": false,
+          "four_in_six": true,
+          "rest_days": 1,
+          "miles": 2060,
+          "altitude": false
+        },
+        {
+          "team": "NOP",
+          "score": 4.1,
+          "b2b": false,
+          "four_in_six": false,
+          "rest_days": 1,
+          "miles": 2596,
+          "altitude": false
+        }
+      ],
+      "gap": 0.22,
+      "band": "none"
+    }
+  ],
+  "march_2026_calendars": {
+    "CLE": [
+      {
+        "date": "2026-03-01",
+        "opp": "BKN",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": true
+      },
+      {
+        "date": "2026-03-03",
+        "opp": "DET",
+        "home": true,
+        "days_off": 1,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-08",
+        "opp": "BOS",
+        "home": true,
+        "days_off": 4,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-09",
+        "opp": "PHI",
+        "home": true,
+        "days_off": 0,
+        "b2b": true,
+        "dense": false
+      },
+      {
+        "date": "2026-03-11",
+        "opp": "ORL",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-13",
+        "opp": "DAL",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": true
+      }
+    ],
+    "GSW": [
+      {
+        "date": "2026-03-02",
+        "opp": "LAC",
+        "home": true,
+        "days_off": 1,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-05",
+        "opp": "HOU",
+        "home": false,
+        "days_off": 2,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-07",
+        "opp": "OKC",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-09",
+        "opp": "UTA",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-10",
+        "opp": "CHI",
+        "home": true,
+        "days_off": 0,
+        "b2b": true,
+        "dense": true
+      },
+      {
+        "date": "2026-03-13",
+        "opp": "MIN",
+        "home": true,
+        "days_off": 2,
+        "b2b": false,
+        "dense": false
+      }
+    ],
+    "NYK": [
+      {
+        "date": "2026-03-01",
+        "opp": "SAS",
+        "home": true,
+        "days_off": 1,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-03",
+        "opp": "TOR",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": false
+      },
+      {
+        "date": "2026-03-04",
+        "opp": "OKC",
+        "home": true,
+        "days_off": 0,
+        "b2b": true,
+        "dense": true
+      },
+      {
+        "date": "2026-03-06",
+        "opp": "DEN",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": true
+      },
+      {
+        "date": "2026-03-08",
+        "opp": "LAL",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": true
+      },
+      {
+        "date": "2026-03-09",
+        "opp": "LAC",
+        "home": false,
+        "days_off": 0,
+        "b2b": true,
+        "dense": true
+      },
+      {
+        "date": "2026-03-11",
+        "opp": "UTA",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": true
+      },
+      {
+        "date": "2026-03-13",
+        "opp": "IND",
+        "home": false,
+        "days_off": 1,
+        "b2b": false,
+        "dense": true
+      }
+    ]
+  },
+  "finals": {
+    "2023-24": {
+      "game_one": "2024-06-06",
+      "teams": [
+        {
+          "team": "DAL",
+          "last_round_date": "2024-05-30",
+          "days_off": 6
+        },
+        {
+          "team": "BOS",
+          "last_round_date": "2024-05-27",
+          "days_off": 9
+        }
+      ]
+    },
+    "2024-25": {
+      "game_one": "2025-06-05",
+      "teams": [
+        {
+          "team": "IND",
+          "last_round_date": "2025-05-31",
+          "days_off": 4
+        },
+        {
+          "team": "OKC",
+          "last_round_date": "2025-05-28",
+          "days_off": 7
+        }
+      ]
+    },
+    "2025-26": {
+      "game_one": "2026-06-03",
+      "teams": [
+        {
+          "team": "NYK",
+          "last_round_date": "2026-05-25",
+          "days_off": 8
+        },
+        {
+          "team": "SAS",
+          "last_round_date": "2026-05-30",
+          "days_off": 3
+        }
+      ]
+    }
+  }
+}

@@ -24,3 +24,19 @@ workflow also retains source artifacts for its configured retention period.
 Selected late-game reviews cannot establish whole-game accuracy or individual-official blame.
 Beneficiary summaries did not pass source-integrity checks, so helped/hurt rankings are not
 published. Preserve those limitations when adding seasons.
+
+## December 2, 2026 research handoff
+
+[Spread verification](2026-12-02-spread-verification.md) · [Data inventory](2026-12-02-data-inventory.md) · [Literature](2026-12-02-literature.md) · [Candidate questions and planning power](2026-12-02-candidates.md) · [Product opportunities](2026-12-02-product-opportunities.md) · [Proposed decisions](2026-12-02-proposed-decisions.md)
+
+| Confirmatory question | Pre-registration | Producer | Facts | Result |
+| --- | --- | --- | --- | --- |
+| Home after a long trip | [Protocol](../../ml/homecoming_preregistration.md) | [Family producer](../../ml/schedule_studies.py) | [Estimates](../../ml/homecoming_study_facts.json) | [Report](2026-12-02-homecoming.md) |
+| Fourth road stop | [Protocol](../../ml/road_sequence_preregistration.md) | [Family producer](../../ml/schedule_studies.py) | [Estimates](../../ml/road_sequence_study_facts.json) | [Report](2026-12-02-road-sequence.md) |
+| Four games in six nights | [Protocol](../../ml/schedule_density_preregistration.md) | [Family producer](../../ml/schedule_studies.py) | [Estimates](../../ml/schedule_density_study_facts.json) | [Report](2026-12-02-schedule-density.md) |
+| Overtime turnaround | [Protocol](../../ml/overtime_turnaround_preregistration.md) | [Family producer](../../ml/schedule_studies.py) | [Estimates](../../ml/overtime_turnaround_study_facts.json) | [Report](2026-12-02-overtime-turnaround.md) |
+| Altitude on consecutive nights | [Protocol](../../ml/altitude_turnaround_preregistration.md) | [Family producer](../../ml/schedule_studies.py) | [Estimates](../../ml/altitude_turnaround_study_facts.json) | [Report](2026-12-02-altitude-turnaround.md) |
+| Shot mix and making | [Protocol](../../ml/shot_mix_preregistration.md) | [Family producer](../../ml/schedule_studies.py) | [Estimates](../../ml/shot_mix_study_facts.json) | [Report](2026-12-02-shot-mix.md) |
+| Previous-game minutes | [Protocol](../../ml/previous_minutes_preregistration.md) | [Family producer](../../ml/schedule_studies.py) | [Estimates](../../ml/previous_minutes_study_facts.json) | [Report](2026-12-02-previous-minutes.md) |
+
+Protocols are frozen in `1aea7bb8`; discovery-only estimates are frozen in `2e23dd0d`. From the repository root use the research interpreter in `.local/spread-research-2026-12-02/venv/bin/python` to run `ml/schedule_studies.py discovery` then `ml/schedule_studies.py holdout`. Reruns use the frozen historical hashes and the bounded fresh-season cache. The [schedule examples](../../ml/schedule_context_facts.json) and [producer](../../ml/schedule_context.py) are descriptive. The [independent spread reconstruction](../../ml/verify_spread.py), [parsing audit](../../ml/audit_spread_sources.py), [report audit](../../ml/spread_report_audit.py) and [fidelity replay](../../ml/replay_spread_fidelity.ts) have separate records linked in the verification report.

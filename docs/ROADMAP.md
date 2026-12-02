@@ -207,3 +207,7 @@ The local candidate integrates content-bound export/prepare/consumer guards afte
 release, including the shared registry/factory and `tsconfig.json`. Actual export/preparation
 match accepted AFTER intermediate bytes; prior CSV/receipt evidence remains archived.
 Released as v1.0.9 on 2026-10-20. No model refit or publication regeneration is included.
+
+## December 2 research follow-up (proposed)
+
+The independent spread reconstruction reproduced the main estimates. Seven additional tests reached the later-season check without a replicated result. The owner can review the [verification](research/2026-12-02-spread-verification.md), [study index](research/README.md), [ranked product opportunities](research/2026-12-02-product-opportunities.md) and [proposed decision entries](research/2026-12-02-proposed-decisions.md). The next proposed product step is a review of the existing Games matchup explanation. The provenance follow-up is an as-of replay design for historically recorded projections. Both await owner direction.
