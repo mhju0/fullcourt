@@ -152,6 +152,7 @@ jobs:
           pnpm exec tsx scripts/tests/historical-evidence-coverage.pg.ts
           pnpm exec tsx scripts/tests/serverless-pool.pg.ts
           pnpm exec tsx scripts/tests/seed-season.pg.ts
+          pnpm exec tsx scripts/tests/cup-ingest.pg.ts
 
       - name: Check entering-game records on PostgreSQL
         env:

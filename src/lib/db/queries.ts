@@ -374,7 +374,7 @@ async function getGameTeamRecords(targets: GameFatigueJoinRow[]): Promise<Map<nu
   return records;
 }
 
-async function getCupSchedulePending(targets: CupTargetSnapshot[], publishedFatigue: Record<string, unknown>[]): Promise<Map<number, CupPendingSides>> {
+async function getCupSchedulePending(targets: CupTargetSnapshot[], publishedFatigue?: Record<string, unknown>[]): Promise<Map<number, CupPendingSides>> {
   if (!targets.length) return new Map();
   const ids = sql.join(targets.map(target => sql`${target.id}`), sql`, `);
   const { rows: [snapshot] } = await db.execute<{
@@ -1630,6 +1630,8 @@ export async function getRegularSeasonScheduleForDisparity(
 
   const rows = await db
     .select({
+      id: games.id,
+      season: games.season,
       date: games.date,
       published: sql<boolean>`${publishableGames(eq(games.season, season))}`,
       status: games.status,
@@ -1637,7 +1639,9 @@ export async function getRegularSeasonScheduleForDisparity(
       awayTeamId: games.awayTeamId,
       homeFatigueScore: homeFatigue.score,
       awayFatigueScore: awayFatigue.score,
+      tipOffUtc: games.tipOffUtc,
       neutralSite: games.neutralSite,
+      neutralVenueCity: games.neutralVenueCity,
     })
     .from(games)
     .leftJoin(
@@ -1651,16 +1655,27 @@ export async function getRegularSeasonScheduleForDisparity(
     .where(eq(games.season, season))
     .orderBy(asc(games.date), asc(games.id));
 
-  return rows.map((r) => ({
-    date: String(r.date),
-    contextOnly: !r.published,
-    status: String(r.status),
-    neutralSite: Boolean(r.neutralSite),
-    homeTeamId: Number(r.homeTeamId),
-    awayTeamId: Number(r.awayTeamId),
-    homeFatigueScore: r.homeFatigueScore === null ? null : String(r.homeFatigueScore),
-    awayFatigueScore: r.awayFatigueScore === null ? null : String(r.awayFatigueScore),
-  }));
+  // The Games board withholds a Cup-window comparison until the knockout schedule is complete and
+  // the stored rows match it (cup-fatigue-readiness.ts). Ranking teams on the same stored rows would
+  // publish here what the board refuses to, so a pending game counts as not measured.
+  const cupPending = await getCupSchedulePending(rows
+    .filter(r => r.published && needsCupScheduleContext(String(r.season), String(r.date)))
+    .map(r => ({ ...r, date: String(r.date), season: String(r.season), status: String(r.status) })));
+
+  return rows.map((r) => {
+    const pending = cupPending.get(r.id);
+    const withheld = Boolean(pending?.home || pending?.away);
+    return {
+      date: String(r.date),
+      contextOnly: !r.published,
+      status: String(r.status),
+      neutralSite: Boolean(r.neutralSite),
+      homeTeamId: Number(r.homeTeamId),
+      awayTeamId: Number(r.awayTeamId),
+      homeFatigueScore: withheld || r.homeFatigueScore === null ? null : String(r.homeFatigueScore),
+      awayFatigueScore: withheld || r.awayFatigueScore === null ? null : String(r.awayFatigueScore),
+    };
+  });
 }
 
 /** Identifying fields for every team, so disparity rows can be labelled without a second join. */

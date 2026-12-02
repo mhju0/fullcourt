@@ -2499,3 +2499,26 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
   50시도 이상이다. All players는 그 조건을 해제한다. 총 시도 기본값은 제한 없음이며,
   사용자가 지정한 총 시도, 팀, 포지션, 오차 필터는 그대로 적용한다.
   표본 모드가 없는 기존 선수 링크는 해당 기록을 열 수 있도록 필요할 때 전체 표본을 사용한다.
+
+## D-160 — Cup 구간 경기 추가와 Schedule Edge 보류 (2026-12-02)
+
+- 시즌 중 확정되는 NBA Cup 구간 경기는 `scripts/ingest_cup_fixtures.ts`로만 추가한다.
+  검토한 manifest(`scripts/cup-fixtures/<season>.json`)의 ET 날짜, UTC 팁오프, 홈·원정,
+  홈 팀 경기장, NBA·ESPN ID를 실행 시점의 ESPN과 대조한다. 그다음 한 트랜잭션에서
+  삽입만 한다. 이미 저장된 동일 경기는 건너뛴다. 값이 다른 경기, 다른 ID의 같은 경기,
+  같은 ET 날짜의 팀 중복, 83번째 경기, 1,231번째 경기가 있거나 manifest가 적은
+  결과 총계와 다르면 전체를 거부한다. 기존 경기·종료 결과·피로 행은 바꾸지 않는다.
+  기본은 읽기 전용 dry run이며, `--apply`는 운영자 승인 후 실행한다.
+- 확정 경기가 단계별로 들어오므로 manifest가 81경기 팀을 명시하면 81/82 중간 상태를
+  허용한다. 시즌 시작용 `seed_upcoming_season_espn.ts`의 동일 경기 수 조건은 유지한다.
+  준결승과 8강 탈락 팀 경기는 팀·날짜·홈·팁오프가 확정된 뒤 정규시즌 경기로 추가한다.
+  자정 ET 임시 팁오프나 TBD 팀은 거부한다. 결승은 두 팀이 확정된 뒤 Hinkle
+  Fieldhouse(Indianapolis)의 중립 `cup_final`로 저장한다. 결승은 피로 계산의 이전 경기
+  부담에만 들어가고, 1,230경기·순위·평가 표본·Games 목록에서는 제외된다.
+- 각 단계 뒤에 `project_fatigue.ts <season> --from 2026-12-04 --to 2027-01-10`으로
+  해당 구간의 예정 경기 예상 피로를 다시 계산한다. 종료 경기는 `status = 'scheduled'`
+  조건 때문에 바뀌지 않는다.
+- Schedule Edge는 D-146 Cup 보류가 Games에서 감추는 경기의 피로 비교를 측정되지 않은
+  경기로 센다. 같은 저장 값을 Games는 감추고 Schedule Edge는 순위에 쓰는 불일치를 막는다.
+  날짜로 계산하는 연전·3-in-4 지표와 provisional 표시는 그대로다.
+  [감사 보고서](research/2026-12-02-nba-cup-fatigue-audit.md)

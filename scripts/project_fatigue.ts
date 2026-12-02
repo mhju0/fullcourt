@@ -43,8 +43,8 @@
  *
  * Runs inside `daily_update.py` with no season argument — after the score sync, before
  * `run-daily.ts` — which is what keeps a mid-season addition from going unscored: the NBA publishes only 80 of each team's 82 games at
- * release, and the rest arrive once Cup group play resolves in December. Those rows appear via a
- * re-seed and would otherwise carry no rest advantage until someone remembered to run this. The
+ * release, and the rest arrive once Cup group play resolves in December. Those rows appear via
+ * `ingest_cup_fixtures.ts` and would otherwise carry no rest advantage until someone remembered to run this. The
  * gap-only default makes the nightly cost one indexed query returning nothing.
  *
  * Usage:
@@ -52,9 +52,15 @@
  *   pnpm exec tsx scripts/project_fatigue.ts 2026-27              # games missing either fatigue row
  *   pnpm exec tsx scripts/project_fatigue.ts 2026-27 --force      # recompute every scheduled game
  *   pnpm exec tsx scripts/project_fatigue.ts 2026-27 --dry-run    # report only, write nothing
+ *   pnpm exec tsx scripts/project_fatigue.ts 2026-27 --from 2026-12-04 --to 2027-01-10
+ *                                                                 # recompute scheduled games in a date range
+ *
+ * A date range recomputes every scheduled game in it, like `--force` but bounded. Use it after a
+ * fixture batch lands mid-season (NBA Cup, `ingest_cup_fixtures.ts`): an added game changes the prior
+ * schedule of games already projected, which the gap-only default never revisits.
  */
 
-import { and, asc, eq, or, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gte, lte, or, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as Schema from "@/lib/db/schema";
@@ -71,10 +77,20 @@ async function main(): Promise<void> {
 
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
-  const force = args.includes("--force");
+  const option = (name: string) => {
+    const index = args.indexOf(name);
+    return index < 0 ? null : args[index + 1] ?? "";
+  };
+  const from = option("--from");
+  const to = option("--to");
+  if ((from === null) !== (to === null) || [from, to].some(d => d !== null && !/^\d{4}-\d{2}-\d{2}$/.test(d)) || (from && to && from > to)) {
+    throw new Error("--from and --to take YYYY-MM-DD dates and must be used together");
+  }
+  const force = args.includes("--force") || from !== null;
   // No argument means the season whose games are ahead — the same one the board opens on. That
   // is what lets the nightly run call this with no season and still target the right one.
   const season = args.find((a) => /^\d{4}-\d{2}$/.test(a)) ?? defaultNbaSeason();
+  if (from !== null && !args.some(a => /^\d{4}-\d{2}$/.test(a))) throw new Error("--from/--to need an explicit season");
 
   const { db } = await import("@/lib/db");
   const appDb = db as AppDb;
@@ -85,6 +101,7 @@ async function main(): Promise<void> {
   // `status = 'scheduled'` is the guard that makes this script unable to damage a played game.
   const conditions = [eq(games.season, season), eq(games.status, "scheduled")];
   if (!force) conditions.push(or(isNull(homeFatigue.id), isNull(awayFatigue.id))!);
+  if (from !== null && to !== null) conditions.push(gte(games.date, from), lte(games.date, to));
 
   const targets = await appDb
     .select({
@@ -116,7 +133,7 @@ async function main(): Promise<void> {
 
   console.log(
     `[project-fatigue] ${season}: projecting ${targets.length} scheduled game(s)` +
-      `${force ? " (--force: recomputing all)" : ""}` +
+      `${from !== null ? ` (recomputing ${from} → ${to})` : force ? " (--force: recomputing all)" : ""}` +
       `, ${targets[0].date} → ${targets[targets.length - 1].date}`
   );
 

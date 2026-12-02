@@ -49,7 +49,8 @@ import { mapEspnStatus } from "@/lib/espn-scoreboard";
  * Only the **regular season** is seeded (`season.type === 2`); ESPN's TBD placeholders for the
  * NBA Cup knockout rounds carry no teams and are skipped. Expect 1,200 games at release, not
  * 1,230: the NBA publishes 80 of each team's 82 games and fills the last two in once Cup group
- * play resolves in December. Re-run then — the upsert is idempotent.
+ * play resolves in December. Do not re-run this for them: add them with `ingest_cup_fixtures.ts`, which
+ * inserts a reviewed batch without touching stored rows and accepts the interim 81/82 split.
  *
  * Usage:
  *   pnpm exec tsx scripts/seed_upcoming_season_espn.ts 2026-27 --dry-run
