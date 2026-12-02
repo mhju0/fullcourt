@@ -1,0 +1,269 @@
+{
+  "sbr_pair_date_conflicts": 1,
+  "duplicate_keys_dropped": {
+    "sbr": 0,
+    "hoopr": 0
+  },
+  "seasons": {
+    "2007-08": {
+      "source": "sbr",
+      "eligible": 1230,
+      "row_found": 1227,
+      "score_mismatch": 2,
+      "with_close_spread": 1225,
+      "matched_pct": 99.59,
+      "score_mismatch_examples": [
+        {
+          "date": "2007-11-16",
+          "home_abbr": "SAC",
+          "away_abbr": "NYK"
+        },
+        {
+          "date": "2007-12-19",
+          "home_abbr": "ATL",
+          "away_abbr": "MIA"
+        }
+      ]
+    },
+    "2008-09": {
+      "source": "sbr",
+      "eligible": 1230,
+      "row_found": 1230,
+      "score_mismatch": 2,
+      "with_close_spread": 1228,
+      "matched_pct": 99.84,
+      "score_mismatch_examples": [
+        {
+          "date": "2008-11-09",
+          "home_abbr": "DEN",
+          "away_abbr": "MEM"
+        },
+        {
+          "date": "2008-12-02",
+          "home_abbr": "SAC",
+          "away_abbr": "UTA"
+        }
+      ]
+    },
+    "2009-10": {
+      "source": "sbr",
+      "eligible": 1230,
+      "row_found": 1230,
+      "score_mismatch": 0,
+      "with_close_spread": 1230,
+      "matched_pct": 100.0,
+      "score_mismatch_examples": []
+    },
+    "2010-11": {
+      "source": "sbr",
+      "eligible": 1228,
+      "row_found": 1223,
+      "score_mismatch": 1,
+      "with_close_spread": 1222,
+      "matched_pct": 99.51,
+      "score_mismatch_examples": [
+        {
+          "date": "2010-11-27",
+          "home_abbr": "DAL",
+          "away_abbr": "MIA"
+        }
+      ]
+    },
+    "2011-12": {
+      "source": "sbr",
+      "eligible": 990,
+      "row_found": 990,
+      "score_mismatch": 0,
+      "with_close_spread": 990,
+      "matched_pct": 100.0,
+      "score_mismatch_examples": []
+    },
+    "2012-13": {
+      "source": "sbr",
+      "eligible": 1228,
+      "row_found": 1228,
+      "score_mismatch": 2,
+      "with_close_spread": 1226,
+      "matched_pct": 99.84,
+      "score_mismatch_examples": [
+        {
+          "date": "2012-12-26",
+          "home_abbr": "PHX",
+          "away_abbr": "NYK"
+        },
+        {
+          "date": "2013-01-13",
+          "home_abbr": "POR",
+          "away_abbr": "OKC"
+        }
+      ]
+    },
+    "2013-14": {
+      "source": "sbr",
+      "eligible": 1229,
+      "row_found": 1229,
+      "score_mismatch": 2,
+      "with_close_spread": 1227,
+      "matched_pct": 99.84,
+      "score_mismatch_examples": [
+        {
+          "date": "2014-02-12",
+          "home_abbr": "LAC",
+          "away_abbr": "POR"
+        },
+        {
+          "date": "2014-02-12",
+          "home_abbr": "GSW",
+          "away_abbr": "MIA"
+        }
+      ]
+    },
+    "2014-15": {
+      "source": "sbr",
+      "eligible": 1228,
+      "row_found": 1228,
+      "score_mismatch": 1,
+      "with_close_spread": 1227,
+      "matched_pct": 99.92,
+      "score_mismatch_examples": [
+        {
+          "date": "2014-11-21",
+          "home_abbr": "TOR",
+          "away_abbr": "MIL"
+        }
+      ]
+    },
+    "2015-16": {
+      "source": "sbr",
+      "eligible": 1228,
+      "row_found": 1228,
+      "score_mismatch": 0,
+      "with_close_spread": 1228,
+      "matched_pct": 100.0,
+      "score_mismatch_examples": []
+    },
+    "2016-17": {
+      "source": "sbr",
+      "eligible": 1227,
+      "row_found": 1227,
+      "score_mismatch": 1,
+      "with_close_spread": 1226,
+      "matched_pct": 99.92,
+      "score_mismatch_examples": [
+        {
+          "date": "2017-01-20",
+          "home_abbr": "LAL",
+          "away_abbr": "IND"
+        }
+      ]
+    },
+    "2017-18": {
+      "source": "sbr",
+      "eligible": 1227,
+      "row_found": 1227,
+      "score_mismatch": 1,
+      "with_close_spread": 1226,
+      "matched_pct": 99.92,
+      "score_mismatch_examples": [
+        {
+          "date": "2017-10-19",
+          "home_abbr": "TOR",
+          "away_abbr": "CHI"
+        }
+      ]
+    },
+    "2018-19": {
+      "source": "sbr",
+      "eligible": 1227,
+      "row_found": 1227,
+      "score_mismatch": 0,
+      "with_close_spread": 1227,
+      "matched_pct": 100.0,
+      "score_mismatch_examples": []
+    },
+    "2019-20": {
+      "source": "sbr",
+      "eligible": 968,
+      "row_found": 968,
+      "score_mismatch": 0,
+      "with_close_spread": 967,
+      "matched_pct": 99.9,
+      "score_mismatch_examples": []
+    },
+    "2020-21": {
+      "source": "sbr",
+      "eligible": 1080,
+      "row_found": 1079,
+      "score_mismatch": 0,
+      "with_close_spread": 1079,
+      "matched_pct": 99.91,
+      "score_mismatch_examples": []
+    },
+    "2021-22": {
+      "source": "sbr",
+      "eligible": 1230,
+      "row_found": 1230,
+      "score_mismatch": 0,
+      "with_close_spread": 1228,
+      "matched_pct": 99.84,
+      "score_mismatch_examples": []
+    },
+    "2022-23": {
+      "source": "odds_api_consensus",
+      "eligible": 1228,
+      "row_found": 1227,
+      "score_mismatch": 0,
+      "with_close_spread": 1227,
+      "matched_pct": 99.92,
+      "score_mismatch_examples": []
+    },
+    "2023-24": {
+      "source": "odds_api_consensus",
+      "eligible": 1226,
+      "row_found": 1226,
+      "score_mismatch": 0,
+      "with_close_spread": 1226,
+      "matched_pct": 100.0,
+      "score_mismatch_examples": []
+    },
+    "2024-25": {
+      "source": "odds_api_consensus",
+      "eligible": 1225,
+      "row_found": 1225,
+      "score_mismatch": 0,
+      "with_close_spread": 1225,
+      "matched_pct": 100.0,
+      "score_mismatch_examples": []
+    },
+    "2025-26": {
+      "source": "odds_api_consensus",
+      "eligible": 1225,
+      "row_found": 1225,
+      "score_mismatch": 0,
+      "with_close_spread": 1225,
+      "matched_pct": 100.0,
+      "score_mismatch_examples": []
+    },
+    "2026-27": {
+      "source": "odds_api_consensus",
+      "eligible": 3,
+      "row_found": 0,
+      "score_mismatch": 0,
+      "with_close_spread": 0,
+      "matched_pct": 0.0,
+      "score_mismatch_examples": []
+    }
+  },
+  "overlap_2020_22": {
+    "games": 2296,
+    "median_abs_diff": 0.0,
+    "mean_abs_diff": 0.136,
+    "share_within_1pt": 0.9913,
+    "share_sign_disagree": 0.003,
+    "stop_rule_triggered": false
+  },
+  "odds_api_snapshot_minutes_before_tip": {
+    "median": 9.35,
+    "p90": 10.0
+  }
+}
