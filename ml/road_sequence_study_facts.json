@@ -27,5 +27,26 @@
     "exposure_negative": 0,
     "stored_streak_differs_from_fixtures": 0,
     "p_holm_seven": 0.03350779231321013
-  }
+  },
+  "holdout": {
+    "n": 5495,
+    "clusters": 1239,
+    "coef": -0.30579997240316503,
+    "se": 0.43689800810565615,
+    "ci95": [
+      -1.1621043332075396,
+      0.5505043884012096
+    ],
+    "p": 0.4839682341658901,
+    "formula": "away_margin ~ late_road + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+    "term": "late_road",
+    "home_win_pct": 56.08735213830756,
+    "first_date": "2018-10-16",
+    "last_date": "2026-04-12",
+    "exposure_positive": 1322,
+    "exposure_negative": 0,
+    "stored_streak_differs_from_fixtures": 0,
+    "p_holm_seven": 1.0
+  },
+  "replicated": false
 }

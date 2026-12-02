@@ -32,5 +32,61 @@
       "1": 0.3542578466925097
     },
     "p_holm_seven": 0.09723460633526027
-  }
+  },
+  "holdout": {
+    "n": 182,
+    "clusters": 32,
+    "coef": -2.4107971783595703,
+    "se": 1.7853872155850954,
+    "ci95": [
+      -5.910091819364606,
+      1.0884974626454658
+    ],
+    "p": 0.1769217799751952,
+    "formula": "oriented ~ heavy + magnitude + C(season)",
+    "term": "heavy",
+    "exposure_positive": 90,
+    "coverage": {
+      "frozen_finals": 307,
+      "snapshot_sha256": "d66f8d23fbac94760d6dba6508f9c46929f66eeb91c9d7595d0db8abb47f6107",
+      "matched_fixture": 307,
+      "number_of_complete_side_boxes": 610,
+      "labeled_close": 307,
+      "eligible_edges": 225,
+      "edges_with_close": 225
+    },
+    "first_date": "2026-10-29",
+    "last_date": "2026-12-01",
+    "group_means": {
+      "0": 1.0108695652173914,
+      "1": -1.3888888888888888
+    },
+    "previously_seen_2024_26": {
+      "n": 1816,
+      "clusters": 304,
+      "coef": 0.10254619820834196,
+      "se": 0.6499047380367005,
+      "ci95": [
+        -1.1712436817255294,
+        1.3763360781422134
+      ],
+      "p": 0.874625031667064,
+      "formula": "oriented ~ heavy + magnitude + C(season)",
+      "term": "heavy",
+      "exposure_positive": 891,
+      "coverage": {
+        "eligible_edges": 1906,
+        "edges_with_close": 1906
+      },
+      "first_date": "2024-10-31",
+      "last_date": "2026-04-12",
+      "group_means": {
+        "0": 0.30324324324324325,
+        "1": 0.4132996632996633
+      }
+    },
+    "exclude_disputed_game": -2.4107971783595703,
+    "p_holm_seven": 0.7076871199007808
+  },
+  "replicated": false
 }

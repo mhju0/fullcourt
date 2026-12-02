@@ -146,5 +146,105 @@
     "shot_cache_sha256": "948d2dcabde38fa0121e8adb838572f857ae8fcc4c93854e27b8aeba4dfb8af8",
     "eligible_before_shot_check": 19341,
     "p_holm_seven": 1.0
-  }
+  },
+  "holdout": {
+    "n": 9405,
+    "clusters": 1255,
+    "coef": 0.1391359439260792,
+    "se": 0.060108292893396545,
+    "ci95": [
+      0.021325854682837098,
+      0.2569460331693213
+    ],
+    "p": 0.020626369044540828,
+    "formula": "location ~ per_five_rest + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+    "term": "per_five_rest",
+    "home_win_pct": 55.72567783094099,
+    "first_date": "2018-10-16",
+    "last_date": "2026-04-12",
+    "exposure_positive": 6119,
+    "exposure_negative": 3098,
+    "same_games_actual": {
+      "n": 9405,
+      "clusters": 1255,
+      "coef": 0.6113675308153959,
+      "se": 0.2885196424050209,
+      "ci95": [
+        0.045879422869179454,
+        1.1768556387616123
+      ],
+      "p": 0.034092104789640115,
+      "formula": "actual ~ per_five_rest + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+      "term": "per_five_rest",
+      "home_win_pct": 55.72567783094099,
+      "first_date": "2018-10-16",
+      "last_date": "2026-04-12",
+      "exposure_positive": 6119,
+      "exposure_negative": 3098
+    },
+    "same_games_making": {
+      "n": 9405,
+      "clusters": 1255,
+      "coef": 0.4722315868893167,
+      "se": 0.29048972776567594,
+      "ci95": [
+        -0.0971178174102531,
+        1.0415809911888865
+      ],
+      "p": 0.10402635904581926,
+      "formula": "making ~ per_five_rest + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+      "term": "per_five_rest",
+      "home_win_pct": 55.72567783094099,
+      "first_date": "2018-10-16",
+      "last_date": "2026-04-12",
+      "exposure_positive": 6119,
+      "exposure_negative": 3098
+    },
+    "coverage": {
+      "2018-19": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 219458
+      },
+      "2019-20": {
+        "regular": 1059,
+        "both_boxes_match": 1059,
+        "attempts": 188116
+      },
+      "2020-21": {
+        "regular": 1080,
+        "both_boxes_match": 1080,
+        "attempts": 190983
+      },
+      "2021-22": {
+        "regular": 1230,
+        "both_boxes_match": 1230,
+        "attempts": 216722
+      },
+      "2022-23": {
+        "regular": 1230,
+        "both_boxes_match": 1229,
+        "attempts": 217036
+      },
+      "2023-24": {
+        "regular": 1230,
+        "both_boxes_match": 1228,
+        "attempts": 218327
+      },
+      "2024-25": {
+        "regular": 1230,
+        "both_boxes_match": 1225,
+        "attempts": 218610
+      },
+      "2025-26": {
+        "regular": 1230,
+        "both_boxes_match": 1229,
+        "attempts": 218990
+      }
+    },
+    "shot_cache_sha256": "b7dff9210309799ea8798051d3499ec5ef141cb103d11520d5193780016cc36d",
+    "eligible_before_shot_check": 9409,
+    "p_holm_seven": 0.1443845833117858
+  },
+  "replicated": false
 }

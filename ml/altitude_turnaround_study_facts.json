@@ -26,5 +26,25 @@
     "exposure_positive": 465,
     "exposure_negative": 0,
     "p_holm_seven": 1.0
-  }
+  },
+  "holdout": {
+    "n": 9409,
+    "clusters": 1255,
+    "coef": -0.5097710399002641,
+    "se": 1.5513828044461506,
+    "ci95": [
+      -3.550425462849465,
+      2.530883383048937
+    ],
+    "p": 0.7424645530194312,
+    "formula": "margin ~ high_on_b2b + d_strength + home_is_b2b + away_is_b2b + C(home_team_id) + C(away_team_id) + C(season)",
+    "term": "high_on_b2b",
+    "home_win_pct": 55.72324370283771,
+    "first_date": "2018-10-16",
+    "last_date": "2026-04-12",
+    "exposure_positive": 112,
+    "exposure_negative": 0,
+    "p_holm_seven": 1.0
+  },
+  "replicated": false
 }

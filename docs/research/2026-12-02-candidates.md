@@ -34,3 +34,23 @@ The seven registered tests use a feasible contrast, a substantial historical com
 | Team sensitivity after empirical Bayes shrinkage | 5/4/4/3 | ~30 teams, <1k per franchise/era | Park. Distinguish team, era and roster; validate rank reliability out of sample. |
 | Two teams fly in vs true home rest | 4/4/2/4 | thousands; individual itineraries unobserved | Prior confound facts suffice for a venue-aware explainer. |
 | First game after a long homestand | 4/5/3/4 | ~18k, small subset | Reserve as a new question; no opportunistic swap if homecoming is null. |
+
+## Planning scale for the parked questions
+
+These illustrative sensitivities clarify the nonspecific entries in the selection table. They were computed for this write-up after the seven tests and did not select or change any endpoint. Formulae use the assumptions above. For a binary proportion use SD 0.5 to give a conservative illustration. Effective sample sizes are hypothetical where repeated games, players or reports share information. The numbers do not substitute for measuring eligibility or correlations in a future pilot.
+
+| Candidate | Illustrative usable sample or condition | Approximate 80% detectable effect |
+| --- | --- | --- |
+| Early eastward tip; Christmas or TV | 400 suitably matched games per arm for the first question; 150 per arm for Christmas, if a comparator exists | 2.6 and 4.2 margin points respectively. TV needs verified listing dates. |
+| After All-Star / Cup; new coach | 2,000 exposed and 8,000 controls for the break; 300 and 1,200 for either new-coach or Cup scenarios | 0.91 and 2.35 margin points respectively. A real Cup sample can be much smaller. |
+| Schedule fairness / removing B2Bs | 30 teams in a full season; about 40 season-level observations in the long historical frame | Counts for a complete league have no sampling error for that schedule. No generalizable MDE without a feasible assignment model. Using 20 independent seasons per era with assumed SD 2 assignments gives 1.77 assignments/team. |
+| When a market moves / halftime | 18,000 paired endpoint changes, or a future pilot of 500 valid halftime observations | With assumed paired SD 2 points and rest SD 2.5, 0.017 points per rest point for endpoint movement. A balanced halftime split with residual SD 12.5 detects 3.1 points; timing remains unverified. |
+| Scoring totals / large spreads | 20,000 totals with assumed residual SD 18, rest SD 2.5; 3,000 games evenly split across a subgroup | 0.14 total points per rest point and 1.33 residual margin points respectively. |
+| Blown leads / clutch / in-game pace | 1,000 independent-equivalent observations per arm after defining the score state | 6.3 percentage points of comeback probability or 1.25 possessions given assumed pace SD 10. Actual possession clustering can be substantial. |
+| Age, position, rookies / veterans | 2,500 independent-equivalent shot attempts per arm | About 4.0 percentage points of make probability. Effective FG weights and repeated players can increase that threshold. |
+| Coach-specific star rest / injury incidence | Conditional on 2,000 comparable player appearances per arm at baseline rates of 5% and 2% | About 1.9 and 1.2 percentage points of incidence. Usable incident injury labels and eligible player risk sets are unknown. |
+| L2M / foul rates | 500 eligible reviewed decisions per arm at 10% underlying errors; 2,000 team-games per arm with an assumed FT-rate SD of 10 pp | About 5.3 pp and 0.89 pp, respectively. Selected close finishes and shared crews reduce effective information. |
+| Layoffs / home-court eras | 140 independent-equivalent series per arm; 900 games per arm in an era-by-venue contrast | 4.35 and 1.72 margin points. Further interaction terms are less precise. |
+| Team rest sensitivity / both teams traveled / first road game after a homestand | 600 games per team-era at rest SD 2.5; 2,000 per arm for travel; 500 exposed and 5,000 controls for the homestand question | 0.59 margin points per rest point for a team slope before shrinkage, 1.15 and 1.71 margin points for the latter contrasts. Itinerary classification error is additional. |
+
+For equal groups of size m the difference scale is 2.8 × SD × √(2/m). For unequal groups use 2.8 × SD × √(1/n1 + 1/n0). For a paired continuous slope use 2.8 × residual SD / (exposure SD × √n). Percentage-point examples convert proportions by multiplying by 100.
