@@ -38,7 +38,7 @@ Pre-2007 lines were not found in any verified source.
 | Robustness: spreads within ±15 | +0.04 (−0.03, +0.11) | +0.13 (−0.13, +0.39) |
 | Era 2007-15 / 2015-24 | +0.06 / +0.03, both CIs include 0 | — |
 
-At the upper discovery confidence bound, a five-point rest edge corresponds to +0.563 margin points beyond the close. A margin coefficient alone does not give a probability of covering.
+On the registered five-point scale the closing residual was +0.215 margin points (−0.133 to +0.563) in discovery and +1.043 (−0.201 to +2.288) in holdout. A margin coefficient alone does not give a probability of covering.
 
 The holdout slope is larger, with a wider interval that crosses zero. The two discovery seasons from the same provider gave +0.11 (−0.13, +0.35), an exploratory check. Source and era overlap, so the reason for the shift is unresolved.
 
