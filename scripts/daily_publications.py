@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-DATASETS = ("officiating", "shooting", "shotQuality")
+DATASETS = ("officiating", "shooting", "shotQuality", "workload")
 MAX_BYTES = 8 * 1024 * 1024
 
 

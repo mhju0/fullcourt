@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const DAILY_DATASETS = ["officiating", "shooting", "shotQuality"] as const;
+export const DAILY_DATASETS = ["officiating", "shooting", "shotQuality", "workload"] as const;
 export type DailyDataset = typeof DAILY_DATASETS[number];
 export const DAILY_PUBLICATION_BASE = "https://raw.githubusercontent.com/mhju0/fullcourt/data-publications/";
 export const MAX_PUBLICATION_BYTES = 8 * 1024 * 1024;
@@ -14,12 +14,13 @@ const entry = z.object({
 const check = z.object({ checkedAt: instant, status: z.enum(["published", "unavailable", "failed"]) }).strict();
 export const dailyManifestSchema = z.object({
   schemaVersion: z.literal(1), updatedAt: instant,
-  datasets: z.object({ officiating: entry.optional(), shooting: entry.optional(), shotQuality: entry.optional() }).strict(),
-  checks: z.object({ officiating: check.optional(), shooting: check.optional(), shotQuality: check.optional() }).strict(),
+  datasets: z.object({ officiating: entry.optional(), shooting: entry.optional(), shotQuality: entry.optional(), workload: entry.optional() }).strict(),
+  checks: z.object({ officiating: check.optional(), shooting: check.optional(), shotQuality: check.optional(), workload: check.optional() }).strict(),
   history: z.object({
     officiating: z.record(z.string().regex(/^20\d{2}-\d{2}$/), entry).optional(),
     shooting: z.record(z.string().regex(/^20\d{2}-\d{2}$/), entry).optional(),
     shotQuality: z.record(z.string().regex(/^20\d{2}-\d{2}$/), entry).optional(),
+    workload: z.record(z.string().regex(/^20\d{2}-\d{2}$/), entry).optional(),
   }).strict().optional(),
 }).strict().superRefine((value, context) => {
   for (const name of DAILY_DATASETS) {

@@ -143,6 +143,11 @@ def continuity(name, before, after):
     elif name == "shooting":
         old, new = before["publication"], after["publication"]
         key, old_ids, new_ids = "season", set(old["fixtureIds"]), set(new["fixtureIds"])
+    elif name == "workload":
+        # A rolling snapshot of upcoming games: only the season may not move backwards.
+        if after["season"] < before["season"]:
+            raise ValueError("Published season regressed")
+        return
     else:
         old, new = before["snapshot"], after["snapshot"]
         key, old_ids, new_ids = "season", set(old["source"]["gameIds"]), set(new["source"]["gameIds"])
