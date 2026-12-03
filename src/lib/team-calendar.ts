@@ -47,13 +47,15 @@ export function buildTeamCalendar(
   startKey: string,
   count = CALENDAR_DAYS,
 ): CalendarDay[] {
-  const held = games.filter((g) => !isHeldGame(g.status))
   const dayOf = new Map<string, TeamScheduleGame>()
   for (const game of games) {
     // A held game keeps its cell, so it can say it will not be played; a played game takes the date.
     if (!dayOf.has(game.date) || !isHeldGame(game.status)) dayOf.set(game.date, game)
   }
-  const played = held.map((g) => dayNumber(g.date)).sort((a, b) => a - b)
+  const played = games
+    .filter((g) => !isHeldGame(g.status))
+    .map((g) => dayNumber(g.date))
+    .sort((a, b) => a - b)
 
   return calendarDates(startKey, count).map((date) => {
     const game = dayOf.get(date) ?? null
