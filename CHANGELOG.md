@@ -1,5 +1,11 @@
 # Release history
 
+## 1.7.1 — 2026-12-03
+
+- The footer no longer jumps on phones while a page loads: the main area is at least one screen tall, so the footer starts below the fold (CLS on /officiating at 375px goes from 0.30 to 0, /shooting from 0.06 to 0, Games · By Team from 0.19 to 0).
+- The publication manifest no longer accepts the retired workload dataset.
+- FRONTEND.md describes the one-team calendar.
+
 ## 1.7.0 — 2026-12-03
 
 - Remove Who's been playing from the game explanation, along with its daily player-minutes publication (D-164).

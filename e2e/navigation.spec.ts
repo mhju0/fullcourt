@@ -257,6 +257,16 @@ test.describe("Primary navigation", () => {
     expect(Math.round(footer!.y + footer!.height)).toBeLessThanOrEqual(Math.round(dock!.y) + 1);
   });
 
+  test("the footer starts below the first screen, so loading content cannot shift it", async ({ page }) => {
+    // A short loading state used to leave the footer on screen; the data then pushed it off
+    // (CLS 0.30 on /officiating at 375px). The page's own height now keeps it below the fold.
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/privacy");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const footer = await page.locator("footer").boundingBox();
+    expect(footer!.y).toBeGreaterThanOrEqual(800);
+  });
+
   test("the dock does not exist on desktop", async ({ page }) => {
     await page.goto("/games");
     await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
