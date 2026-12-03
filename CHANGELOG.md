@@ -1,5 +1,10 @@
 # Release history
 
+## 1.5.0 — 2026-12-03
+
+- Games · By Team opens with the team's next 14 Eastern dates as two rows of seven. Select a date to read the matchup, home or away, full days off and back-to-back or fourth-game-in-six-nights status. Pick one of the team's opponents in the window to see its schedule beneath, date by date. Pending NBA Cup fixtures keep their TBD state.
+- Name each By Team opponent link from its visible text, so a speech-control user can say the abbreviation a phone prints. Screen readers still hear the full name and the date.
+
 ## 1.4.0 — 2026-11-26
 
 - Browse daily league fatigue within one season on Schedule Edge. See each completed slate’s mean fatigue and game count, with verified All-Star breaks marked on the timeline.
