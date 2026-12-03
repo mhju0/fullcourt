@@ -75,7 +75,7 @@ Games steps one day at a time at every width (`DAY_SHIFTED`); on a phone the Sun
 strip follows the selected date, so a step past Saturday shows the next week (D-78 amendment). Exact four-night and six-night counts use
 prior games, played or still scheduled, plus the selected game (D-82). ALT means the team is playing at a high-altitude arena away from home (the visitor, or both sides at a neutral site); the ALT TRIP carryover flag was removed with its term (D-100).
 
-Games · By Team shows the team's next 14 Eastern dates above its season (`TeamCalendar`, D-162): two rows of seven, an optional second team chosen from the opponents in that window (`compare` in the URL), and a polite readout of the selected date. Days off and four-in-six come from the season list the table already loaded, so the calendar adds no query; the second team reuses `/api/games/team`. A pending Cup fixture keeps its opponent and states no rest.
+Games · By Team shows the team's next 14 Eastern dates above its season (`TeamCalendar`, D-162, D-164): two rows of seven, each game cell an opponent logo over its abbreviation (`@` before an away game, `*` after a neutral-site one), "No game" on an off day, and a polite readout of the selected date that names any neutral site. Days off and four-in-six come from the season list the table already loaded, so the calendar adds no query. A pending Cup fixture keeps its opponent and states no rest.
 
 Games shares `season`, `date`, and expanded `game`; an old `view` parameter is ignored. Explicit historical selection wins
 over offseason defaults. Invalid dates fall back; valid no-game dates remain selected. A date
