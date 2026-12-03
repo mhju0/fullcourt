@@ -38,7 +38,7 @@ not run either. No decision depended on them.
 
 ## What this says
 
-Box scores rarely label a rest absence as rest: in most seasons, under 0.2% of player-games carry
+Box scores rarely label a rest absence as rest: in every season, about 0.2% of player-games or fewer carry
 the word. Rest days mostly appear as `DNP - Coach's Decision`, injury designations or an absence from the box.
 The question cannot be answered from box-score comments. A future attempt would need a dated
 source for rest designations, such as injury reports, and a new registration before any join.
