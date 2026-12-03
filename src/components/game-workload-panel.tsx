@@ -94,7 +94,7 @@ function PlayerRow({ player, side, gameDate }: { player: WorkloadPlayer; side: W
         </span>
       </summary>
       <div className="flex flex-col gap-2 pb-3" style={{ fontSize: TYPE.data, lineHeight: LEAD.body }}>
-        <p className="m-0" data-testid="workload-cause">{s.cause}.</p>
+        <p className="m-0" data-testid="workload-cause">{s.cause.endsWith(".") ? s.cause : `${s.cause}.`}</p>
         <p className="m-0" style={MUTED}>
           Court time: {clock(s.earlier.seconds)} in the earlier five, {clock(s.recent.seconds)} in the recent five.
           Minutes per appearance leave out games missed and games with no recorded minutes.

@@ -140,6 +140,12 @@ class SnapshotTests(unittest.TestCase):
         self.assertIsNone(payload["games"]["0022600050"]["away"])  # BOS has no ten-game window
         self.assertEqual(payload["games"]["0022600050"]["home"]["team"], "HOU")
 
+    def test_a_side_is_withheld_when_its_team_already_played_today(self):
+        today_final = fixture("0022600099", TODAY, "HOU", "BOS", status="final")
+        tomorrow = fixture("0022600200", TODAY + timedelta(days=1), "HOU", "NYK", status="scheduled")
+        payload = self.build([today_final, tomorrow])
+        self.assertNotIn("0022600200", payload["games"])  # HOU played today; NYK's next is the 0022600100 game
+
     def test_nothing_to_publish_is_unavailable(self):
         with self.assertRaises(publisher.WorkloadUnavailable):
             publisher.build_snapshot([], {}, "2026-27", TODAY, "2026-12-03T12:00:00+00:00")

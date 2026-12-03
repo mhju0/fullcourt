@@ -49,6 +49,9 @@ def build_snapshot(fixtures: list[dict], boxes: dict[str, dict], season: str, to
         if fixture["status"] in ("final", "scheduled"):
             for team in (fixture["home"], fixture["away"]):
                 schedule.setdefault(team, []).append(fixture["date"])
+    # A team with a game today that is final or under way has played past its window: withhold until the next run.
+    ahead = {team for f in fixtures if f["date"] >= today and f["status"] not in ("scheduled", "postponed", "cancelled")
+             for team in (f["home"], f["away"])}
     games = {}
     for fixture in fixtures:
         if fixture["status"] != "scheduled" or not today <= fixture["date"] <= today + timedelta(days=HORIZON_DAYS):
@@ -56,7 +59,7 @@ def build_snapshot(fixtures: list[dict], boxes: dict[str, dict], season: str, to
         sides = {}
         for key, team in (("away", fixture["away"]), ("home", fixture["home"])):
             sides[key] = None
-            if next_ids.get(team) == fixture["gid"] and team in windows:
+            if next_ids.get(team) == fixture["gid"] and team in windows and team not in ahead:
                 sides[key] = team_panel(team, windows[team], boxes, fixture["date"], today, schedule[team])
         if sides["away"] or sides["home"]:
             games[fixture["gid"]] = {"date": fixture["date"].isoformat(), **sides}
