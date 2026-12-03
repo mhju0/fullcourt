@@ -1,5 +1,9 @@
 # Release history
 
+## 1.6.1 — 2026-12-03
+
+- Who's been playing now appears for 2026–27 games. The daily player-minutes file keys games by their stored ID, which is `espn-<id>` this season, and the first publication was rejected for expecting the ten-digit NBA form.
+
 ## 1.6.0 — 2026-12-03
 
 - Open an upcoming game on Games and see who has been playing. For each team, the four players with the most court time in its last five games, compared with the five before: appearances, minutes per appearance, the change, and each of the last ten games. Minutes show court exposure, not fatigue, and a game shows only while it is the team's next one.

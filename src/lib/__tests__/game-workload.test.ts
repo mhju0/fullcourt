@@ -136,7 +136,7 @@ describe("display helpers", () => {
 
 describe("payload schema", () => {
   const side = (): WorkloadSide => ({
-    team: "HOU", dates: DATES, cutoff: "2026-03-30", daysOff: 1, fourInSix: false, playersAppeared: 14, players: [SENGUN],
+    team: "HOU", dates: DATES, cutoff: "2026-03-30", daysOff: 1, fourInSix: false, playersAppeared: 14, players: [structuredClone(SENGUN)],
   })
   const payload = () => ({
     version: WORKLOAD_VERSION, generatedAt: "2026-03-30T12:00:00+00:00", season: "2025-26",
@@ -157,5 +157,11 @@ describe("payload schema", () => {
     const bad = payload()
     bad.games["0022501000"].away!.dates = DATES.slice(1)
     expect(parseGameWorkload(bad)).toBeNull()
+  })
+
+  it("accepts the stored external ids of both eras and rejects anything else", () => {
+    const keyed = (key: string) => { const base = payload(); return { ...base, games: { [key]: base.games["0022501000"] } } }
+    expect(parseGameWorkload(keyed("espn-401910088"))).not.toBeNull()
+    for (const key of ["espn-", "401910088", "espn-401910088x", "../0022501000"]) expect(parseGameWorkload(keyed(key))).toBeNull()
   })
 })

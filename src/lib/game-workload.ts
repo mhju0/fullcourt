@@ -52,6 +52,9 @@ const side = z
   })
   .strict()
 
+/** `games.external_id` as stored: ten-digit NBA ids, or `espn-<id>` from the 2026-27 re-key. */
+export const GAME_KEY = /^(?:\d{10}|espn-\d{6,12})$/
+
 const game = z.object({ date: dateKey, away: side.nullable(), home: side.nullable() }).strict()
 
 export const gameWorkloadSchema = z
@@ -59,8 +62,8 @@ export const gameWorkloadSchema = z
     version: z.literal(WORKLOAD_VERSION),
     generatedAt: z.string().datetime({ offset: true }),
     season: z.string().regex(/^20\d{2}-\d{2}$/),
-    /** Games keyed by the NBA game id (`games.external_id`). */
-    games: z.record(z.string().regex(/^\d{10}$/), game),
+    /** Games keyed by `games.external_id`: an NBA id, or `espn-<id>` for seasons re-keyed from ESPN (2026-27). */
+    games: z.record(z.string().regex(GAME_KEY), game),
   })
   .strict()
 

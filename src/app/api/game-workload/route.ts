@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CACHE, jsonRoute } from "@/lib/api-route";
 import { readDailyDataset } from "@/lib/daily-publication-server";
-import { parseGameWorkload, type GameWorkloadResponse } from "@/lib/game-workload";
+import { GAME_KEY, parseGameWorkload, type GameWorkloadResponse } from "@/lib/game-workload";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  */
 export const GET = jsonRoute(
   "api/game-workload",
-  z.object({ game: z.string().regex(/^\d{10}$/, "Invalid game id") }),
+  z.object({ game: z.string().regex(GAME_KEY, "Invalid game id") }),
   async ({ game }): Promise<GameWorkloadResponse> => {
     const result = await readDailyDataset("workload");
     const payload = result.data === null ? null : parseGameWorkload(result.data);
