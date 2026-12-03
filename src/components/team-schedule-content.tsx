@@ -7,6 +7,7 @@ import useSWR from "swr"
 import { restEdgeSize, TeamLogo } from "@/components/matchup-parts"
 import { SeasonSelector } from "@/components/season-selector"
 import { SummaryLine } from "@/components/summary-line"
+import { TeamCalendar } from "@/components/team-calendar"
 import { TransitionLink } from "@/components/transition-link"
 import { Bar } from "@/components/lazy-content"
 import { DataTable, type DataColumn } from "@/components/ui/data-table"
@@ -21,32 +22,13 @@ import { browsableSeasons, formatEasternDateKey } from "@/lib/nba-season"
 import { formatRestAdvantageValue } from "@/lib/rest-advantage-display"
 import { NEUTRAL_REST_ADVANTAGE_THRESHOLD } from "@/lib/rest-advantage-evidence"
 import { CURRENT_TEAM_ABBREVIATIONS, getTeamBranding } from "@/lib/team-history"
+import { fullName, shortDate, weekday } from "@/lib/team-calendar"
 import { MONO_FONT_STACK, SPACE_CARD, termCardStyle, termSelectClass, termSelectStyle, termTdStyle, TRACK, TYPE } from "@/lib/terminal-styles"
 import type { TeamScheduleGame } from "@/types"
 import styles from "./team-schedule-content.module.css"
 
 const SEASONS = browsableSeasons()
 const LATEST_SEASON = SEASONS[SEASONS.length - 1]
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const
-
-/** "Oct 21" from an ET date key. Read from the key itself, so no time zone can move the day. */
-function shortDate(dateKey: string): string {
-  const [, month, day] = dateKey.split("-").map(Number)
-  return `${MONTHS[month - 1]} ${day}`
-}
-
-function weekday(dateKey: string): string {
-  const [year, month, day] = dateKey.split("-").map(Number)
-  return WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
-}
-
-/** "Dallas Mavericks", in the branding the franchise wore that season. */
-function fullName(abbreviation: string, season: string, fallback?: { name: string; city: string }): string {
-  const brand = getTeamBranding(abbreviation, season, fallback)
-  return brand.city ? `${brand.city} ${brand.name}` : brand.name
-}
 
 type Side = "team" | "opponent" | "even" | "unmeasured"
 
@@ -200,6 +182,20 @@ export function TeamScheduleContent() {
     { revalidateOnFocus: false }
   )
 
+  const requestedCompare = params.get("compare")?.toUpperCase() ?? null
+  const compare =
+    requestedCompare && requestedCompare !== team && CURRENT_TEAM_ABBREVIATIONS.includes(requestedCompare)
+      ? requestedCompare
+      : null
+  // The same read the table uses, for the second team: the calendar adds no query of its own.
+  const { data: compareData, error: compareError } = useSWR<TeamScheduleGame[]>(
+    team && compare && season === LATEST_SEASON
+      ? `/api/games/team?season=${encodeURIComponent(season)}&team=${compare}`
+      : null,
+    apiFetcher,
+    { revalidateOnFocus: false }
+  )
+
   const games = useMemo(() => data ?? [], [data])
   const today = formatEasternDateKey()
   const nextGameId = games.find((g) => (g.status === "scheduled" || g.status === "live") && g.date >= today)?.id ?? null
@@ -265,10 +261,13 @@ export function TeamScheduleContent() {
             data-testid="team-game-link"
             className="min-w-0 hover:underline"
             style={{ fontFamily: "inherit", color: "inherit" }}
-            aria-label={`${fullName(g.opponent.abbreviation, season, g.opponent)}, ${weekday(g.date)} ${shortDate(g.date)}: open this game on the board`}
           >
             <span className="hidden sm:inline">{fullName(g.opponent.abbreviation, season, g.opponent)}</span>
             <span className="whitespace-nowrap sm:hidden">{getTeamBranding(g.opponent.abbreviation, season, g.opponent).abbreviation}</span>
+            {/* The name is built from the visible text, so it holds whichever spelling is shown (WCAG 2.5.3);
+                a phone, which prints the abbreviation, also hears the full name. */}
+            <span className="sr-only sm:hidden">{`, ${fullName(g.opponent.abbreviation, season, g.opponent)}`}</span>
+            <span className="sr-only">{`, ${weekday(g.date)} ${shortDate(g.date)}: open this game on the board`}</span>
           </TransitionLink>
         </span>
       ),
@@ -325,7 +324,7 @@ export function TeamScheduleContent() {
           <select
             id="team-select"
             value={team ?? ""}
-            onChange={(e) => update({ team: e.target.value || null })}
+            onChange={(e) => update({ team: e.target.value || null, compare: null })}
             className={`${termSelectClass} min-h-11 w-64 max-w-full`}
             style={{ ...termSelectStyle, fontSize: 16, fontFamily: MONO_FONT_STACK }}
           >
@@ -370,6 +369,19 @@ export function TeamScheduleContent() {
         <MessageCard tone="muted" title={`No games for ${season}`} body="This season has no published games for this team." />
       ) : (
         <>
+          {season === LATEST_SEASON && team && (
+            <TeamCalendar
+              team={team}
+              teamGames={games}
+              compare={compare}
+              compareGames={compareData}
+              compareError={Boolean(compareError)}
+              onCompareChange={(abbreviation) => update({ compare: abbreviation })}
+              season={season}
+              today={today}
+              now={now}
+            />
+          )}
           <SummaryLine
             label="Season summary"
             testId="team-summary-line"

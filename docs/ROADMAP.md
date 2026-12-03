@@ -207,3 +207,7 @@ The local candidate integrates content-bound export/prepare/consumer guards afte
 release, including the shared registry/factory and `tsconfig.json`. Actual export/preparation
 match accepted AFTER intermediate bytes; prior CSV/receipt evidence remains archived.
 Released as v1.0.9 on 2026-10-20. No model refit or publication regeneration is included.
+
+## December 3 owner direction
+
+On December 3 the owner chose placement ([D-162](DECISIONS.md)): no standalone team page on Explore. Player workload becomes a two-team “Who’s been playing” panel inside the game explanation, and the two-week calendar with its optional comparison moves to Games · By Team. Matchup notes stay occasional. A standalone workload page waits for a [preregistered check](../ml/workload_preregistration.md) that recent minutes relate to next-game rest or limits; the check has not been run. Daily player-box ingestion is decided after the game-panel trial.
