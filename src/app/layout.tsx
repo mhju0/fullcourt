@@ -107,7 +107,9 @@ export default function RootLayout({
 
         {/* tabIndex -1 so the skip link's fragment navigation actually moves focus here —
             without it the URL changes and the next Tab starts from the nav anyway. */}
-        <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {/* At least one screen tall, so the footer starts below the fold: while a page waits on
+            its data the footer is never on screen, and loaded content cannot push it away (CLS). */}
+        <main id="main" tabIndex={-1} className="min-h-svh flex-1 outline-none">
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</div>
         </main>
 
