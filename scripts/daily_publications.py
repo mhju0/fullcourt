@@ -5,7 +5,9 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-DATASETS = ("officiating", "shooting", "shotQuality", "workload")
+DATASETS = ("officiating", "shooting", "shotQuality")
+# Retired datasets (D-164): accepted in a stored manifest and left out of the next one written.
+RETIRED = ("workload",)
 MAX_BYTES = 8 * 1024 * 1024
 
 
@@ -31,6 +33,9 @@ def load_manifest(path):
     if value.get("schemaVersion") != 1 or (set(value) - {"history"}) != {"schemaVersion", "updatedAt", "datasets", "checks"}:
         raise ValueError("Invalid manifest")
     instant(value["updatedAt"])
+    for section in ("datasets", "checks", "history"):
+        for name in RETIRED:
+            value.get(section, {}).pop(name, None)
     if set(value["datasets"]) - set(DATASETS) or set(value["checks"]) - set(DATASETS):
         raise ValueError("Unknown dataset")
     history = value.get("history", {})

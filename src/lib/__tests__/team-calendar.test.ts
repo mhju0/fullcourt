@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { addDays, buildTeamCalendar, calendarDates, shortDate, weekday, windowOpponents } from "@/lib/team-calendar"
+import { addDays, buildTeamCalendar, calendarDates, shortDate, weekday } from "@/lib/team-calendar"
 import type { TeamScheduleGame } from "@/types"
 
 let nextId = 1
@@ -98,15 +98,5 @@ describe("buildTeamCalendar", () => {
     )
     expect(days[0].daysOff).toBeNull()
     expect(days[0].backToBack).toBe(false)
-  })
-
-  it("lists opponents in the window once, in first-meeting order", () => {
-    const boston = { id: 3, name: "Celtics", abbreviation: "BOS", city: "Boston" }
-    const miami = { id: 9, name: "Heat", abbreviation: "MIA", city: "Miami" }
-    const days = buildTeamCalendar(
-      [game("2026-12-03"), game("2026-12-04", { opponent: boston }), game("2026-12-06"), game("2027-01-30", { opponent: miami })],
-      "2026-12-03",
-    )
-    expect(windowOpponents(days)).toEqual(["NYK", "BOS"])
   })
 })

@@ -182,20 +182,6 @@ export function TeamScheduleContent() {
     { revalidateOnFocus: false }
   )
 
-  const requestedCompare = params.get("compare")?.toUpperCase() ?? null
-  const compare =
-    requestedCompare && requestedCompare !== team && CURRENT_TEAM_ABBREVIATIONS.includes(requestedCompare)
-      ? requestedCompare
-      : null
-  // The same read the table uses, for the second team: the calendar adds no query of its own.
-  const { data: compareData, error: compareError } = useSWR<TeamScheduleGame[]>(
-    team && compare && season === LATEST_SEASON
-      ? `/api/games/team?season=${encodeURIComponent(season)}&team=${compare}`
-      : null,
-    apiFetcher,
-    { revalidateOnFocus: false }
-  )
-
   const games = useMemo(() => data ?? [], [data])
   const today = formatEasternDateKey()
   const nextGameId = games.find((g) => (g.status === "scheduled" || g.status === "live") && g.date >= today)?.id ?? null
@@ -324,7 +310,7 @@ export function TeamScheduleContent() {
           <select
             id="team-select"
             value={team ?? ""}
-            onChange={(e) => update({ team: e.target.value || null, compare: null })}
+            onChange={(e) => update({ team: e.target.value || null })}
             className={`${termSelectClass} min-h-11 w-64 max-w-full`}
             style={{ ...termSelectStyle, fontSize: 16, fontFamily: MONO_FONT_STACK }}
           >
@@ -373,10 +359,6 @@ export function TeamScheduleContent() {
             <TeamCalendar
               team={team}
               teamGames={games}
-              compare={compare}
-              compareGames={compareData}
-              compareError={Boolean(compareError)}
-              onCompareChange={(abbreviation) => update({ compare: abbreviation })}
               season={season}
               today={today}
               now={now}

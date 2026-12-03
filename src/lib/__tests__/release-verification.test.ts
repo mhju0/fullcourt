@@ -31,8 +31,7 @@ function artifacts() {
     source: { provider: "NBA Stats ShotChartDetail", url: "https://stats.nba.com/stats/shotchartdetail", fetchedAt: NOW,
       firstGameDate: "2026-10-20", lastGameDate: "2026-10-20", gameIds: [id], shotCount: 2, droppedNoLocation: 0, droppedOutsideHalfCourt: 0 },
     cells: [{ cellX: 0, cellY: 0, zoneBasic: null, zoneRange: null, zoneArea: null, fga: 2, fgm: 0, fg3a: 0, fg3m: 0, gbm: null, baseline: null }] } };
-  const workload = { version: "game-workload-1", generatedAt: NOW, season: "2026-27", games: {} };
-  return { officiating, shooting: structuredClone(shooting), shotQuality, workload };
+  return { officiating, shooting: structuredClone(shooting), shotQuality };
 }
 function fixture() {
   const values = artifacts();
@@ -77,7 +76,7 @@ describe("read-only release verification", () => {
     const result = await f.verify();
     expect(result).toMatchObject({ sha: SHA, exitCode: 0, deploymentHealth: "verified", dataIntegrity: "verified",
       coverage: "not-evaluated", freshness: "not-evaluated", ciRunId: 1, deploymentId: f.state.initial.id, failures: [] });
-    expect(result.modules).toHaveLength(4);
+    expect(result.modules).toHaveLength(3);
     expect(result.modules.every(module => module.sourceState === "published" && module.integrity === "verified")).toBe(true);
     expect(f.request.mock.calls.filter(([url]) => url === `${DAILY_PUBLICATION_BASE}manifest.json`)).toHaveLength(1);
     expect(f.command.mock.calls.filter(([file]) => file === "corepack")).toHaveLength(2);

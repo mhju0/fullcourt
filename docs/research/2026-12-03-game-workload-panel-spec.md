@@ -1,5 +1,7 @@
 # Game workload panel and team calendar: build spec
 
+> **Retired the same day ([D-164](../DECISIONS.md)).** The panel and its daily publication were removed in v1.7.0, and the calendar lost its second-team comparison. This spec is kept as a record.
+
 **December 3, 2026 · owner-approved for production ([D-162](../DECISIONS.md)).** This spec carries the
 local prototype (`.local/codex-research-2026-12-02/`, gitignored) into the app. No new public route,
 no database schema change.

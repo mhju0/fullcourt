@@ -31,35 +31,35 @@ const HOU = [
   game("2026-12-12", "LAL", { neutralCity: "Las Vegas" }),
   game("2026-12-20", "BOS"),
 ];
-const NYK = [
-  game("2026-12-03", "HOU", { isHome: false }),
-  game("2026-12-04", "BOS"),
-  game("2026-12-06", "LAL", { isHome: false }),
-];
 
-async function open(page: Page, query = "") {
+async function open(page: Page) {
   await page.clock.setFixedTime(TODAY_UTC);
   let reads = 0;
   await page.route("**/api/games/team?*", (route) => {
     reads += 1;
-    const team = new URL(route.request().url()).searchParams.get("team");
-    return route.fulfill({ json: { data: team === "NYK" ? NYK : HOU, error: null } });
+    return route.fulfill({ json: { data: HOU, error: null } });
   });
-  await page.goto(`/games/team?season=2026-27&team=HOU${query}`);
+  await page.goto("/games/team?season=2026-27&team=HOU");
   await expect(page.getByTestId("team-calendar")).toBeVisible({ timeout: 60_000 });
   return () => reads;
 }
 
 test.describe("Games by team: two-week calendar", () => {
-  test("shows 14 dates from today with opponent, away mark and dashes, and no extra read", async ({ page }) => {
+  test("shows 14 dates from today with opponent logos, away and neutral marks, and no extra read", async ({ page }) => {
     const reads = await open(page);
     const cells = page.getByTestId("team-calendar-cell");
     await expect(cells).toHaveCount(14);
     await expect(cells.first()).toHaveAttribute("data-date", "2026-12-03");
     await expect(cells.last()).toHaveAttribute("data-date", "2026-12-16");
     await expect(cells.nth(0)).toHaveText(/NYK/);
-    await expect(cells.nth(1)).toContainText("—");
+    await expect(cells.nth(0)).toContainText("TODAY");
+    await expect(cells.nth(0).getByTestId("team-calendar-logo")).toHaveCount(1);
+    await expect(cells.nth(1)).toContainText("No game");
     await expect(cells.nth(2)).toContainText("@ BOS");
+    // A neutral site is an asterisk in the cell; the readout names the site.
+    await expect(cells.nth(9)).toContainText("LAL*");
+    await expect(page.getByText("@ is away")).toHaveCount(0);
+    await expect(page.getByLabel("COMPARE WITH")).toHaveCount(0);
     await expect(cells.nth(0)).toHaveAttribute("aria-pressed", "true");
     // The calendar reads the season list the table already loaded: one request, not two.
     expect(reads()).toBe(1);
@@ -90,31 +90,11 @@ test.describe("Games by team: two-week calendar", () => {
     await expect(readout).not.toContainText("full day");
   });
 
-  test("the comparison select lists only opponents in the window and stacks the second team's badge", async ({ page }) => {
-    const reads = await open(page);
-    const select = page.getByLabel("COMPARE WITH");
-    const options = await select.locator("option").allInnerTexts();
-    expect(options).toEqual(["No second team", "New York Knicks", "Boston Celtics", "Los Angeles Lakers"]);
-    // Dec 20 is outside the window, so no extra opponent can appear from it.
-    await select.selectOption("NYK");
-    await expect(page).toHaveURL(/compare=NYK/);
-    const cells = page.getByTestId("team-calendar-cell");
-    await expect(cells.nth(0)).toContainText("@ HOU");
-    await expect(cells.nth(1)).toContainText("BOS");
-    await page.locator('[data-date="2026-12-03"]').click();
-    const readout = page.getByTestId("team-calendar-readout");
-    await expect(readout).toContainText("Houston Rockets");
-    await expect(readout).toContainText("New York Knicks: Away at Houston Rockets");
-    expect(reads()).toBe(2);
-    await select.selectOption("");
-    await expect(page).not.toHaveURL(/compare=/);
-  });
-
   for (const width of [390, 1280]) {
     test(`fits ${width}px without sideways scroll and passes axe`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await open(page, "&compare=NYK");
-      await expect(page.getByTestId("team-calendar-cell").first()).toContainText("@ HOU");
+      await open(page);
+      await expect(page.getByTestId("team-calendar-cell").nth(2)).toContainText("@ BOS");
       await page.screenshot({ path: `.local/team-calendar-${width}.png`, fullPage: false });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const grid = page.getByRole("group", { name: /next 14 days/ });

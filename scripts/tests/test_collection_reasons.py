@@ -92,7 +92,6 @@ class ParentReasonTests(unittest.TestCase):
                  patch.object(collector, "fetch", return_value=json.dumps(empty_manifest(NOW)).encode()), \
                  patch.object(collector, "collect_shooting", return_value={"status": "failed", "attempts": ["source-timeout"]}), \
                  patch.object(collector, "collect_officiating", return_value=3), \
-                 patch.object(collector, "collect_workload", return_value={"status": "unavailable", "reason": "awaiting-first-reports"}), \
                  patch.object(collector, "run", side_effect=child):
                 self.assertEqual(collector.main(), 0)
             candidate = json.loads((stage / "candidate.json").read_text())

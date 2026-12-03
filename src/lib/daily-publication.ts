@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const DAILY_DATASETS = ["officiating", "shooting", "shotQuality", "workload"] as const;
+export const DAILY_DATASETS = ["officiating", "shooting", "shotQuality"] as const;
 export type DailyDataset = typeof DAILY_DATASETS[number];
 export const DAILY_PUBLICATION_BASE = "https://raw.githubusercontent.com/mhju0/fullcourt/data-publications/";
 export const MAX_PUBLICATION_BYTES = 8 * 1024 * 1024;
@@ -12,6 +12,8 @@ const entry = z.object({
   season: z.string().regex(/^20\d{2}-\d{2}$/).optional(),
 }).strict();
 const check = z.object({ checkedAt: instant, status: z.enum(["published", "unavailable", "failed"]) }).strict();
+// `workload` was retired (D-164). A manifest written before then still carries it, so it stays
+// accepted, and ignored, until the next publication rewrites the manifest without it.
 export const dailyManifestSchema = z.object({
   schemaVersion: z.literal(1), updatedAt: instant,
   datasets: z.object({ officiating: entry.optional(), shooting: entry.optional(), shotQuality: entry.optional(), workload: entry.optional() }).strict(),

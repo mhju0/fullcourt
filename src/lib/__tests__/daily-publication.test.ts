@@ -31,6 +31,12 @@ beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(NOW)); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("daily publication manifest boundaries", () => {
+  it("still reads a manifest that carries the retired workload dataset", () => {
+    const { manifest } = publication();
+    const workload = { ...manifest.datasets.officiating!, path: `blobs/workload-${"b".repeat(64)}.json`, sha256: "b".repeat(64), season: "2026-27" };
+    const stored = { ...manifest, datasets: { ...manifest.datasets, workload }, checks: { ...manifest.checks, workload: manifest.checks.officiating }, history: { workload: { "2026-27": workload } } };
+    expect(dailyManifestSchema.safeParse(stored).success).toBe(true);
+  });
   it("requires dataset names and content-addressed paths to match the exact allowlist", () => {
     const { manifest } = publication();
     expect(dailyManifestSchema.safeParse(manifest).success).toBe(true);

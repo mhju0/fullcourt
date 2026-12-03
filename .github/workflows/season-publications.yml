@@ -39,7 +39,6 @@ jobs:
             /tmp/season-publications/officiating.json
             /tmp/season-publications/shooting.json
             /tmp/season-publications/shotQuality.json
-            /tmp/season-publications/workload.json
           retention-days: 30
           if-no-files-found: error
       - name: Retain L2M sources
