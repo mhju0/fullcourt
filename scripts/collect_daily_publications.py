@@ -176,6 +176,7 @@ def main():
                 continue
             if name == "workload":
                 entry.update(collect_workload(args.out, season))
+                logging.info("%s: %s; reason: %s", name, entry["status"], entry["reason"])
                 continue
             if name == "officiating":
                 body = fetch(old["path"]) if old else None
