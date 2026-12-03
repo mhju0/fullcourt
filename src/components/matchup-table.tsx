@@ -32,6 +32,7 @@ import {
 import { getTeamBranding } from "@/lib/team-history";
 import { LEAD, SPACE, SPACE_CARD, TRACK, TYPE } from "@/lib/terminal-styles";
 import { cn } from "@/lib/utils";
+import { GameWorkloadPanelLazy } from "@/components/game-workload-lazy";
 import { ScrollCue } from "@/components/ui/scroll-cue";
 import type { GameResponse, TeamRecord } from "@/types";
 
@@ -737,6 +738,17 @@ function GameRow({
                 pending={game.cupSchedulePending?.home}
               />
             </div>
+            {/* Upcoming games only: the panel is a pregame view and never shows a result after the tip.
+                It mounts, and fetches, only while this explanation is open. */}
+            {expanded && phase === "upcoming" && game.status === "scheduled" && (
+              <div style={{ paddingTop: SPACE.md }}>
+                <GameWorkloadPanelLazy
+                  externalId={game.externalId}
+                  awayLabel={`AWAY · ${awayBrand.abbreviation}`}
+                  homeLabel={`${game.neutralCity ? `HOST · ${game.neutralCity.toUpperCase()}` : "HOME"} · ${homeBrand.abbreviation}`}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

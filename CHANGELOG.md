@@ -1,5 +1,10 @@
 # Release history
 
+## 1.6.0 — 2026-12-03
+
+- Open an upcoming game on Games and see who has been playing. For each team, the four players with the most court time in its last five games, compared with the five before: appearances, minutes per appearance, the change, and each of the last ten games. Minutes show court exposure, not fatigue, and a game shows only while it is the team's next one.
+- Player minutes now publish once a day from ESPN box scores alongside the other daily datasets.
+
 ## 1.5.0 — 2026-12-03
 
 - Games · By Team opens with the team's next 14 Eastern dates as two rows of seven. Select a date to read the matchup, home or away, full days off and back-to-back or fourth-game-in-six-nights status. Pick one of the team's opponents in the window to see its schedule beneath, date by date. Pending NBA Cup fixtures keep their TBD state.

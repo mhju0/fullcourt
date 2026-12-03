@@ -93,6 +93,27 @@ def collect_shooting(stage, season):
     return result
 
 
+def collect_workload(stage, season):
+    """One attempt: the dataset is a rolling view of upcoming games, regenerated at the next run."""
+    output = stage / "workload.json"
+    output.unlink(missing_ok=True)
+    result = {"status": "failed"}
+    code = run([sys.executable, "scripts/publish_game_workload.py", "--season", season, "--output", str(output)], 600)
+    if code == 3:
+        return {"status": "unavailable", "reason": "awaiting-first-reports"}
+    if code != 0:
+        return {"status": "failed", "reason": "source-error"}
+    try:
+        validation = subprocess.run(["node", "node_modules/tsx/dist/cli.mjs", "scripts/validate_daily_dataset.ts", "workload", str(output)], cwd=ROOT, capture_output=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        return {"status": "failed", "reason": "validation-timeout"}
+    if validation.returncode != 0:
+        return {"status": "failed", "reason": "validation-error"}
+    identity = json.loads(validation.stdout)
+    result.update(status="published", reason="published", generatedAt=identity["generatedAt"], season=identity["season"])
+    return result
+
+
 def collect_officiating(stage, season, previous):
     index = json.loads((ROOT / "src/data/officiating.json").read_text())
     if previous:
@@ -152,6 +173,9 @@ def main():
                 entry.update(collect_shooting(args.out, season))
                 attempts = entry.get("attempts", [])
                 entry["reason"] = attempts[-1] if attempts and attempts[-1] in STAGE_REASONS else "source-error"
+                continue
+            if name == "workload":
+                entry.update(collect_workload(args.out, season))
                 continue
             if name == "officiating":
                 body = fetch(old["path"]) if old else None
