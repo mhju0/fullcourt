@@ -67,6 +67,18 @@ class MergeTests(unittest.TestCase):
             path.write_text(json.dumps(bad))
             with self.assertRaises(ValueError): load_manifest(path)
 
+    def test_retired_workload_is_read_and_left_out_of_the_next_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "manifest.json"
+            stored = empty_manifest(EARLIER)
+            stored["datasets"]["workload"] = entry_for("workload", b'{}', EARLIER, "2026-27")
+            stored["checks"]["workload"] = {"status": "published", "checkedAt": EARLIER}
+            stored["history"] = {"workload": {"2026-27": stored["datasets"]["workload"]}}
+            path.write_text(json.dumps(stored))
+            loaded = load_manifest(path)
+            merged = merge_candidate(loaded, candidate("officiating"), {"officiating": b'{}'}, NOW)
+            self.assertNotIn("workload", json.dumps(merged))
+
     def test_source_membership_regression_is_refused(self):
         before = {"publication": {"season": "2026-27", "fixtureIds": ["one", "two"]}}
         after = {"publication": {"season": "2026-27", "fixtureIds": ["one"]}}

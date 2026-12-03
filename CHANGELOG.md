@@ -1,5 +1,10 @@
 # Release history
 
+## 1.7.0 — 2026-12-03
+
+- Remove Who's been playing from the game explanation, along with its daily player-minutes publication (D-164).
+- The Games · By Team calendar shows one team. Each date shows the opponent's logo and abbreviation, `@` for an away game, `*` for a neutral site (named when you select the date) and "No game" on an off day. The legend line and the second-team comparison are gone.
+
 ## 1.6.1 — 2026-12-03
 
 - Who's been playing now appears for 2026–27 games. The daily player-minutes file keys games by their stored ID, which is `espn-<id>` this season, and the first publication was rejected for expecting the ten-digit NBA form.

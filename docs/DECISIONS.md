@@ -2548,3 +2548,16 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
   결과와 무관하게 진행한다.
 - 박스 스코어 comment는 휴식을 거의 기록하지 않는다. 다시 시도하려면 날짜가 있는 휴식 지정 출처와
   새 사전 등록이 필요하다. [결과](research/2026-12-03-workload-results.md)
+
+## D-164 — "Who's been playing" 패널 철회, 2주 달력은 한 팀만 (2026-12-03)
+
+- 소유자가 경기 설명 안의 "Who's been playing" 패널(D-162, v1.6.0)을 철회했다. D-163 검증이
+  표본 부족으로 끝나 출전시간 변화가 무엇을 뜻하는지 근거가 없고, 매일 ESPN 박스를 모으는
+  수집 작업과 API 경로를 유지할 만한 가치가 없다고 판단했다.
+- 패널 컴포넌트, `/api/game-workload`, `src/lib/game-workload.ts`, 수집·발행 스크립트와 테스트를
+  삭제하고 일일 발행 목록에서 `workload`를 뺀다. 이미 저장된 manifest에 남은 `workload` 항목은
+  읽을 때 허용하고 다음 발행에서 빠진다. `data-publications` 브랜치의 기존 blob은 그대로 둔다.
+- Games · By Team 2주 달력은 유지하되 두 번째 팀 비교를 없앤다. 칸에는 상대 로고와 약어,
+  원정은 `@`, 중립 경기장은 `*`를 쓰고 경기 없는 날은 "No game"으로 적는다. 범례 문장은
+  없애고, 중립 경기장 이름은 날짜를 눌렀을 때 읽기 영역에서만 보여 준다.
+- 연구 기록(`ml/workload_preregistration.md`, D-163 결과)은 남긴다.

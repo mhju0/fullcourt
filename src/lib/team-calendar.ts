@@ -71,15 +71,6 @@ export function buildTeamCalendar(
   })
 }
 
-/** Abbreviations of the teams this team meets in the window, in first-meeting order. */
-export function windowOpponents(days: readonly CalendarDay[]): string[] {
-  const seen: string[] = []
-  for (const { game } of days) {
-    if (game && !seen.includes(game.opponent.abbreviation)) seen.push(game.opponent.abbreviation)
-  }
-  return seen
-}
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const
 

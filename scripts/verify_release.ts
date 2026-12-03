@@ -4,7 +4,6 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { z } from "zod";
 import { DAILY_DATASETS, DAILY_PUBLICATION_BASE, MAX_PUBLICATION_BYTES, dailyManifestSchema, type DailyDataset } from "../src/lib/daily-publication";
-import { parseGameWorkload } from "../src/lib/game-workload";
 import { parseOfficiatingSnapshot } from "../src/lib/officiating-publication";
 import { parseCurrentShooting } from "../src/lib/player-rest-publication";
 import { parseCurrentShotQualityArtifact } from "../src/lib/shot-quality-publication";
@@ -110,9 +109,6 @@ function identity(name: DailyDataset, data: unknown) {
   } else if (name === "shooting") {
     const value = parseCurrentShooting(data);
     if (value) return { season: value.publication?.season, generatedAt: value.generated };
-  } else if (name === "workload") {
-    const value = parseGameWorkload(data);
-    if (value) return { season: value.season, generatedAt: value.generatedAt };
   } else {
     const value = parseCurrentShotQualityArtifact(data);
     if (value) return { season: value.season, generatedAt: value.generatedAt };
