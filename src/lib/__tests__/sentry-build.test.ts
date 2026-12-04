@@ -104,6 +104,7 @@ describe("shipping-build Sentry source maps", () => {
     const upload = vi.spyOn(SentryCliAdapter.prototype, "uploadSourcemaps").mockImplementation(async () => {
       expect(existsSync(`${files.client}.map`)).toBe(true);
       expect(existsSync(`${files.server}.map`)).toBe(true);
+      return [];
     });
     const result = config(PHASE_PRODUCTION_BUILD);
     await result.compiler?.runAfterProductionCompile?.({ distDir: files.distDir, projectDir: process.cwd() });
@@ -125,7 +126,7 @@ describe("shipping-build Sentry source maps", () => {
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "0123456789abcdef0123456789abcdef01234567");
     const files = artifacts();
-    vi.spyOn(SentryCliAdapter.prototype, "uploadSourcemaps").mockResolvedValue(undefined);
+    vi.spyOn(SentryCliAdapter.prototype, "uploadSourcemaps").mockResolvedValue([]);
     const deploy = vi.spyOn(SentryCliAdapter.prototype, "newDeploy").mockResolvedValue(undefined);
     const commits = vi.spyOn(SentryCliAdapter.prototype, "setCommits").mockResolvedValue(undefined);
     const result = config(PHASE_PRODUCTION_BUILD);
@@ -150,7 +151,7 @@ describe("shipping-build Sentry source maps", () => {
     vi.stubEnv("SENTRY_AUTH_TOKEN", "build-token-test-sentinel");
     const files = artifacts();
     rmSync(`${files.server}.map`);
-    const upload = vi.spyOn(SentryCliAdapter.prototype, "uploadSourcemaps").mockResolvedValue(undefined);
+    const upload = vi.spyOn(SentryCliAdapter.prototype, "uploadSourcemaps").mockResolvedValue([]);
     const result = config(PHASE_PRODUCTION_BUILD);
     await expect(result.compiler?.runAfterProductionCompile?.({ distDir: files.distDir, projectDir: process.cwd() })).rejects.toThrow("both client and server maps");
     expect(upload).not.toHaveBeenCalled();
@@ -161,7 +162,7 @@ describe("shipping-build Sentry source maps", () => {
     vi.stubEnv("SENTRY_AUTH_TOKEN", "build-token-test-sentinel");
     const files = artifacts();
     writeFileSync(join(files.distDir, "static/uncovered.map"), "source contents");
-    vi.spyOn(SentryCliAdapter.prototype, "uploadSourcemaps").mockResolvedValue(undefined);
+    vi.spyOn(SentryCliAdapter.prototype, "uploadSourcemaps").mockResolvedValue([]);
     const result = config(PHASE_PRODUCTION_BUILD);
     await expect(result.compiler?.runAfterProductionCompile?.({ distDir: files.distDir, projectDir: process.cwd() })).rejects.toThrow("Public source maps remain");
   });
