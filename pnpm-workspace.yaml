@@ -6,11 +6,15 @@ packages: []
 # motivated them: each pin is a CVE fix, not a preference.
 overrides:
   # GHSA-3g3m-2fjr-6pw4 / GHSA-g3hv-75wg-m249, then GHSA-qxr8-q827-836c (glob <=14.0.5) and
-  # GHSA-cf2h-pxjq-68xw / GHSA-c859-jr93-m5j4 / GHSA-hqmv-qgp3-jx75 (minimatch <=11.0.7):
+  # GHSA-cf2h-pxjq-68xw / GHSA-c859-jr93-m5j4 / GHSA-hqmv-qgp3-jx75 (minimatch <=11.0.7), then GHSA-3924-r96c-gp9w (<=11.0.9):
   # patched glob and minimatch for Sentry's build plugin.
   '@sentry/bundler-plugins>glob': 14.0.6
-  'glob>minimatch': 11.0.9
+  'glob>minimatch': 11.0.10
   '@babel/core@<=7.29.0': 7.29.6
+  # GHSA for cross-spawn <7.1.0 (command injection when spawning batch files on Windows).
+  # Reached only through eslint, dev tooling. Dependabot cannot lift a transitive pin by
+  # itself, so its security update failed on every retry.
+  cross-spawn@<7.1.0: 7.1.2
   # Two 2026-09-01 advisories against <=4.28.6 (GHSA-c83g-rgw3-j3cx unbounded cache growth,
   # GHSA-73wf-gq98-2v4g crash via untrusted browserslist-stats.json). Reached only through
   # next → styled-jsx → @babel/core at build time, but the --prod audit gate is zero-tolerance.
