@@ -11,6 +11,10 @@ overrides:
   '@sentry/bundler-plugins>glob': 14.0.6
   'glob>minimatch': 11.0.9
   '@babel/core@<=7.29.0': 7.29.6
+  # GHSA for cross-spawn <7.1.0 (command injection when spawning batch files on Windows).
+  # Reached only through eslint, dev tooling. Dependabot cannot lift a transitive pin by
+  # itself, so its security update failed on every retry.
+  cross-spawn@<7.1.0: 7.1.2
   # Two 2026-09-01 advisories against <=4.28.6 (GHSA-c83g-rgw3-j3cx unbounded cache growth,
   # GHSA-73wf-gq98-2v4g crash via untrusted browserslist-stats.json). Reached only through
   # next → styled-jsx → @babel/core at build time, but the --prod audit gate is zero-tolerance.
