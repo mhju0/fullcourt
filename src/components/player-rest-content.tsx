@@ -742,9 +742,10 @@ function PlayerExpansion({
                 4 points, so the extremes of a raw ranking are mostly noise — but it now says
                 why in words rather than naming the method. */}
             Historical career gap ({seasonLabel(historicalSeasons[0][S.YEAR])} through {seasonLabel(historicalSeasons[historicalSeasons.length - 1][S.YEAR])}): {signed(historicalTotals.exactNumerators ? historicalTotals.effect : estimate.delta)} percentage points, give or
-            take {estimate.se.toFixed(2)} as one standard error. The estimate
-            shrunk toward the player-pool mean is {signed(estimate.shrunk)},
-            which reduces the influence of uncertain extremes.
+            take {estimate.se.toFixed(2)} as one standard error.{" "}
+            {index.careerPooled
+              ? `Across the ${index.career.size.toLocaleString()} players with enough shots, these career gaps vary no more than chance alone would make them, so the data cannot tell this player's rest effect apart from the pool average of ${signed(index.careerPoolMean ?? estimate.shrunk)}.`
+              : `The estimate shrunk toward the player-pool mean is ${signed(estimate.shrunk)}, which reduces the influence of uncertain extremes.`}
           </td>
         </tr>
       )}
