@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
+/* Scratch work and the redesign prototype are not app code: keep their class names out of the build. */
+@source not "../../.scratch";
+@source not "../../docs/redesign/prototype";
 
 @custom-variant dark (&:is(.dark *));
 
