@@ -1,0 +1,272 @@
+/* FullCourt 2.0 tokens and shell (ADR 0017), ported from docs/redesign/prototype/b2-strip/b2.css.
+   Every shell class carries the fc- prefix so it cannot restyle the screens still waiting for
+   their redesign (PRs 5 to 13). */
+
+/* ── Tokens: a white page, both themes designed ─────────────────────────── */
+:root {
+  color-scheme: light;
+  --sans: var(--font-geist), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --sunk: #f2f4f1;
+  --band: #e6eae5;
+  --ink: #121815;
+  --ink-2: #4a554f;
+  --rule: #dde2dc;
+  --rule-strong: #77837b;
+  --rest: #007a78;
+  --tired: #bc3a12;
+  --rest-soft: #dcefec;
+  --on-rest: #ffffff;
+  --focus: #007a78;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c1210;
+  --surface: #131a17;
+  --sunk: #080c0a;
+  --band: #1d2822;
+  --ink: #e4ebe4;
+  --ink-2: #9daaa2;
+  --rule: #26302b;
+  --rule-strong: #6c7a72;
+  --rest: #22b3a1;
+  --tired: #f06a3c;
+  --rest-soft: #10302c;
+  --on-rest: #0c1210;
+  --focus: #6fe0d0;
+}
+/* Interim: the screens not yet rebuilt read the old --term-* and shadcn slots, which only had
+   light values. In dark they point at the new tokens so those screens stay readable until their
+   own redesign PR replaces them. Light keeps the old values untouched. */
+:root[data-theme="dark"] {
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: #9b97ff;
+  --primary-foreground: #0c1210;
+  --secondary: #1a221e;
+  --secondary-foreground: var(--ink);
+  --muted: #1a221e;
+  --muted-foreground: var(--ink-2);
+  --accent: #9b97ff;
+  --accent-foreground: #0c1210;
+  --destructive: #ff6b81;
+  --border: var(--rule);
+  --input: var(--rule-strong);
+  --ring: var(--focus);
+  --term-bg: var(--bg);
+  --term-surface: var(--surface);
+  --term-surface-2: #1a221e;
+  --term-border: #33403a;
+  --term-hairline: #3d4b44;
+  --term-text: var(--ink);
+  --term-text-muted: var(--ink-2);
+  --term-text-dim: #c3cec6;
+  --term-red: #f0607a;
+  --term-blue: #2bb8d6;
+  --term-red-text: #ff8fa3;
+  --term-blue-text: #6fd3ea;
+  --term-hardwood: var(--ink-2);
+  --term-accent: #9b97ff;
+  --term-amber: #9b97ff;
+  --term-rail: rgba(155, 151, 255, 0.45);
+  --term-pos: #4ade80;
+  --term-neutral: #9ca3af;
+  --term-better: #4cbf7a;
+  --term-worse: #f07a6c;
+  --term-better-text: #7ddc9f;
+  --term-worse-text: #ff9a8e;
+  --term-caution-text: #fdba74;
+}
+
+/* ── Page ground ────────────────────────────────────────────────────────── */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+::selection { background: var(--rest); color: var(--on-rest); }
+
+.fc-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fc-wrap { max-width: 76rem; margin: 0 auto; padding: 0 1rem; }
+@media (min-width: 40rem) { .fc-wrap { padding: 0 1.5rem; } }
+
+.fc-skip {
+  position: absolute; left: 0.5rem; top: -4rem; z-index: 80;
+  background: var(--ink); color: var(--bg); padding: 0.75rem 1rem; border-radius: 6px;
+  font-weight: 600; text-decoration: none;
+}
+.fc-skip:focus { top: 0.5rem; }
+.fc-main { flex: 1; min-height: 100svh; }
+.fc-main:focus { outline: none; }
+.fc-main-in { padding-top: 2rem; padding-bottom: 3rem; }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.fc-top { border-bottom: 1px solid var(--rule); background: var(--bg); container-type: inline-size; }
+.fc-top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.75rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.fc-brand {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
+  color: var(--ink); text-decoration: none; border-radius: 6px;
+}
+.fc-mark { display: inline-flex; }
+.fc-mark-dark { display: none; }
+:root[data-theme="dark"] .fc-mark-light { display: none; }
+:root[data-theme="dark"] .fc-mark-dark { display: inline-flex; }
+.fc-wordmark { font-family: var(--sans); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1; }
+.fc-wordmark-accent { color: var(--accent); }
+
+.fc-top a, .fc-top button, .fc-top summary { -webkit-tap-highlight-color: transparent; }
+.fc-tabs { flex: 1 1 100%; min-width: 0; order: 1; }
+.fc-seg { display: flex; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 2px; list-style: none; background: var(--sunk); border-radius: 8px; }
+.fc-seg li { flex: 1 1 auto; display: flex; min-width: 0; }
+.fc-seg a, .fc-menu li a {
+  flex: 1; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  padding: 0 0.5rem; border-radius: 6px; text-decoration: none; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2);
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out);
+}
+.fc-seg a[aria-current="page"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgb(0 0 0 / 0.14); }
+:root[data-theme="dark"] .fc-seg a[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.fc-seg a:active, .fc-find-btn:active, .fc-btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .fc-seg a:not([aria-current]):hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 55%, transparent); }
+  .fc-find-btn:hover, .fc-btn:hover { background: var(--sunk); }
+  .fc-footer a:hover, .fc-link-btn:hover { text-decoration-thickness: 2px; }
+}
+.fc-l-short { display: none; }
+@container (max-width: 40rem) {
+  .fc-seg .fc-l-long { display: none; }
+  .fc-seg .fc-l-short { display: inline; }
+  .fc-seg a { padding: 0 0.375rem; }
+}
+
+/* The menu takes over when the tabs no longer fit: a narrow screen or large text. Container
+   queries read rem against the root size, so 200% text flips it too. */
+.fc-menu { display: none; position: relative; min-width: 0; }
+.fc-menu > summary {
+  min-height: 2.75rem; min-width: 2.75rem; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0 0.625rem;
+  border: 1px solid var(--rule-strong); border-radius: 8px; font-weight: 600; list-style: none; color: var(--ink);
+}
+.fc-menu > summary::-webkit-details-marker { display: none; }
+.fc-menu:not([open]) > nav { display: none; }
+.fc-menu ul { margin: 0.375rem 0 0; padding: 2px; list-style: none; display: grid; gap: 2px; background: var(--sunk); border-radius: 8px; }
+.fc-menu li { display: flex; }
+.fc-menu li a { justify-content: flex-start; padding: 0.5rem 0.75rem; color: var(--ink); white-space: normal; }
+.fc-menu li a[aria-current="page"] { background: var(--surface); font-weight: 700; }
+.fc-menu .fc-l-short { display: none; }
+@container (max-width: 23.5rem) {
+  .fc-tabs { display: none; }
+  .fc-menu { display: block; }
+  .fc-menu[open] { flex: 1 1 100%; }
+  .fc-menu[open] > summary { float: right; }
+  .fc-menu[open] ul { clear: both; }
+}
+@media (min-width: 52rem) {
+  .fc-top-in { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .fc-tabs { flex: 0 1 auto; margin-left: 1.5rem; order: 0; }
+  .fc-seg a { padding: 0 1.125rem; }
+}
+
+/* ── Find ───────────────────────────────────────────────────────────────── */
+.fc-find-btn {
+  margin-left: auto; min-height: 2.75rem; min-width: 2.75rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+  padding: 0 0.625rem; border: 1px solid var(--rule-strong); border-radius: 8px; background: transparent; color: var(--ink);
+  font: inherit; font-weight: 600; cursor: pointer;
+  transition: background-color 150ms ease, transform 120ms var(--ease-out);
+}
+.fc-find-btn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.fc-find-key::after, .fc-find-keys kbd { font: 0.6875rem/1.4 var(--mono); color: var(--ink-2); border: 1px solid var(--rule); border-radius: 3px; padding: 0 0.25rem; }
+.fc-find-key::after { content: attr(data-key) / ""; }
+@container (max-width: 23.5rem) { .fc-find-btn .fc-find-l, .fc-find-btn .fc-find-key { display: none; } }
+
+.fc-dialog {
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink);
+  padding: 0; max-height: calc(100dvh - 2rem); overflow: auto; box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+.fc-dialog::backdrop { background: rgb(10 12 18 / 0.5); }
+.fc-find { width: min(36rem, calc(100vw - 2rem)); margin: 8vh auto auto; }
+.fc-find-in { padding: 1rem; }
+.fc-find h2 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: normal; }
+.fc-find-field { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.fc-find-field input {
+  flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem; font: inherit; font-size: 1rem; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 8px;
+}
+.fc-find-field input::placeholder { color: var(--ink-2); opacity: 1; }
+.fc-find-field input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fc-find-list { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 2px; max-height: min(24rem, 55dvh); overflow: auto; }
+.fc-find-list li {
+  display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem;
+  min-height: 2.75rem; padding: 0.25rem 0.625rem; border-radius: 6px; cursor: pointer;
+}
+.fc-find-list [aria-selected="true"] { background: var(--sunk); box-shadow: inset 2px 0 0 var(--rest); }
+@media (hover: hover) and (pointer: fine) { .fc-find-list li:hover { background: var(--sunk); } }
+.fc-find-k { font: 0.75rem/1.4 var(--mono); color: var(--ink-2); }
+.fc-find-n { font-weight: 600; overflow-wrap: anywhere; }
+.fc-find-s { font: 0.75rem/1.4 var(--mono); color: var(--ink-2); text-align: right; }
+@media (max-width: 30rem) {
+  .fc-find-list li { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0.375rem 0.625rem; }
+  .fc-find-s { text-align: left; }
+}
+.fc-find-status { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
+.fc-find-keys { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--ink-2); }
+@media (hover: none), (pointer: coarse) { .fc-find-keys { display: none; } }
+
+/* ── Buttons and links ──────────────────────────────────────────────────── */
+.fc-btn {
+  min-height: 2.75rem; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0 0.875rem;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 8px;
+  font: inherit; font-weight: 550; font-size: 0.9375rem; text-decoration: none; cursor: pointer;
+  transition: transform 120ms var(--ease-out), background-color 150ms ease;
+}
+.fc-btn-quiet {
+  border-color: transparent; background: none; padding: 0 0.125rem; font-weight: 500;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+}
+.fc-link-btn {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+}
+.fc-top :focus-visible, .fc-footer :focus-visible, .fc-dialog :focus-visible, .fc-skip:focus-visible, .fc-lost :focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.fc-footer { border-top: 1px solid var(--rule); padding: 1rem 0 2rem; font-size: 0.875rem; color: var(--ink-2); }
+.fc-frow { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: center; }
+.fc-footer a { display: inline-flex; min-height: 2.75rem; align-items: center; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.fc-theme-slot { display: inline-flex; flex-wrap: wrap; gap: 0 1.25rem; min-height: 2.75rem; }
+.fc-notice { margin: 0.5rem 0 0; max-width: 62ch; line-height: 1.5; }
+
+/* ── Not found and errors ───────────────────────────────────────────────── */
+.fc-lost { max-width: 46rem; }
+.fc-lost h1 {
+  margin: 0; max-width: 24ch; font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.375rem); line-height: 1.12;
+  letter-spacing: -0.025em; font-weight: 700; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere;
+}
+.fc-lost .fc-sub { margin: 0.5rem 0 0; max-width: 52ch; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
+.fc-lost-strip { margin-top: 1.5rem; max-width: 30rem; }
+.fc-lost-strip svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fc-lost-strip .s-base { stroke: var(--rule-strong); stroke-width: 1; }
+.fc-lost-strip .s-none { stroke: var(--rule-strong); stroke-width: 1; stroke-dasharray: 1 5; }
+.fc-lost-strip .s-dot { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+.fc-lost-strip .s-ring { fill: var(--bg); stroke: var(--ink); stroke-width: 2.25; stroke-dasharray: 3 3; }
+.fc-lost-strip p { margin: 0.375rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
+.fc-ways { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; margin-top: 1.5rem; }
+.fc-detail { margin: 1rem 0 0; font: 0.8125rem/1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fc-dialog[open] { animation: fc-dlg 200ms var(--ease-out); }
+  @keyframes fc-dlg { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-top *, .fc-footer *, .fc-dialog, .fc-dialog * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

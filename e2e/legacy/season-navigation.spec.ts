@@ -1,3 +1,4 @@
+// Held from the pre-2.0 suite until Tonight is rebuilt (PR 5); each screen's PR moves or retires its checks.
 import { expect, test } from "@playwright/test";
 
 // D-78: a phone shows one week; the month buttons and the month grid sit behind Calendar.

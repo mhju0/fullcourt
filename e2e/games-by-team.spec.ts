@@ -10,8 +10,8 @@ test.describe("Games by team", () => {
     await expect(page).toHaveURL(/\/games\/team\?season=2024-25/);
     await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
     await expect(tabs.getByRole("link", { name: "BY TEAM" })).toHaveAttribute("aria-current", "page");
-    // The GAMES tab stays lit: this is the same page seen another way.
-    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "GAMES" })).toHaveAttribute("aria-current", "page");
+    // The Teams tab is lit: a team's season is the Teams screen (ADR 0017).
+    await expect(page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Teams" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByText("Choose a team", { exact: true }).last()).toBeVisible();
   });
 

@@ -1,3 +1,4 @@
+// Held from the pre-2.0 suite until League and History are rebuilt (PRs 7 and 8); each screen's PR moves or retires its checks.
 import { expect, test } from "@playwright/test";
 
 for (const width of [1280, 768, 390]) {

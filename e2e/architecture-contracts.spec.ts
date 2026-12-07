@@ -20,13 +20,13 @@ async function openSchedule(page: Page, teams = mixed) {
     return route.fulfill({ json: { data, error: null } });
   });
   await page.goto("/schedule");
-  await expect(page.getByRole("listitem").first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("main").getByRole("listitem").first()).toBeVisible({ timeout: 60_000 });
 }
 
 test("mixed-season ranking leaves missing measurements unranked in both displays", async ({ page }, testInfo) => {
   await openSchedule(page);
   await page.getByText("Show full breakdown", { exact: true }).click();
-  const rows = page.getByRole("listitem");
+  const rows = page.locator("main").getByRole("listitem");
   await expect(rows).toHaveText([/1\s*BOS\s*\+2/, /2\s*CHI\s*0/, /3\s*DEN\s*−3/, /—\s*ATL\s*Not measured\s*—/]);
   const atl = page.getByRole("row").filter({ hasText: "ATL team" });
   await expect(atl.getByRole("cell").nth(0)).toHaveText("—");
@@ -34,12 +34,12 @@ test("mixed-season ranking leaves missing measurements unranked in both displays
   await expect(atl.getByRole("cell").nth(3)).toHaveText("—");
   await expect(atl.getByRole("cell").nth(5)).toContainText("+0.1");
   await expect(page.getByText("Teams without a fatigue measurement appear below the ranking with a dash.")).toBeVisible();
-  await page.getByRole("list").screenshot({ path: testInfo.outputPath("mixed-ranking.png") });
+  await page.locator("main").getByRole("list").screenshot({ path: testInfo.outputPath("mixed-ranking.png") });
 });
 
 test("an entirely unmeasured season keeps net-rest-days ranking and units", async ({ page }) => {
   await openSchedule(page, [team(1, "ATL", null, -2), team(2, "BOS", null, 4)]);
-  await expect(page.getByRole("listitem")).toHaveText([/1\s*BOS\s*\+4/, /2\s*ATL\s*−2/]);
+  await expect(page.locator("main").getByRole("listitem")).toHaveText([/1\s*BOS\s*\+4/, /2\s*ATL\s*−2/]);
   await page.getByText("Show full breakdown", { exact: true }).click();
   await expect(page.getByRole("columnheader", { name: "Net rest days" })).toBeVisible();
   await expect(page.getByText("Spread", { exact: true }).locator("..").getByText("6", { exact: true })).toBeVisible();
@@ -71,19 +71,20 @@ const transitions = (page: Page) => page.evaluate(() =>
   (window as typeof window & { observedTransitions: { started: number; settled: number } }).observedTransitions
 );
 
-test("current tab and palette destination skip motion; a different pathname cross-fades", async ({ page }) => {
+test("current tab and Find's same-page result skip motion; a different pathname cross-fades", async ({ page }) => {
   await observeTransitions(page);
   await openSchedule(page);
-  const current = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "SCHEDULE EDGE", exact: true });
+  const current = page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "League", exact: true });
   await current.click();
   await expect(current).toHaveAttribute("aria-current", "page");
   expect((await transitions(page)).started).toBe(0);
-  await page.getByRole("button", { name: "Find a page", exact: true }).click();
-  const palette = page.getByRole("dialog", { name: "Command palette" });
-  await palette.getByRole("option").filter({ hasText: "SCHEDULE EDGE" }).click();
-  await expect(palette).toBeHidden();
+  await page.getByRole("button", { name: "Find a team, player or page" }).click();
+  const find = page.getByRole("dialog", { name: "Find a team, player or page" });
+  await find.getByRole("combobox").fill("league");
+  await find.getByRole("option").filter({ hasText: "League" }).first().click();
+  await expect(find).toBeHidden();
   expect((await transitions(page)).started).toBe(0);
-  await page.getByRole("navigation", { name: "Reference" }).getByRole("link", { name: "BEHIND THE DATA" }).click();
+  await page.getByRole("navigation", { name: "More pages" }).getByRole("link", { name: "How it's measured" }).click();
   await expect(page).toHaveURL(/\/behind-the-data$/);
   await expect.poll(() => transitions(page)).toEqual({ started: 1, settled: 1 });
 });
@@ -92,7 +93,7 @@ test("reduced motion keeps normal navigation for a different pathname", async ({
   await observeTransitions(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openSchedule(page);
-  await page.getByRole("navigation", { name: "Reference" }).getByRole("link", { name: "BEHIND THE DATA" }).click();
+  await page.getByRole("navigation", { name: "More pages" }).getByRole("link", { name: "How it's measured" }).click();
   await expect(page).toHaveURL(/\/behind-the-data$/);
   expect((await transitions(page)).started).toBe(0);
 });

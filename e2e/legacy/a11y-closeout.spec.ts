@@ -1,8 +1,10 @@
+// Held from the pre-2.0 suite until the Tonight and History screens (PRs 5 and 8) replace these
+// screens; their shell checks moved to shell.spec.ts and accessibility.spec.ts.
 import { writeFile } from "node:fs/promises";
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { releaseDates, releaseGame } from "./fixtures/release-data";
-import type { AnalysisResponse } from "../src/types";
+import { releaseDates, releaseGame } from "../fixtures/release-data";
+import type { AnalysisResponse } from "../../src/types";
 
 async function recordGeometry(info: TestInfo, name: string, data: unknown) {
   const path = info.outputPath(`${name}.json`);
@@ -182,15 +184,6 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole("button", { name: /^Expand .* game details$/ })).toHaveCount(10);
   });
 }
-
-test("existing palette Escape restoration survives closeout changes", async ({ page }) => {
-  await fixtures(page); await page.goto("/games?season=2024-25&date=2024-12-25");
-  const opener = page.getByRole("button", { name: "Find a page", exact: true });
-  await opener.focus(); await page.keyboard.press("Enter");
-  const palette = page.getByRole("dialog", { name: "Command palette" });
-  await expect(palette).toBeVisible();
-  await page.keyboard.press("Escape"); await expect(palette).toHaveCount(0); await expect(opener).toBeFocused();
-});
 
 
 for (const width of [390, 1440]) {

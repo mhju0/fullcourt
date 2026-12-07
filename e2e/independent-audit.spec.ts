@@ -42,8 +42,8 @@ test("mobile games keep season, month and date visible", async ({ page }) => {
   const refresh = await header.getByRole("button", { name: "Refresh view" }).boundingBox();
   expect(refresh!.y + refresh!.height).toBeLessThanOrEqual(headingRow!.y + headingRow!.height);
   const row = await first.boundingBox();
-  const dock = await page.getByRole("navigation", { name: "Bottom navigation" }).boundingBox();
-  expect(row!.y + row!.height).toBeLessThanOrEqual(dock!.y);
+  // No bottom bar since 2.0 (ADR 0017): the row has to fit the first screen itself.
+  expect(row!.y + row!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await expect(page.getByLabel("SEASON", { exact: true })).toBeVisible();
   await expect(page.getByRole("group", { name: "Week" }).getByRole("button", { name: /April 12, 2026/ })).toHaveAttribute("aria-current", "date");
   // On a phone the months sit behind the Calendar button.
@@ -59,8 +59,8 @@ test("mobile shooting exposes a player before optional definitions", async ({ pa
   const first = page.getByTestId("player-row").first();
   await expect(first).toBeInViewport({ ratio: 1 });
   const row = await first.boundingBox();
-  const dock = await page.getByRole("navigation", { name: "Bottom navigation" }).boundingBox();
-  expect(row!.y + row!.height).toBeLessThanOrEqual(dock!.y);
+  // No bottom bar since 2.0 (ADR 0017): the row has to fit the first screen itself.
+  expect(row!.y + row!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await page.getByRole("searchbox", { name: "Search player" }).fill("LeBron");
   await page.getByTestId("player-row").first().click();
   await expect(page.getByTestId("career-row")).toBeVisible();
@@ -72,7 +72,7 @@ test("homepage introduction stays concise and builder walkthrough is reachable",
   await page.goto("/");
   await expect(page.getByText("Understand the schedule behind an NBA game. Compare rest and travel, then check what happened.", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Inspect this matchup" })).toHaveCount(0);
-  await page.getByRole("navigation", { name: "Footer", exact: true }).getByRole("link", { name: "How it was built" }).click();
+  await page.getByRole("navigation", { name: "More pages", exact: true }).getByRole("link", { name: "How it was built" }).click();
   await expect(page.getByRole("heading", { name: "Three implementation decisions" })).toBeVisible();
 });
 

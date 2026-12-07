@@ -31,10 +31,12 @@ existing links. No active page uses the retired OTHER menu or onboarding dialog.
 
 ## Shell and navigation
 
-`src/app/layout.tsx` owns the container, page gutters, footer, and main landmark.
-`primary-navigation.ts` defines Games / Season Report / Schedule Edge / Explore for both the
-header and mobile dock. Explore stays marked for its child analyses. The page palette opens
-from the footer or keyboard shortcut; it is navigation, not universal data search.
+`src/app/layout.tsx` owns the 2.0 shell (ADR 0017): the header, the main landmark and the
+footer. `src/lib/shell-nav.ts` defines the five tabs (Tonight, Teams, League, Does rest matter?,
+Studies) on every width; a menu replaces them when the width or the text size leaves no room,
+and there is no phone bottom bar. Find (button, ⌘K, Ctrl K or /) searches teams, players
+(`public/data/player-search.json`, keyed by player id) and pages. Light and dark themes follow
+the device until the footer pins one (`fc-theme` in localStorage), set before first paint.
 
 Explore uses seven equal-height navigation tiles in two columns from 640px. Below 640px,
 its approved compact-card variant uses one content-height column, a 10px gap, 8px radius,
@@ -47,12 +49,12 @@ interaction feedback. Each tile uses the same category, question, and action str
 a destination; tables retain their existing density. See D-63 and D-134 for the owner selections.
 
 Standard study pages pair `PageHeader` and the compact `MethodLink` in `.page-intro`.
-Games and Shooting use a 24px entry gap so the first complete row clears the mobile dock.
+Games and Shooting use a 24px entry gap so the first complete row fits the first phone screen.
 About and the engineering walkthrough share `reading.module.css`: numbered chapters, a lead
 sentence on an accent rule, tinted notes, labelled Problem / Built / Tradeoff rows and study cards.
 The walkthrough adds `ReadingRail`, a sticky section list from 1024px that marks the section being
 read. A method article's topic list opens over the page and closes on Escape or an outside press.
-One footer exposes Methods, About, How it was built, Source, Status and Find a page.
+The footer exposes How it's measured, Data status, About, How it was built, Privacy, Source, Report an error and the theme switch.
 
 Use `PageHeader`, `MethodLink`, `SeasonSelector`, `DataTable`, `StatTile`, `StatFigure`, and
 `MessageCard` where their contracts fit. The homepage and Officiating have approved presentation
@@ -108,7 +110,8 @@ Officiating report. A table inside such a block has a 2px header rule and altern
 a caveat that must be read with a table sits in `.fc-report-note`. `--term-border` and
 `--term-hairline` are dark enough to show on the page ground; do not lighten them.
 
-The app is light; the homepage is deliberately dark. Fatigue/rest semantics retain their existing
+The app has a light and a dark theme (ADR 0017): tokens in `src/app/shell.css`, the old
+`--term-*` slots aliased onto them in dark until each screen is rebuilt. Fatigue/rest semantics retain their existing
 palette. Better or worse than a baseline reads one shared green/red pair (D-140): `--term-better` /
 `--term-worse` for fills, the `-text` pair for small text, and the six-step `--term-better-N` /
 `--term-worse-N` cell ramp with `--term-diff-neutral`. Shooting difference cells, Model Results

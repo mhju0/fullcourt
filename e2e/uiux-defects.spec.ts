@@ -67,12 +67,12 @@ test("keyboard navigation and palette selection skip cross-fades", async ({ page
   });
   await page.goto("/games");
   await expect(page.getByTestId("selected-date-display")).not.toHaveText("PICK A DATE");
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "SEASON REPORT" }).focus();
+  await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "League" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/season(?:\?|$)/);
+  await expect(page).toHaveURL(/\/schedule(?:\?|$)/);
   await expect(page.locator("html")).not.toHaveAttribute("data-audit-transition", "started");
   await page.keyboard.press("ControlOrMeta+k");
-  const input = page.getByPlaceholder("Jump to a surface…");
+  const input = page.getByPlaceholder("Team, player or page");
   await input.fill("officiating");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/officiating$/);

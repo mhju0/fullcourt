@@ -1,3 +1,4 @@
+// Held from the pre-2.0 suite until Tonight, League and History are rebuilt (PRs 5, 7 and 8); each screen's PR moves or retires its checks.
 import { expect, test, type Locator } from "@playwright/test";
 
 async function pressFeedback(control: Locator, reduced: boolean) {

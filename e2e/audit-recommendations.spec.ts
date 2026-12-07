@@ -27,7 +27,8 @@ for (const width of [390, 1440]) {
       return ["--term-bg", "--term-surface", "--term-surface-2"].map(name => css.getPropertyValue(name).trim().toUpperCase());
     });
     expect(palette).toEqual(["#F3F8FC", "#FBFDFF", "#EAF2F8"]);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#F3F8FC");
+    // The browser bar follows the 2.0 page colour, one per theme (ADR 0017).
+    await expect(page.locator('meta[name="theme-color"][media*="light"]')).toHaveAttribute("content", "#ffffff");
   });
 }
 

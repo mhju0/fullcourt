@@ -20,7 +20,7 @@ test.describe("Season Report", () => {
     await expect(page.getByTestId("season-vs-history-heading")).toHaveText("2024-25 vs history");
     await page.reload();
     await expect(page.getByLabel("SEASON", { exact: true })).toHaveValue("2024-25");
-    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "SCHEDULE EDGE" }).click();
+    await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "League" }).click();
     await expect(page).toHaveURL(/\/schedule\?season=2024-25/);
     await expect(page.getByLabel("SEASON", { exact: true })).toHaveValue("2024-25");
   });
@@ -28,7 +28,7 @@ test.describe("Season Report", () => {
   test("flags exceptional calendars and explains a Schedule Edge fallback", async ({ page }) => {
     await page.goto("/season?season=2019-20");
     await expect(page.getByTestId("abnormal-season-note")).toContainText("Orlando bubble");
-    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "SCHEDULE EDGE" }).click();
+    await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "League" }).click();
     await expect(page.getByRole("status").filter({ hasText: "2019-20 is unavailable on this page" })).toBeVisible();
   });
 

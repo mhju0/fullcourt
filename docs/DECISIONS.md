@@ -2597,3 +2597,10 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 - Find의 선수 색인(`public/data/player-search.json`)은 `export_player_rest.py`의 `build_search_index`가 `player-rest.json`에서 만든다. 행은 이름, 마지막 팀, 첫·마지막 시즌, 고정 ID(`playerIds`, 예: `nba:203502`)다.
 - 이름과 시즌 범위로는 선수를 구별할 수 없다. 토니 미첼 두 명이 모두 2013-14 한 시즌만 뛰었다(DET, MIL). 프로토타입의 "이름 (시즌 to 시즌)" 키는 이 둘에서 겹치므로, 리디자인의 선수 페이지 주소와 검색은 ID를 키로 쓴다.
 - 색인은 데이터베이스 없이 `--search-index-only`로 다시 만들 수 있고, 테스트가 커밋된 두 파일이 서로 맞는지 확인한다.
+
+## D-168 — 2.0 셸의 임시 주소와 옛 화면의 다크 별칭 (2026-12-08, PR 4)
+
+- 다섯 탭은 새 화면이 생길 때까지 지금 있는 페이지를 가리킨다: Tonight `/games`, Teams `/games/team`, League `/schedule`, Does rest matter? `/analysis`, Studies `/explore`. 각 화면 PR(5~13)이 자기 탭의 주소를 바꾼다. Find의 선수 결과도 선수 페이지(PR 9)가 생길 때까지 `/shooting?year=career&q=<이름>`으로 간다. 색인의 키는 계속 선수 ID다(D-167).
+- 다크 테마에서 옛 `--term-*`와 shadcn 토큰은 새 토큰(`--bg`, `--ink`, `--rule` 등)의 별칭이 된다. 밝은 테마에서는 옛 값을 그대로 둔다. 별칭은 임시이고, 화면이 다시 만들어질 때마다 그 화면의 옛 토큰 사용이 사라진다. 다크 별칭의 글자 대비는 `theme-tokens.test.ts`가 AA로 확인한다.
+- 옛 화면이 새 e2e 검사(셸, 정답 먼저, 접근성, 레이아웃, 사실 규칙)를 통과하지 못하면 고치지 않고 `e2e/fixtures/routes.ts`에 경로별 이유와 함께 알려진 실패로 둔다. 알려진 실패는 반대로 확인되므로, 화면이 고쳐지면 그 줄을 지워야 테스트가 통과한다. 한 화면만 보는 옛 검사는 그 화면의 PR까지 `e2e/legacy/`에 남는다.
+- 헤더는 고정하지 않는다(`--term-chrome-h: 0px`).

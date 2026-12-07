@@ -1,3 +1,4 @@
+// Held from the pre-2.0 suite until the screens with these tables are rebuilt (PRs 5 to 13); each screen's PR moves or retires its checks.
 import { test, expect } from "@playwright/test";
 
 /**
