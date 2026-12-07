@@ -32,7 +32,7 @@ import logging
 import math
 import os
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
@@ -219,6 +219,34 @@ def load_birthdays() -> dict[str, date]:
                 if pid and bd and pid not in out:
                     out[pid] = bd
     return out
+
+
+def load_roster_positions() -> dict[str, str]:
+    """Each player's listed position (G, F or C), from the season rosters.
+
+    A roster lists "F-C" or "G-F"; the first letter is the primary position. A player listed
+    under more than one primary position takes the one he was listed at most often, ties going
+    to the most recent season. Rosters are used because box-score starting positions before
+    2017-18 are unreliable (about 2.9 guards and 0.5 centers per starting five).
+    """
+    seen: dict[str, Counter] = defaultdict(Counter)
+    last: dict[tuple[str, str], int] = {}
+    for path in sorted(CACHE.glob("rosters_*.csv")):
+        with path.open(newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                pid = (r.get("player_id") or "").strip()
+                primary = (r.get("position") or "").strip()[:1].upper()
+                if not pid or primary not in ("G", "F", "C"):
+                    continue
+                year = int(str(r.get("season") or "0")[:4] or 0)
+                seen[pid][primary] += 1
+                last[(pid, primary)] = max(last.get((pid, primary), 0), year)
+    return {pid: max(c, key=lambda p: (c[p], last[(pid, p)])) for pid, c in seen.items()}
+
+
+#: First season whose box-score starting positions are exactly two guards, two forwards and one
+#: center per starting five. Earlier seasons mislabel starters, so they are not used for position.
+RELIABLE_START_POSITION_YEAR = 2017
 
 
 #: Stretches that are not normally-played basketball. Mirrors ABNORMAL_STRETCHES in
