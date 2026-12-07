@@ -1,0 +1,263 @@
+/* b2-strip studies: hub, shooting, shot value, playoffs, absences, officiating. Tokens only; both themes. */
+
+/* ── Season strip (one mark per season on a line, zero labelled) ─────────── */
+.sx { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); grid-template-areas: "y plot" ". x"; max-width: 40rem; margin-top: 0.75rem; }
+.sx-y { grid-area: y; position: relative; font: 0.6875rem/1 var(--mono); color: var(--ink-2); }
+.sx-y span { position: absolute; right: 0.375rem; transform: translateY(-50%); white-space: nowrap; }
+.sx-plot { grid-area: plot; position: relative; min-width: 0; }
+.sx-plot svg { width: 100%; height: auto; overflow: visible; }
+.sx-x { grid-area: x; display: flex; justify-content: space-between; gap: 0.5rem; font: 0.6875rem/1.3 var(--mono); color: var(--ink-2); margin-top: 0.25rem; }
+.sx-x span:nth-child(2) { flex: 1; text-align: center; font-family: var(--sans); }
+.sx-grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.sx-zero { stroke: var(--rule-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sx-stem { stroke-width: 1.5; stroke-linecap: round; }
+.sx-stem.up { stroke: var(--rest); }
+.sx-stem.down { stroke: var(--tired); }
+.sx-stem.plain { stroke: var(--ink-2); }
+.sx-tri.up { fill: var(--rest); }
+.sx-tri.down { fill: var(--tired); }
+.sx-dot.plain { fill: var(--ink); }
+.sx-flat { fill: var(--ink-2); }
+.sx-thin { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 1.6 1.6; }
+.sx-none { stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 1.5 2; fill: none; stroke-linecap: round; }
+.sx-ring { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.sx-ringbox { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.sx-flag { stroke: var(--rule-strong); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.sx-flaglab { position: absolute; top: -1.25rem; transform: translateX(-50%); font: 0.6875rem/1.2 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.sp-rest { fill: none; stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sp-rest.partial, .sp-rest.thin { stroke-dasharray: 3 2; }
+.sp-main { fill: var(--ink); }
+.sp-main.thin { fill: var(--ink-2); fill-opacity: 0.35; }
+.sp-vals { display: grid; font: 0.6875rem/1 var(--mono); text-align: center; margin-top: 0.25rem; color: var(--ink); }
+.sp-vals .q { color: var(--ink-2); }
+.sx.split { margin-top: 1.75rem; }
+.sx.split .sx-plot { padding-top: 0; }
+.sx.compact { margin-top: 0.5rem; grid-template-columns: 1.75rem minmax(0, 1fr); }
+.sx.compact.split { margin-top: 0.5rem; }
+.sx.compact .sx-flaglab { display: none; }
+
+/* ── Key row under a chart ───────────────────────────────────────────────── */
+.skey { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.625rem; font-size: 0.8125rem; color: var(--ink-2); }
+.skey li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.skey svg { width: 1rem; height: 1rem; flex: none; }
+.skey .k-up { fill: var(--rest); }
+.skey .k-down { fill: var(--tired); }
+.skey .k-flat { fill: var(--ink-2); }
+.skey .k-thin { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 1.8 1.8; }
+.skey .k-solid { fill: var(--ink); }
+.skey .k-hollow { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
+.skey .k-ring { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.skey .k-none { stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 1.5 2; fill: none; }
+
+.sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0.875rem; margin-top: 1.25rem; counter-reset: st; }
+
+/* ── Chart blocks on study pages ─────────────────────────────────────────── */
+.fig { margin-top: 0.875rem; }
+.fig figcaption, .figcap { font-size: 0.875rem; color: var(--ink-2); max-width: 62ch; }
+.hb { display: grid; gap: 0.75rem; margin-top: 0.875rem; max-width: 40rem; position: relative; }
+.hb-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.125rem 0.75rem; align-items: baseline; }
+.hb-row .lab { font-size: 0.9375rem; }
+.hb-row .val { font: 700 0.9375rem var(--mono); }
+.hb-row .n { color: var(--ink-2); font-weight: 400; font-size: 0.8125rem; }
+.hb-axis { position: relative; height: 1rem; font: 0.6875rem/1 var(--mono); color: var(--ink-2); margin-top: -0.25rem; }
+.hb-axis span { position: absolute; transform: translateX(-50%); }
+.hb .track .fill.dim { background: var(--rule-strong); }
+.hb .track .fill.ink { background: var(--ink); }
+
+.cells2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; margin-top: 0.875rem; max-width: 44rem; }
+.cell2 { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 0.75rem 0.875rem; }
+.cell2 h3 { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); line-height: 1.35; }
+.cell2 b { display: block; font: 700 1.5rem/1.2 var(--mono); letter-spacing: -0.02em; margin-top: 0.25rem; }
+.cell2 span { font-size: 0.8125rem; color: var(--ink-2); }
+.cell2.lit { border-color: var(--rest); box-shadow: inset 3px 0 0 var(--rest); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.75rem 1.25rem; margin-top: 0.875rem; max-width: 44rem; }
+.facts div { border-top: 1px solid var(--rule); padding-top: 0.5rem; }
+.facts b { display: block; font: 700 1.375rem/1.2 var(--mono); letter-spacing: -0.02em; }
+.facts span { font-size: 0.8125rem; color: var(--ink-2); display: block; max-width: 24ch; }
+
+.stbl { overflow-x: auto; max-width: 100%; margin-top: 0.625rem; }
+.stbl table { border-collapse: collapse; font: 0.8125rem/1.4 var(--mono); min-width: 100%; }
+.stbl th, .stbl td { padding: 0.375rem 0.625rem; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.stbl th:first-child, .stbl td:first-child, .stbl th.l { text-align: left; font-weight: 600; }
+.stbl thead th { color: var(--ink-2); font-weight: 600; font-family: var(--sans); font-size: 0.75rem; vertical-align: bottom; white-space: normal; }
+.stbl td.q { color: var(--ink-2); }
+.stbl tr.thin td { color: var(--ink-2); }
+.stbl caption { text-align: left; font: 0.8125rem/1.4 var(--sans); color: var(--ink-2); padding-bottom: 0.375rem; }
+.stbl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+details.dd { margin-top: 0.75rem; max-width: 62ch; border-top: 1px solid var(--rule); }
+details.dd > summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; font-size: 0.9375rem; list-style: none; gap: 0.5rem; }
+details.dd > summary::-webkit-details-marker { display: none; }
+details.dd > summary::before { content: ""; width: 0.5rem; height: 0.5rem; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform 0.16s var(--ease-out); flex: none; }
+details.dd[open] > summary::before { transform: rotate(45deg); }
+details.dd > div { padding-bottom: 0.75rem; }
+details.dd p + p { margin-top: 0.5rem; }
+details.dd .eq { font: 0.9375rem/1.5 var(--mono); background: var(--sunk); border-radius: 6px; padding: 0.5rem 0.75rem; margin-top: 0.5rem; overflow-wrap: anywhere; }
+.caveat { border-left: 3px solid var(--rule-strong); padding: 0.125rem 0 0.125rem 0.75rem; margin-top: 1rem; max-width: 62ch; font-size: 0.9375rem; }
+
+/* ── Shooting: list links and the player detail ──────────────────────────── */
+.players .nm a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 650; }
+.players .nm a + small { margin-top: -0.375rem; }
+.players li.thin .nm a { font-weight: 600; }
+.stubnote { display: grid; gap: 0.25rem; }
+.pdetail .back { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.rowtag { display: inline-block; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--rule-strong); border-radius: 999px; padding: 0 0.5rem; line-height: 1.5; color: var(--ink-2); font-family: var(--sans); }
+
+/* ── Shot value: the court ───────────────────────────────────────────────── */
+.court-wrap { display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: start; margin-top: 0.875rem; }
+@media (max-width: 52rem) { .court-wrap { grid-template-columns: minmax(0, 1fr); } }
+.court { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 0.5rem; }
+.court svg { width: 100%; height: auto; }
+.ct-lines { fill: none; stroke: var(--rule-strong); stroke-width: 0.25; }
+.ct-lines .dash { stroke-dasharray: 0.7 0.7; }
+.ct-cell { stroke: none; transition: opacity 0.16s var(--ease-out); }
+.ct-cell.s-1 { fill: var(--sunk); }
+.ct-cell.s0 { fill: var(--rest); fill-opacity: 0.12; }
+.ct-cell.s1 { fill: var(--rest); fill-opacity: 0.3; }
+.ct-cell.s2 { fill: var(--rest); fill-opacity: 0.5; }
+.ct-cell.s3 { fill: var(--rest); fill-opacity: 0.74; }
+.ct-cell.s4 { fill: var(--rest); fill-opacity: 1; }
+.ct-dot { fill: var(--ink); fill-opacity: 0.8; transition: opacity 0.16s var(--ease-out); }
+.court[data-mode="val"] .ct-dot { display: none; }
+.court[data-mode="att"] .ct-cell { fill: var(--sunk); fill-opacity: 1; }
+.court[data-zone] .ct-cell, .court[data-zone] .ct-dot { opacity: 0.18; }
+.court[data-zone="rim"] [data-zone="rim"], .court[data-zone="paint"] [data-zone="paint"], .court[data-zone="mid"] [data-zone="mid"], .court[data-zone="corner"] [data-zone="corner"], .court[data-zone="arc"] [data-zone="arc"] { opacity: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
+.chip { min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--surface); font-size: 0.875rem; font-weight: 500; transition: background 0.16s var(--ease-out), transform 0.16s var(--ease-out); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip:disabled { color: var(--ink-2); border-style: dashed; }
+.chip:active:not(:disabled) { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .chip:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--sunk); } }
+.readout { margin-top: 0.625rem; padding: 0.625rem 0.75rem; border: 1px solid var(--rule); border-radius: 10px; font-size: 0.9375rem; min-height: 3.5rem; max-width: 40rem; }
+.legend2 { display: flex; flex-wrap: wrap; gap: 0.25rem 0.625rem; margin-top: 0.625rem; font-size: 0.75rem; color: var(--ink-2); align-items: center; }
+.legend2 i { display: inline-block; width: 1.25rem; height: 0.625rem; border-radius: 2px; vertical-align: middle; margin-right: 0.25rem; border: 1px solid var(--rule); }
+.legend2 .sw0 { background: color-mix(in srgb, var(--rest) 12%, transparent); } .legend2 .sw1 { background: color-mix(in srgb, var(--rest) 30%, transparent); }
+.legend2 .sw2 { background: color-mix(in srgb, var(--rest) 50%, transparent); } .legend2 .sw3 { background: color-mix(in srgb, var(--rest) 74%, transparent); }
+.legend2 .sw4 { background: var(--rest); } .legend2 .dotk { background: var(--ink); border-radius: 50%; width: 0.5rem; height: 0.5rem; border: 0; }
+.legend2 .dotk.big { width: 0.875rem; height: 0.875rem; }
+
+/* ── Playoffs: the grind matrix ──────────────────────────────────────────── */
+.mx { display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.875rem; max-width: 40rem; align-items: stretch; }
+.mx .ch { font-size: 0.8125rem; color: var(--ink-2); align-self: end; padding: 0 0.25rem; line-height: 1.3; }
+.mx .rh { font-size: 0.8125rem; color: var(--ink-2); align-self: center; max-width: 9rem; line-height: 1.3; }
+.mx .mc { border: 1px solid var(--rule); background: var(--surface); border-radius: 10px; padding: 0.625rem 0.75rem; }
+.mx .mc b { display: block; font: 700 1.375rem/1.2 var(--mono); letter-spacing: -0.02em; }
+.mx .mc span { font-size: 0.75rem; color: var(--ink-2); }
+.mx .mc.lit { border-color: var(--rest); box-shadow: inset 3px 0 0 var(--rest); }
+.mx .mc .mini { display: block; height: 0.375rem; background: var(--sunk); border-radius: 0 3px 3px 0; margin-top: 0.375rem; position: relative; }
+.mx .mc .mini i { position: absolute; inset: 0 auto 0 0; background: var(--rule-strong); border-radius: 0 3px 3px 0; }
+.mx .mc.lit .mini i { background: var(--rest); }
+@media (max-width: 26rem) { .mx { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mx .rh { grid-column: 1 / -1; max-width: none; margin-top: 0.375rem; } .mx .corner { display: none; } }
+
+/* ── Absences and officiating small bits ─────────────────────────────────── */
+.xnote { font: 0.75rem/1.4 var(--mono); color: var(--ink-2); margin-top: 0.375rem; }
+.link-row { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 1.25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .tile .go svg, .chip, .ct-cell, .ct-dot, details.dd > summary::before { transition: none; }
+  .tile:active { transform: none; } .chip:active:not(:disabled) { transform: none; }
+}
+
+.legend2[hidden], .figcap[hidden] { display: none; }
+
+.sx.split .sx-plot { container-type: inline-size; }
+.sp-vals span { min-width: 0; overflow: hidden; }
+@container (max-width: 17rem) { .sp-vals { display: none; } }
+
+.stbl th, .stbl td { padding: 0.375rem 0.5rem; }
+.stbl td small, .stbl th small { white-space: normal; font: 0.6875rem/1.3 var(--sans); color: var(--ink-2); }
+
+/* Absences axis: tick lines run down from the bars; labels sit centred on them */
+.hb-axis { height: 1.25rem; margin-top: -0.25rem; }
+.hb-axis span { padding-top: 0.375rem; }
+.hb-axis span::before { content: ""; position: absolute; left: 50%; top: 0; height: 0.3125rem; width: 1px; background: var(--rule-strong); }
+.hb-grid { position: absolute; left: 0; right: 0; top: 0; bottom: 0.875rem; pointer-events: none; }
+.hb-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+
+/* Playoffs 2x2: baseline tick inside each cell's bar */
+.mx .mc .mini u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); text-decoration: none; }
+
+/* Dark theme: dashed legend and mark outlines at 3:1 or better on the graphite surface */
+:root[data-theme="dark"] .skey .k-thin, :root[data-theme="dark"] .skey .k-none,
+:root[data-theme="dark"] .sx-thin, :root[data-theme="dark"] .sx-none { stroke: var(--ink); stroke-width: 1.6; }
+:root[data-theme="dark"] .sx-flag { stroke: var(--ink-2); }
+:root[data-theme="dark"] .chip:disabled, :root[data-theme="dark"] .notice { border-color: var(--rule-strong); }
+
+/* ── Round 3 fixes ─────────────────────────────────────────────────────── */
+/* Bar labels sit above the grid lines, so no line strikes through the words. */
+.hb-row .lab { position: relative; background: var(--bg); padding-right: 0.25rem; }
+/* Tables: fit at phone width, and show a shadow on any edge that still scrolls. */
+@media (max-width: 30rem) {
+  .stbl th, .stbl td { padding: 0.375rem 0.25rem; font-size: 0.75rem; }
+  .stbl th.l, .stbl td:first-child { white-space: normal; }
+  .stbl thead th { font-size: 0.6875rem; }
+  .otbl th small { display: block; margin-left: 0; }
+}
+.stbl {
+  background:
+    linear-gradient(to right, var(--bg) 30%, transparent) left / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 30%, transparent) right / 1.5rem 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.22), transparent) left / 0.625rem 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.22), transparent) right / 0.625rem 100% no-repeat scroll;
+}
+.textlink.jump { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.sx-x { flex-wrap: wrap; }
+
+
+/* ── Studies hub: tiles ──────────────────────────────────────────────────────
+   The tints only tell five studies apart. They never carry rested/tired meaning (teal and orange keep that). */
+:root { --t1: #eef4fb; --t2: #f3f0fa; --t3: #f6f3ea; --t4: #eef6f1; --t5: #f9eff1; }
+:root[data-theme="dark"] { --t1: #13202c; --t2: #1c1a2b; --t3: #232014; --t4: #112219; --t5: #271a1e; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr)); gap: 0.875rem; margin-top: 1.25rem; }
+.tiles > li { display: flex; }
+.tile { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 2.75rem; border-radius: 14px; padding: 0.875rem 1rem 0.875rem; color: var(--ink); text-decoration: none; background: var(--tint, var(--sunk)); transition: transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out); }
+.tile.t1 { --tint: var(--t1); } .tile.t2 { --tint: var(--t2); } .tile.t3 { --tint: var(--t3); } .tile.t4 { --tint: var(--t4); } .tile.t5 { --tint: var(--t5); }
+.tile .q { font: 600 0.8125rem/1.3 var(--sans); color: var(--ink-2); padding-right: 2.25rem; }
+.tile .big { font: 700 2rem/1.05 var(--mono); letter-spacing: -0.02em; margin-top: 0.375rem; }
+.tile .big small { font: 600 0.875rem/1.2 var(--sans); letter-spacing: 0; color: var(--ink-2); margin-left: 0.25rem; }
+.tile .vz { margin-top: 0.625rem; }
+.tile .k { font-size: 0.75rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 0.125rem 0.75rem; margin-top: 0.375rem; }
+.tile .one { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.4; }
+.tile .n { margin-top: auto; padding-top: 0.375rem; font: 0.6875rem/1.35 var(--mono); color: var(--ink-2); }
+.tile .go { position: absolute; top: 0.625rem; right: 0.625rem; display: grid; place-items: center; width: 2rem; height: 2rem; }
+.tile .go svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.7; transition: transform 0.16s var(--ease-out); }
+.tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .tile:hover { box-shadow: inset 0 0 0 1px var(--rule-strong); } .tile:hover .go svg { transform: translateX(3px); } }
+.tile:active { transform: scale(0.992); }
+i.w-rest, i.w-tired, i.w-grey, i.w-ink, i.w-hollow { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 2px; margin-right: 0.3125rem; vertical-align: -0.05em; }
+
+/* ── At-a-glance pictures (hub tiles and study first screens) ───────────────── */
+.vz { display: block; width: 100%; height: auto; overflow: visible; }
+.vz-t { font: 11px var(--sans); fill: var(--ink-2); }
+.vz-t.ink { fill: var(--ink); font-size: 12px; }
+.vz-n { font: 700 13px var(--mono); fill: var(--ink); }
+.vz-n.sm { font: 10px var(--mono); fill: var(--ink-2); font-weight: 400; }
+.vz-track { fill: var(--ink); fill-opacity: 0.07; }
+.vz-ref { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.vz-axis { stroke: var(--rule-strong); stroke-width: 1; }
+.vz-bar { fill: var(--rule-strong); fill-opacity: 0.7; }
+.vz-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.f-ink, .w-ink { fill: var(--ink); background: var(--ink); }
+.f-grey, .w-grey { fill: var(--rule-strong); background: var(--rule-strong); }
+.w-rest { fill: var(--rest); background: var(--rest); }
+.w-tired { fill: var(--tired); background: var(--tired); }
+.w-hollow { fill: none; stroke: var(--ink); stroke-width: 1; background: none; border: 1px solid var(--ink); }
+svg .w-ink, svg .w-grey, svg .w-rest, svg .w-tired, svg .w-hollow, svg .f-ink, svg .f-grey { background: none; border: 0; }
+svg .w-hollow { stroke: var(--ink); fill: none; }
+
+/* A study page's first screen: the big number, its picture, one line of counts. */
+.hero { margin-top: 1.25rem; max-width: 36rem; }
+.hero .big { font: 700 clamp(2.25rem, 1.8rem + 2vw, 3rem)/1.05 var(--mono); letter-spacing: -0.025em; }
+.hero .big small { font: 600 1rem/1.2 var(--sans); letter-spacing: 0; color: var(--ink-2); margin-left: 0.375rem; }
+.hero .vz { margin-top: 0.875rem; }
+.hero .k { font-size: 0.8125rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.5rem; }
+.hero .n { font: 0.75rem/1.4 var(--mono); color: var(--ink-2); margin-top: 0.5rem; }
+.stat3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.875rem; max-width: 36rem; }
+.stat3 > div { background: var(--sunk); border-radius: 10px; padding: 0.5rem 0.625rem; }
+.stat3 b { display: block; font: 700 1.25rem/1.15 var(--mono); }
+.stat3 span { display: block; font-size: 0.75rem; line-height: 1.3; color: var(--ink-2); margin-top: 0.125rem; }
+@media (max-width: 24rem) { .stat3 { grid-template-columns: minmax(0, 1fr); } }
+/* Playoff 2x2: no boxes around the marks, a hairline above each cell. */
+.mx .mc { border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; padding: 0.5rem 0.25rem 0.5rem 0; }
+.mx .mc .mini { background: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }

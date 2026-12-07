@@ -1,0 +1,95 @@
+/* b2-strip Shot value: controls, two-season layout, color scales. Tokens only; both themes. */
+.sv-ctl-wrap { margin-top: 1rem; }
+.sv-ctl { display: grid; gap: 0.75rem 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 52rem) { .sv-ctl { grid-template-columns: auto minmax(8rem, 11rem) minmax(8rem, 14rem); } }
+.ctl { display: grid; gap: 0.25rem; min-width: 0; }
+.ctl-l { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+.sv-seg { display: flex; gap: 2px; background: var(--sunk); padding: 2px; border-radius: 8px; }
+.sv-seg button { flex: 1 1 0; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 6px; background: transparent; color: var(--ink-2); font-size: 0.9375rem; font-weight: 500; line-height: 1.2; transition: background-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out); }
+.sv-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgb(0 0 0 / 0.14); }
+.sv-seg button:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .sv-seg button[aria-pressed="false"]:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 55%, transparent); } }
+.ctl select { min-height: 2.75rem; width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 0 0.75rem; }
+@media (hover: hover) and (pointer: fine) { .ctl select:hover { border-color: var(--ink); } }
+
+.sv-main { display: grid; gap: 1rem 1.5rem; margin-top: 0.875rem; align-items: start; }
+.sv-main.single { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .sv-main.single { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); } }
+.sv-figs { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+@media (min-width: 52rem) { .sv-main.compare .sv-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cmp-toggle { display: none; } }
+@media (max-width: 51.99rem) { .sv-figs[data-show="a"] .sv-fig[data-side="b"], .sv-figs[data-show="b"] .sv-fig[data-side="a"] { display: none; } .cmp-toggle { margin-top: 0.75rem; } }
+.sv-main.compare .sv-aside { display: grid; gap: 0 1.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .sv-main.compare .sv-aside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .sv-main.compare .sv-aside .lg { grid-row: 1 / span 3; } }
+.sv-fig { margin: 0; min-width: 0; }
+.sv-fig figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; font-size: 0.9375rem; color: var(--ink); margin-bottom: 0.375rem; }
+.sv-fig figcaption .n { font: 0.75rem/1.4 var(--mono); color: var(--ink-2); }
+.court-ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-size: 0.75rem; color: var(--ink-2); margin-top: 0.25rem; }
+.sv-flag { font-size: 0.8125rem; color: var(--ink-2); margin-top: 0.375rem; max-width: 40rem; }
+.sv-card { border: 1px dashed var(--rule-strong); border-radius: 12px; padding: 1rem; display: grid; gap: 0.5rem; justify-items: start; max-width: 40rem; background: var(--surface); }
+.sv-card-t { font-weight: 700; }
+.stbl + .stbl, .stbl + .sv-card, .sv-card + .stbl { margin-top: 1rem; }
+
+/* Squares: size shows attempts, color shows value. fill-opacity is set per square; the court is var(--surface) behind. */
+.ct-cell.sv-r { fill: var(--sv-a); }
+.ct-cell.sv-t { fill: var(--sv-b); }
+.ct-cell.sv-g { fill: var(--ink-2); }
+.ct-cell.sv-m { fill: none; stroke: var(--rule-strong); stroke-width: 0.08; }
+:root[data-theme="dark"] .ct-cell.sv-m { stroke: var(--ink-2); }
+/* Court: hairlines (1px at every size) in a quiet grey; labels carry their own halo so no line or square reads through them. */
+.sv-fig .court { background: none; border: 0; padding: 0; border-radius: 0; }
+.sv-fig .court svg { display: block; }
+.sv-fig .ct-lines { fill: none; stroke: var(--rule-strong); stroke-width: 1; }
+.sv-fig .ct-lines .dash { stroke-dasharray: 3 3; }
+.sv-fig .ct-lines path, .sv-fig .ct-lines circle, .ct-ld, .ct-dot2 { vector-effect: non-scaling-stroke; }
+.ct-ld { fill: none; stroke: var(--ink); stroke-width: 1; }
+.ct-dot2 { fill: var(--ink); stroke: none; }
+.ct-lab text { fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 0.7px; stroke-linejoin: round; }
+.ct-v { font: 700 2.4px var(--mono); }
+.ct-n { font: 500 1.9px var(--sans); }
+.ct-lab .ct-n { fill: var(--ink-2); }
+.ct-lab .pill { fill: var(--ink); stroke: none; }
+.ct-lab.hi .ct-v { fill: var(--surface); stroke: none; }
+
+/* Legends */
+.lg { margin-top: 0; max-width: 28rem; }
+.lg-cap { font-size: 0.8125rem; color: var(--ink-2); max-width: 40ch; }
+.lg-bar { position: relative; height: 0.75rem; border-radius: 3px; border: 1px solid var(--rule-strong); margin-top: 0.5rem; }
+.lg-bar.seq { background: linear-gradient(90deg, color-mix(in srgb, var(--sv-a) 14%, var(--surface)), var(--sv-a)); }
+.lg-bar.diverge { background: linear-gradient(90deg, var(--sv-a), color-mix(in srgb, var(--ink-2) 40%, var(--surface)) 47%, color-mix(in srgb, var(--ink-2) 40%, var(--surface)) 53%, var(--sv-b)); position: relative; }
+.lg-bar.diverge::after { content: ""; position: absolute; left: 50%; top: -0.25rem; bottom: -0.25rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.lg-tick { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.lg-size .tk { display: inline-block; width: 2px; height: 0.875rem; background: var(--ink); margin: 0 0.25rem; }
+.lg-ends { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.25rem; font: 0.75rem/1.3 var(--mono); color: var(--ink); }
+.lg-ends small { font: 0.6875rem/1.3 var(--sans); color: var(--ink-2); }
+.lg-ends.three span { flex: 1 1 0; }
+.lg-ends.three span:first-child { text-align: left; }
+.lg-ends.three span:last-child { text-align: right; }
+.lg-ends .mid { text-align: center; font-weight: 700; }
+.lg-size { display: flex; align-items: center; gap: 0.375rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--ink-2); flex-wrap: wrap; }
+.lg-size .sz { display: inline-block; background: var(--sv-a); }
+.lg-size .s1 { width: 0.375rem; height: 0.375rem; } .lg-size .s2 { width: 0.875rem; height: 0.875rem; margin-left: 0.5rem; }
+.lg-size .g { background: var(--ink-2); opacity: 0.55; margin-left: 0; }
+.lg-size .m { background: none; border: 1px solid var(--ink-2); margin-left: 0; }
+.sv-aside .figcap { margin-top: 0.875rem; }
+@media (prefers-reduced-motion: reduce) { .sv-seg button { transition: none; } .sv-seg button:active { transform: none; } }
+
+/* Visually hidden "Not measured" spans are absolutely placed: make the scroller their containing block so they cannot widen the page. */
+.stbl { position: relative; }
+@media (max-width: 24rem) { .sv-seg { flex-direction: column; } .sv-seg button { overflow-wrap: anywhere; } .ctl select { min-width: 0; } .lg-ends { flex-wrap: wrap; } .lg-ends span { min-width: 0; overflow-wrap: anywhere; } }
+
+/* Shot value has its own two hues: teal and orange-red mean rested and tired everywhere else. */
+:root { --sv-a: #3657c9; --sv-b: #a3407a; }
+:root[data-theme="dark"] { --sv-a: #8ea3ff; --sv-b: #e488bb; }
+
+.sv-cmp:empty { display: none; }
+.sv-cmp { margin-top: 0.375rem; max-width: 62ch; }
+@media (max-width: 30rem) { .sv-ctl-wrap ~ section .stbl small { display: none; } .stbl th, .stbl td { padding: 0.375rem 0.25rem; font-size: 0.75rem; } .stbl thead th { font-size: 0.6875rem; } .stbl th.l, .stbl td:first-child { white-space: normal; width: 5rem; } .stbl table { min-width: 0; width: 100%; } }
+/* No zone picked: studies.css dims every square whenever data-zone is present, even empty. */
+.court[data-zone=""] .ct-cell, .court[data-zone=""] .ct-dot { opacity: 1; }
+
+/* Phone: the model buttons take a row, season and compare share one, so the map starts higher. */
+@media (max-width: 51.99rem) {
+  .sv-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 0.75rem; }
+  .sv-ctl .ctl:first-child { grid-column: 1 / -1; }
+  .sv-ctl-wrap { margin-top: 0.5rem; }
+}

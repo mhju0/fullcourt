@@ -1,6 +1,6 @@
 # The UI redesign was decided at the bench, and this is its ledger
 
-Status: accepted (2026-08-28)
+Status: accepted (2026-08-28). Superseded by [ADR 0017](0017-the-season-strip-redesign-replaces-earlier-ui-rules.md) on the `redesign/v2` branch (2026-12-07); on `main`, from the 2.0.0 release.
 
 ## Context
 
