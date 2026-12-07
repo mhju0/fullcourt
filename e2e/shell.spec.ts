@@ -172,7 +172,9 @@ test.describe("the theme", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
     await page.reload({ waitUntil: "load" })
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
-    await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", "#ffffff")
+    // Pinned, every browser-bar tag shows the pinned colour, the dark-media one included.
+    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2)
+    for (const meta of await page.locator('meta[name="theme-color"]').all()) await expect(meta).toHaveAttribute("content", "#ffffff")
     await footer.getByRole("button", { name: "Match device" }).click()
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
     expect(await page.evaluate(() => localStorage.getItem("fc-theme"))).toBeNull()

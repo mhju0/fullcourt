@@ -49,12 +49,12 @@ interaction feedback. Each tile uses the same category, question, and action str
 a destination; tables retain their existing density. See D-63 and D-134 for the owner selections.
 
 Standard study pages pair `PageHeader` and the compact `MethodLink` in `.page-intro`.
-Games and Shooting use a 24px entry gap so the first complete row clears the mobile dock.
+Games and Shooting use a 24px entry gap so the first complete row fits the first phone screen.
 About and the engineering walkthrough share `reading.module.css`: numbered chapters, a lead
 sentence on an accent rule, tinted notes, labelled Problem / Built / Tradeoff rows and study cards.
 The walkthrough adds `ReadingRail`, a sticky section list from 1024px that marks the section being
 read. A method article's topic list opens over the page and closes on Escape or an outside press.
-One footer exposes Methods, About, How it was built, Source, Status and Find a page.
+The footer exposes How it's measured, Data status, About, How it was built, Privacy, Source, Report an error and the theme switch.
 
 Use `PageHeader`, `MethodLink`, `SeasonSelector`, `DataTable`, `StatTile`, `StatFigure`, and
 `MessageCard` where their contracts fit. The homepage and Officiating have approved presentation

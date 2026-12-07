@@ -52,10 +52,11 @@ export default function Page() {
   *inside* a chapter. A uniform `gap-4` gave a heading the same separation as two halves of one
   control panel. Loading and error branches carry the same `gap-12`, so the layout does not shift
   when data lands. The method shell uses `gap-8`; Games and Shooting use `gap-6` between their
-  introductions and lookup controls so a complete primary row is visible above the phone dock.
+  introductions and lookup controls so a complete primary row is visible on the first phone screen.
   These exceptions are explicit route contracts, not a new default. *Enforced: same file, "builds its column on the chapter gap".*
 - **Do not add a container, a gutter, or vertical page padding.** `layout.tsx` owns
-  `mx-auto max-w-7xl px-4 py-8 sm:px-6`, and the brand bar, nav row and footer match it exactly.
+  the page wrapper (`.fc-wrap .fc-main-in` in `src/app/shell.css`), and the header and footer share
+  its edges.
   A page that adds its own gutter puts its title off the rail every other page's title is on.
 
 ## 2 · Type, spacing, tracking, leading
