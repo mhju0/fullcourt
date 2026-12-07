@@ -1,7 +1,7 @@
 # Redesign: build plan
 
 Proposed, 2026-12-07, for [ADR 0017](../adr/0017-the-season-strip-redesign-replaces-earlier-ui-rules.md).
-Nothing in this plan starts until the owner says go.
+Nothing in this plan starts until the owner says go. On 2026-12-07 the owner answered O1–O10 and asked for one more design refinement first (graphics polish, a lighter Studies, a white-background exploration), so the go waits for that.
 
 ## The 13 approved changes
 
@@ -33,20 +33,22 @@ Two more owner calls were made on 2026-12-07:
 - 95% intervals and standard errors go behind opt-in details.
 - The Behind the data articles stay, one per topic, under the How it's measured hub.
 
-## Decisions the owner still has to make
+## Owner decisions
 
-| # | Decision | Proposal |
-| --- | --- | --- |
-| O1 | Each row of the [removal list](REMOVALS.md) | As listed |
-| O2 | Shooting shows "—" when a rest group has fewer than 20 shots | Yes. A 2-shot group printed an eFG of 125%. |
-| O3 | Shooting labels a player better or worse only when the gap clears twice the player's own stored standard error; players without one read "too few shots to judge" | Yes. The prototype briefly used an estimated error, which was removed as invented. |
-| O4 | Theme | Follow the system setting, with a toggle in the footer remembered on the device; both themes on every page |
-| O5 | Playoffs: the bracket's series picks leave the site. Does the playoff series model keep running unpublished, with its history kept as [ADR 0012](../adr/0012-playoff-data-revisions-preserve-model-history.md) requires, or stop? (D-155's daily grading is of regular-season game predictions, a separate store not shown in the redesign; it is not touched here) | Keep it running unpublished, so no history is lost; decide its fate separately |
-| O6 | The Split Ink mark (D-40) | Keep it as the wordmark |
-| O7 | The prototype is git-ignored (`.scratch/redesign/b2-strip`, 15 MB, mostly copies of real data). The port, and a cloud session, need to read it | Commit it without its copied data files under `docs/redesign/prototype/`, about 1 MB, before the port starts |
-| O8 | Release shape | An integration branch `redesign/v2`. Each PR below targets it and gets its own Vercel preview. Only the final release PR touches `main`, after the owner's go, as 2.0.0 |
-| O9 | Fonts: keep the self-hosted Geist and Geist Mono (the wordmark's kerning was tuned with them) or move to the prototype's system stacks | Keep Geist and Geist Mono; check the instrument look with them in PR 4 |
-| O10 | `/privacy` folds into About (D-74 named a privacy page) | Fold it, with the redirect; the notice and contact address move intact |
+Answered by the owner on 2026-12-07.
+
+| # | Decision | Proposal | Owner's answer |
+| --- | --- | --- | --- |
+| O1 | Each row of the [removal list](REMOVALS.md) | As listed | Confirmed: every address row as listed |
+| O2 | Shooting shows "—" when a rest group has fewer than 20 shots | Yes. A 2-shot group printed an eFG of 125%. | Yes, 20 shots |
+| O3 | Shooting labels a player better or worse only when the gap clears twice the player's own stored standard error; players without one read "too few shots to judge" | Yes. The prototype briefly used an estimated error, which was removed as invented. | Yes |
+| O4 | Theme | Follow the system setting, with a toggle in the footer remembered on the device; both themes on every page | Follow the device, with a toggle |
+| O5 | Playoffs: the bracket's series picks leave the site. Does the playoff series model keep running unpublished, with its history kept as [ADR 0012](../adr/0012-playoff-data-revisions-preserve-model-history.md) requires, or stop? (D-155's daily grading is of regular-season game predictions, a separate store not shown in the redesign; it is not touched here) | Keep it running unpublished, so no history is lost; decide its fate separately | **Stop it.** The series model stops running; its stored history and published revisions are kept as ADR 0012 requires, nothing is deleted |
+| O6 | The Split Ink mark (D-40) | Keep it as the wordmark | Keep Split Ink |
+| O7 | The prototype is git-ignored (`.scratch/redesign/b2-strip`, 15 MB, mostly copies of real data). The port, and a cloud session, need to read it | Commit it without its copied data files under `docs/redesign/prototype/`, about 1 MB, before the port starts | Commit it without the copied data |
+| O8 | Release shape | An integration branch `redesign/v2`. Each PR below targets it and gets its own Vercel preview. Only the final release PR touches `main`, after the owner's go, as 2.0.0 | Integration branch, one 2.0.0 release |
+| O9 | Fonts: keep the self-hosted Geist and Geist Mono (the wordmark's kerning was tuned with them) or move to the prototype's system stacks | Keep Geist and Geist Mono; check the instrument look with them in PR 4 | Keep Geist and Geist Mono |
+| O10 | `/privacy` folds into About (D-74 named a privacy page) | Fold it, with the redirect; the notice and contact address move intact | Fold it, with the redirect |
 
 ## Prerequisites (before the screens)
 
@@ -74,7 +76,7 @@ spec replaces ([removal list](REMOVALS.md#end-to-end-tests-e2e)).
 
 1. **chore: ignore the prototype folder in ESLint.** Into `main` directly, a one-line config
    change.
-2. **docs: commit the prototype for reference.** If the owner agrees to O7.
+2. **docs: commit the prototype for reference** (O7: yes), without its copied data files.
 3. **feat(api): the strip's recent game days, per-day clear-gap counts and the player search index.** Plus unit tests. No UI.
 4. **feat: tokens, both themes, the shell.**
    - Five tabs, the menu, Find, the footer, the 404 and error pages.
@@ -93,7 +95,7 @@ spec replaces ([removal list](REMOVALS.md#end-to-end-tests-e2e)).
 9. **feat: Studies and Shooting.** `/studies` (`/explore` redirects), the Shooting list and
    player pages. `shooting.spec.ts`.
 10. **feat: Shot value.** `/shot-value` (`/shot-quality` redirects). `shot-value.spec.ts`.
-11. **feat: Playoffs and Absences.** Picks dropped from the UI. `playoffs.spec.ts`,
+11. **feat: Playoffs and Absences.** Picks dropped from the UI. The playoff series model stops (O5): its scheduled run is removed, and its tables and published revisions stay as they are (ADR 0012). Any job or SQL change is handed to the owner, not applied. `playoffs.spec.ts`,
     `absences.spec.ts`.
 12. **feat: Officiating.** By team and per game. `officiating.spec.ts`.
 13. **feat: How it's measured, the articles, Data status, About and privacy.**
