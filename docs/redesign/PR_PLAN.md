@@ -60,7 +60,7 @@ almost all of them. Each row says where the real figure comes from.
 | Shooting positions | `public/data/player-rest.json` | Merge PR #291, then the owner re-runs `scripts/export_player_rest.py` (it needs the database) |
 | Tonight's 10-day strip for both teams of every game: game days, home or away, and miles per leg over the 9 days before | `/api/games/[date]` gives each team's `FatigueInfo` (counts and 7-day miles), not the days | Add each team's recent game days and legs to the slate response, from the games table. Read-only. Team gets them from `/api/games/team` |
 | The date picker's per-day count of clear gaps with the rested team at home | `/api/games/dates` gives games per date only | Add a `clearHomeRested` count per date, using `restEdgeSize()` / `isCalledSide()`. Read-only; no schema change |
-| Find's player index | `public/data/player-rest.json` (2,837 names) | A small generated index (name, team, first and last season, key) written by the export, never by hand |
+| Find's player index | `public/data/player-rest.json` (2,837 names) | `public/data/player-search.json`: name, last team, first and last season and the stable player id, written by `export_player_rest.py` (or `--search-index-only`, no database). The id is the player's key: names and seasons are not unique (two Tony Mitchells played only 2013-14), and the prototype's name-and-seasons key collides for them, so the port must not copy it |
 | League columns: travel, time zones, worth in wins, rested-at-home records | `/api/schedule-disparity`, `/api/season-report` | None; the screens read them |
 | Shot value: both models, difference, two seasons | `/api/shot-quality` | None |
 | Game: each team's last 5 | `GameDetailResponse` | None |
@@ -77,7 +77,7 @@ spec replaces ([removal list](REMOVALS.md#end-to-end-tests-e2e)).
 1. **chore: ignore the prototype folder in ESLint.** Into `main` directly, a one-line config
    change.
 2. **docs: commit the prototype for reference** (O7: yes), without its copied data files, which `tools/build_prototype_data.py` rebuilds. ADR 0017 accepted on this branch.
-3. **feat(api): the strip's recent game days, per-day clear-gap counts and the player search index.** Plus unit tests. No UI.
+3. **feat(api): the strip's recent game days, per-day clear-gap counts and the player search index.** Plus unit tests. No UI. Per date the index also gives `measuredGames`, so a date with no measured game reads "—", not 0. Counts after the season's first unplayed date come from projected fatigue; the screens (PR 5) label them so.
 4. **feat: tokens, both themes, the shell.**
    - Five tabs, the menu, Find, the footer, the 404 and error pages.
    - New `shell.spec.ts`, `answer-first.spec.ts`, `accessibility.spec.ts`, `layout.spec.ts`

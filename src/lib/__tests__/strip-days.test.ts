@@ -36,15 +36,15 @@ describe("the Season strip's days", () => {
   it("lists each game in the window with where it was, the miles into it and whether it was played", () => {
     const before = game("2027-01-04", "LAL", "DEN");
     const first = game("2027-01-05", "BOS", "LAL");
-    const sameArena = game("2027-01-06", "BOS", "LAL");
+    const sameArena = game("2027-01-06", "BOS", "LAL", { overtimePeriods: 2 });
     const ahead = game("2027-01-12", "DEN", "LAL", { status: "scheduled" });
     const tonight = game("2027-01-14", "LAL", "BOS", { status: "scheduled" });
     const strip = teamStrip([tonight, ahead, sameArena, first, before], TEAMS.LAL.id, tonight.gameId, "2027-01-14");
 
     expect(strip.days).toEqual([
-      { date: "2027-01-05", home: false, neutralCity: null, miles: miles("LAL", "BOS"), played: true },
-      { date: "2027-01-06", home: false, neutralCity: null, miles: 0, played: true },
-      { date: "2027-01-12", home: false, neutralCity: null, miles: miles("BOS", "DEN"), played: false },
+      { date: "2027-01-05", home: false, neutralCity: null, miles: miles("LAL", "BOS"), played: true, overtime: false },
+      { date: "2027-01-06", home: false, neutralCity: null, miles: 0, played: true, overtime: true },
+      { date: "2027-01-12", home: false, neutralCity: null, miles: miles("BOS", "DEN"), played: false, overtime: false },
     ]);
     expect(strip.tonightMiles).toBe(miles("DEN", "LAL"));
   });
@@ -55,6 +55,12 @@ describe("the Season strip's days", () => {
     const strip = teamStrip(rows, TEAMS.BOS.id, rows[2].gameId, "2027-01-10");
     expect(strip.days.map((d) => d.miles)).toEqual([Math.round(legs.get(travelLegKey(rows[1].gameId, TEAMS.BOS.id))!)]);
     expect(strip.tonightMiles).toBe(Math.round(legs.get(travelLegKey(rows[2].gameId, TEAMS.BOS.id))!));
+  });
+
+  it("never marks overtime on a game that is not final", () => {
+    const live = game("2027-01-10", "LAL", "BOS", { status: "live", overtimePeriods: 1 });
+    const tonight = game("2027-01-12", "LAL", "DEN");
+    expect(teamStrip([live, tonight], TEAMS.LAL.id, tonight.gameId, "2027-01-12").days[0].overtime).toBe(false);
   });
 
   it("marks a neutral-site game as away from home and names its city", () => {

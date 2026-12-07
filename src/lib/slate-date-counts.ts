@@ -10,15 +10,16 @@ export interface DatedBoardGame {
 }
 
 /**
- * The date index's two counts per date: every game the board publishes, and how many of them
- * have a clear rest gap with the rested team at home, the games the board marks (`restEdgeSize`:
- * `isCalledSide` and a gap of 3 or more). Oldest date first.
+ * The date index's counts per date: every game the board publishes, how many of them have a rest
+ * advantage the board shows, and how many have a clear rest gap with the rested team at home, the
+ * games the board marks (`restEdgeSize`: `isCalledSide` and a gap of 3 or more). Oldest date first.
  */
 export function countGamesByDate(games: readonly DatedBoardGame[]): GameDateCount[] {
   const byDate = new Map<string, GameDateCount>();
   for (const game of games) {
-    const entry = byDate.get(game.date) ?? { date: game.date, gameCount: 0, clearHomeRested: 0 };
+    const entry = byDate.get(game.date) ?? { date: game.date, gameCount: 0, clearHomeRested: 0, measuredGames: 0 };
     entry.gameCount += 1;
+    if (game.restAdvantage !== null) entry.measuredGames += 1;
     if (restEdgeSize(game.restAdvantage, game.neutralCity) !== null) entry.clearHomeRested += 1;
     byDate.set(game.date, entry);
   }

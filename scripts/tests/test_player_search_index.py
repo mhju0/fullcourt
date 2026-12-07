@@ -49,6 +49,12 @@ class SearchIndexTests(unittest.TestCase):
         self.assertEqual(len(mitchells), 2)
         self.assertEqual({r[1] for r in mitchells}, {"DET", "MIL"})
 
+    def test_the_committed_index_matches_the_committed_payload(self):
+        payload = json.loads((ROOT / "public" / "data" / "player-rest.json").read_text())
+        committed = json.loads((ROOT / "public" / "data" / "player-search.json").read_text())
+        self.assertEqual(committed, build_search_index(payload),
+                         "rebuild with: python scripts/export_player_rest.py --search-index-only")
+
 
 if __name__ == "__main__":
     unittest.main()

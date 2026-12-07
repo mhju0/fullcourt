@@ -15,7 +15,7 @@ import {
 } from "@/lib/game-slate-machine";
 import type { GameDateCount, GameResponse } from "@/types";
 
-const day = (date: string, gameCount = 5): GameDateCount => ({ date, gameCount, clearHomeRested: 0 });
+const day = (date: string, gameCount = 5): GameDateCount => ({ date, gameCount, clearHomeRested: 0, measuredGames: gameCount });
 
 // Dec 2024 -> Jan 2025, so month- and year-crossing are both covered.
 const DAYS: GameDateCount[] = [
@@ -345,13 +345,13 @@ describe("the phone week strip and month grid", () => {
   it("lists the Sunday-to-Saturday week around the selected date, with 0 for days without games", () => {
     // 2024-12-25 is a Wednesday.
     expect(weekDays(ready())).toEqual([
-      { date: "2024-12-22", gameCount: 0, clearHomeRested: 0 },
-      { date: "2024-12-23", gameCount: 0, clearHomeRested: 0 },
-      { date: "2024-12-24", gameCount: 0, clearHomeRested: 0 },
-      { date: "2024-12-25", gameCount: 11, clearHomeRested: 0 },
-      { date: "2024-12-26", gameCount: 0, clearHomeRested: 0 },
-      { date: "2024-12-27", gameCount: 0, clearHomeRested: 0 },
-      { date: "2024-12-28", gameCount: 0, clearHomeRested: 0 },
+      { date: "2024-12-22", gameCount: 0, clearHomeRested: 0, measuredGames: 0 },
+      { date: "2024-12-23", gameCount: 0, clearHomeRested: 0, measuredGames: 0 },
+      { date: "2024-12-24", gameCount: 0, clearHomeRested: 0, measuredGames: 0 },
+      { date: "2024-12-25", gameCount: 11, clearHomeRested: 0, measuredGames: 11 },
+      { date: "2024-12-26", gameCount: 0, clearHomeRested: 0, measuredGames: 0 },
+      { date: "2024-12-27", gameCount: 0, clearHomeRested: 0, measuredGames: 0 },
+      { date: "2024-12-28", gameCount: 0, clearHomeRested: 0, measuredGames: 0 },
     ]);
   });
 
@@ -374,8 +374,8 @@ describe("the phone week strip and month grid", () => {
     const december = monthCalendar(ready());
     expect(december.leadingBlanks).toBe(0);
     expect(december.days).toHaveLength(31);
-    expect(december.days[24]).toEqual({ date: "2024-12-25", gameCount: 11, clearHomeRested: 0 });
-    expect(december.days[0]).toEqual({ date: "2024-12-01", gameCount: 0, clearHomeRested: 0 });
+    expect(december.days[24]).toEqual({ date: "2024-12-25", gameCount: 11, clearHomeRested: 0, measuredGames: 11 });
+    expect(december.days[0]).toEqual({ date: "2024-12-01", gameCount: 0, clearHomeRested: 0, measuredGames: 0 });
 
     const january = monthCalendar(ready({ selectedDate: "2025-01-15" }));
     expect(january.leadingBlanks).toBe(3);

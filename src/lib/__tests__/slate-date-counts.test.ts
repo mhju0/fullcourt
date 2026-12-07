@@ -18,8 +18,8 @@ describe("the date index's clear-gap count", () => {
       { date: "2027-01-12", restAdvantage: ra(0, 3.5), neutralCity: null },
     ]);
     expect(counts).toEqual([
-      { date: "2027-01-12", gameCount: 1, clearHomeRested: 1 },
-      { date: "2027-01-14", gameCount: 6, clearHomeRested: 2 },
+      { date: "2027-01-12", gameCount: 1, clearHomeRested: 1, measuredGames: 1 },
+      { date: "2027-01-14", gameCount: 6, clearHomeRested: 2, measuredGames: 5 },
     ]);
   });
 
@@ -30,6 +30,13 @@ describe("the date index's clear-gap count", () => {
     expect(countGamesByDate(games).map((d) => d.clearHomeRested)).toEqual(
       games.map((g) => (restEdgeSize(g.restAdvantage, g.neutralCity) ? 1 : 0))
     );
+  });
+
+  it("tells a date with no measured game apart from one with no clear gap", () => {
+    const [held] = countGamesByDate([{ date: "2027-01-14", restAdvantage: null, neutralCity: null }]);
+    const [quiet] = countGamesByDate([{ date: "2027-01-15", restAdvantage: ra(3, 3.2), neutralCity: null }]);
+    expect(held).toMatchObject({ clearHomeRested: 0, measuredGames: 0 });
+    expect(quiet).toMatchObject({ clearHomeRested: 0, measuredGames: 1 });
   });
 
   it("returns nothing for no games", () => {

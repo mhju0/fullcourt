@@ -83,6 +83,11 @@ export interface GameDateCount {
    * marks (`restEdgeSize`: `isCalledSide` and a gap of 3 or more). The date picker's count.
    */
   clearHomeRested: number;
+  /**
+   * Games that date with a rest advantage the board shows. When it is 0 (held games, a pending
+   * Cup schedule, missing scores) `clearHomeRested` is not measured and shows "—", not 0.
+   */
+  measuredGames: number;
 }
 
 /** One game in a team's last days before another, for the Season strip (`src/lib/strip-days.ts`). */
@@ -96,6 +101,8 @@ export interface StripDay {
   miles: number;
   /** Final. A scheduled or live game is drawn as not played yet. */
   played: boolean;
+  /** A final that went to overtime. False for any game not yet final. */
+  overtime: boolean;
 }
 
 /** A team's 9 days before a game, and the leg into it. */

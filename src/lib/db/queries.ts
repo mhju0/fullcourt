@@ -634,7 +634,8 @@ function mapJoinedRowToGameResponse(
   );
 
   const held = isHeldGame(row.status);
-  const restAdvantage = held ? null : buildRestAdvantage(homeFatigueData, awayFatigueData);
+  // The same rule as `buildFatigueInfo` above: a pending side or a missing score shows no gap.
+  const restAdvantage = boardRestAdvantage(row, cupSchedulePending);
 
   return {
     id: row.id,
@@ -1161,14 +1162,6 @@ function buildFatigueInfo(
 }
 
 /** Calculates rest advantage from the two teams' fatigue data. */
-function buildRestAdvantage(
-  home: FatigueInfo | null,
-  away: FatigueInfo | null
-): RestAdvantage | null {
-  if (home === null || away === null) return null;
-  return classifyRestAdvantage(home.score, away.score);
-}
-
 // ─── Upcoming games with rest advantage ─────────────────────────
 
 /**

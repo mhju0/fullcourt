@@ -34,6 +34,7 @@ the whole league pool, and its inputs are carried with it.
 
 Usage:
     DATABASE_URL=... python scripts/export_player_rest.py
+    python scripts/export_player_rest.py --search-index-only   # player-search.json only, no database
 """
 
 from __future__ import annotations
@@ -157,7 +158,14 @@ def main() -> int:
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--through-year", type=int, help="Freeze a historical baseline through this season start year")
     parser.add_argument("--output", type=Path, default=DEST)
+    parser.add_argument("--search-index-only", action="store_true",
+                        help="Rebuild player-search.json from the existing --output payload; no database")
     args = parser.parse_args()
+    if args.search_index_only:
+        search_dest = args.output.with_name("player-search.json")
+        atomic_write_payload(search_dest, build_search_index(json.loads(args.output.read_text())))
+        print(f"-> {search_dest}  {search_dest.stat().st_size / 1024:.0f} KB")
+        return 0
     if args.cache:
         import analyze_player_shooting
         analyze_player_shooting.CACHE = args.cache

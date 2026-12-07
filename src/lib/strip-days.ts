@@ -63,6 +63,7 @@ export function teamStrip(
       neutralCity: row.neutralSite ? row.neutralVenueCity ?? null : null,
       miles: Math.round(legs.get(travelLegKey(row.gameId, teamId)) ?? 0),
       played: row.status === "final",
+      overtime: row.status === "final" && row.overtimePeriods > 0,
     }));
 
   const tonight = legs.get(travelLegKey(gameId, teamId));

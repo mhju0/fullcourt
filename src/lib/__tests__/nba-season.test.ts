@@ -32,7 +32,7 @@ describe("formatEasternTimestamp", () => {
 });
 
 function dates(values: string[]): GameDateCount[] {
-  return values.map((date) => ({ date, gameCount: 1, clearHomeRested: 0 }));
+  return values.map((date) => ({ date, gameCount: 1, clearHomeRested: 0, measuredGames: 1 }));
 }
 
 describe("pickDefaultGamesDate", () => {
