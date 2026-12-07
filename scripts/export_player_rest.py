@@ -53,6 +53,8 @@ from analyze_player_shooting import (  # noqa: E402
     efg_se,
     is_rested,
     load_birthdays,
+    load_roster_positions,
+    RELIABLE_START_POSITION_YEAR,
     load_annotated_player_games,
 )
 
@@ -97,6 +99,25 @@ def atomic_write_payload(dest: Path, payload: dict) -> None:
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
+
+
+def positions_for(nix: dict[str, int], roster: dict[str, str], rows: list[dict]) -> list[str]:
+    """One position per exported player: roster first, then modal start from reliable seasons."""
+    pos_count: dict[str, Counter] = defaultdict(Counter)
+    pos_last: dict[tuple[str, str], tuple[str, str]] = {}
+    for r in rows:
+        if r.get("pos") and int(str(r["season"])[:4]) >= RELIABLE_START_POSITION_YEAR:
+            pos_count[r["pid"]][r["pos"]] += 1
+            key = (r["pid"], r["pos"])
+            pos_last[key] = max(pos_last.get(key, ("", "")), (str(r["season"]), r["gid"]))
+    pos = [""] * len(nix)
+    for pid, i in nix.items():
+        if roster.get(pid):
+            pos[i] = roster[pid]
+        elif pos_count.get(pid):
+            c = pos_count[pid]
+            pos[i] = max(c, key=lambda p: (c[p], pos_last[(pid, p)]))
+    return pos
 
 
 def main() -> int:
@@ -184,23 +205,13 @@ def main() -> int:
         ])
     seasons.sort(key=lambda r: (r[0], r[1]))
 
-    # ── modal position, from started games only ────────────────────────────────
-    # The box-score position column is filled only for the five starters, so this is
-    # "what he plays when he starts". 86% of players ever started; the rest export ""
-    # and appear only under the page's "All positions". Ties break toward the position
-    # he started most recently, via (season, game id).
-    pos_count: dict[str, Counter] = defaultdict(Counter)
-    pos_last: dict[tuple[str, str], tuple[str, str]] = {}
-    for r in rows:
-        if r.get("pos"):
-            pos_count[r["pid"]][r["pos"]] += 1
-            key = (r["pid"], r["pos"])
-            pos_last[key] = max(pos_last.get(key, ("", "")), (r["season"], r["gid"]))
-    pos = [""] * len(names)
-    for pid, i in nix.items():
-        c = pos_count.get(pid)
-        if c:
-            pos[i] = max(c, key=lambda p: (c[p], pos_last[(pid, p)]))
+    # ── position: the roster listing, else where he started from 2017-18 on ──────
+    # Box-score starting positions before 2017-18 are mislabeled (about 2.9 guards and 0.5
+    # centers per starting five), which made Shaquille O'Neal and Dirk Nowitzki guards. The
+    # season rosters list a position for nearly every player, so they come first; starts from
+    # the reliable seasons fill the rest. Players with neither export "" and appear only under
+    # "All positions".
+    pos = positions_for(nix, load_roster_positions(), rows)
     assert len(pos) == len(names)
 
     # ── career deltas, then empirical-Bayes shrinkage over the whole pool ──────
