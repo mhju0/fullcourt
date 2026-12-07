@@ -1,7 +1,7 @@
 # Redesign: build plan
 
 Proposed, 2026-12-07, for [ADR 0017](../adr/0017-the-season-strip-redesign-replaces-earlier-ui-rules.md).
-Nothing in this plan starts until the owner says go. On 2026-12-07 the owner answered O1–O10 and asked for one more design refinement first (graphics polish, a lighter Studies, a white-background exploration), so the go waits for that.
+Nothing in this plan starts until the owner says go. On 2026-12-07 the owner answered O1–O10, asked for one more design refinement (graphics polish, a lighter Studies, a white-background exploration), chose the white page and the at-a-glance Studies from the concepts, and said the build goes on once that polish pass is done.
 
 ## The 13 approved changes
 

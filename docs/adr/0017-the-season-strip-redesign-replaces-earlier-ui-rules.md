@@ -122,32 +122,29 @@ The gap sizes stay 0.5 / 3 / 5 (`GAP_RANGES`).
 
 ### Visual system
 
-- **Type.**
-  - Words: a transit-signage sans. The prototype uses `"Helvetica Neue", Helvetica, Arial,
-    system-ui`.
-  - Figures: a mono with tabular numerals. The prototype uses `ui-monospace, "SF Mono", Menlo,
-    Consolas`.
-  - The site today self-hosts Geist and Geist Mono (`src/app/fonts`), and the Split Ink wordmark's
-    kerning table (D-40) was tuned with them. Whether the port keeps Geist or moves to the
-    prototype's system stacks is owner decision O9 in the
-    [build plan](../redesign/PR_PLAN.md).
-- **Colour.** Tokens, both themes designed:
+- **Type.** Geist for words and Geist Mono, with tabular numerals, for figures: the fonts the
+  site already self-hosts (`src/app/fonts`), which the Split Ink wordmark's kerning (D-40) was
+  tuned with. The owner chose to keep them (O9, 2026-12-07).
+- **Colour.** A white page (the owner chose it over the prototype's tinted paper on 2026-12-07):
+  white surfaces, hairline borders, and a faint grey only where something is grouped. Tokens, both
+  themes designed; the theme follows the device, with a toggle (O4):
 
   | Token | Light | Dark |
   | --- | --- | --- |
-  | bg | `#f1f3ef` | `#0c1210` |
-  | surface | `#fafbf8` | `#131a17` |
-  | sunk | `#e4e8e1` | `#080c0a` |
+  | bg | `#ffffff` | `#0c1210` |
+  | surface | `#ffffff` | `#131a17` |
+  | sunk | `#f2f4f1` | `#080c0a` |
   | ink | `#121815` | `#e4ebe4` |
   | ink-2 | `#4a554f` | `#9daaa2` |
-  | rule | `#cfd5cd` | `#26302b` |
+  | rule | `#dde2dc` | `#26302b` |
   | rule-strong | `#77837b` | `#6c7a72` |
   | rest (teal) | `#007a78` | `#22b3a1` |
   | tired (orange-red) | `#bc3a12` | `#f06a3c` |
-  | rest-soft | `#d5e9e6` | `#10302c` |
+  | rest-soft | `#dcefec` | `#10302c` |
   | focus | `#007a78` | `#6fe0d0` |
 
-  Colour never carries meaning alone: a triangle direction or a word goes with it. Shot value uses
+  Teal and orange-red keep one meaning, more rested and more tired. Soft tints may tell the
+  studies apart and never carry that meaning. Colour never carries meaning alone: a triangle direction or a word goes with it. Shot value uses
   its own blue and pink pair for its two seasons.
 - **Shape.**
   - Hairline rules.
@@ -166,6 +163,22 @@ The gap sizes stay 0.5 / 3 / 5 (`GAP_RANGES`).
   - Proposed for the port (neither the prototype nor the owner decided it): pages render the
     answer on the server, so it does not wait on script.
   - Find loads its index on first use.
+
+### Graphics
+
+On 2026-12-07 the owner asked for graphics that draw the reader in before the numbers, and
+approved these rules, taken from Tufte, Few, Wong, Ware, Knaflic, the FT Visual Vocabulary and
+Datawrapper:
+
+- A picture that carries the answer comes first; the paragraph moves one level down.
+- The most important element is the largest. One big number per study card.
+- Counts are drawn as counts where natural (263 players as 263 squares).
+- A comparison puts its yardstick in the picture (a missing star beside home court).
+- No boxes, shading or heavy gridlines around charts; hairline axes only where a value is read.
+- One accent per chart; everything else ink and grey.
+- Bars start at zero, and every rate chart names its baseline.
+- Small multiples share one scale.
+- The chart form follows the message: deviation, part-to-whole, distribution, change over time.
 
 ### Voice
 
