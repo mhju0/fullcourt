@@ -76,3 +76,11 @@ __pycache__/
 # Private agent memory and write locks shared by Claude and Codex (never commit)
 .memory/
 .locks/
+
+# Redesign prototype: data rebuilt by tools/build_prototype_data.py, and QA output
+/docs/redesign/prototype/b2-strip/data/l2m/
+/docs/redesign/prototype/b2-strip/data/shooting-index.js
+/docs/redesign/prototype/b2-strip/data/shooting-seasons.js
+/docs/redesign/prototype/b2-strip/data/search-players.js
+/docs/redesign/prototype/qa/shots/
+/docs/redesign/prototype/qa/report*.json

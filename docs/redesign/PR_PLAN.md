@@ -1,7 +1,7 @@
 # Redesign: build plan
 
 Proposed, 2026-12-07, for [ADR 0017](../adr/0017-the-season-strip-redesign-replaces-earlier-ui-rules.md).
-Nothing in this plan starts until the owner says go. On 2026-12-07 the owner answered O1–O10, asked for one more design refinement (graphics polish, a lighter Studies, a white-background exploration), chose the white page and the at-a-glance Studies from the concepts, and said the build goes on once that polish pass is done.
+Go given on 2026-12-07. The owner answered O1–O10, asked for one more design refinement (graphics polish, a lighter Studies, a white-background exploration), chose the white page and the at-a-glance Studies from the concepts, saw the polish pass and said go ("Keep going! Everything looks great"). PR 1 merged as #293; `redesign/v2` was branched from `main` after it.
 
 ## The 13 approved changes
 
@@ -76,7 +76,7 @@ spec replaces ([removal list](REMOVALS.md#end-to-end-tests-e2e)).
 
 1. **chore: ignore the prototype folder in ESLint.** Into `main` directly, a one-line config
    change.
-2. **docs: commit the prototype for reference** (O7: yes), without its copied data files.
+2. **docs: commit the prototype for reference** (O7: yes), without its copied data files, which `tools/build_prototype_data.py` rebuilds. ADR 0017 accepted on this branch.
 3. **feat(api): the strip's recent game days, per-day clear-gap counts and the player search index.** Plus unit tests. No UI.
 4. **feat: tokens, both themes, the shell.**
    - Five tabs, the menu, Find, the footer, the 404 and error pages.
@@ -108,7 +108,7 @@ spec replaces ([removal list](REMOVALS.md#end-to-end-tests-e2e)).
     `playwright.smoke.config.ts` set, and the removal of any old spec still left.
 15. **release: 2.0.0.**
     - Rewrite `docs/FRONTEND.md`, `docs/ADDING_A_SURFACE.md` and the AGENTS.md theme line.
-    - Mark ADR 0010 superseded and ADR 0017 accepted.
+    - ADR 0017 is already accepted and ADR 0010 superseded on `redesign/v2` (PR 2); they take effect on `main` with this merge.
     - Retake the README screenshot.
     - Bump `package.json` to 2.0.0 and add a dated `CHANGELOG.md` entry.
     - Merge `redesign/v2` into `main` only on the owner's go, after the owner checks the preview.
