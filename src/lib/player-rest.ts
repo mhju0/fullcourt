@@ -350,7 +350,7 @@ export interface BuildOptions {
   dir: -1 | 1
   /** Current-era franchise tricode ("OKC" covers the Seattle years); null/absent = all teams. */
   team?: string | null
-  /** Modal position. Players without one (never started) match only when this is null/absent. */
+  /** Roster position. Players without one (no listing, no start from 2017-18 on) match only when this is null/absent. */
   pos?: "G" | "F" | "C" | null
   /** Keep only rows whose effect clears its own standard error — the rows rendered dim. */
   evidencedOnly?: boolean

@@ -458,8 +458,11 @@ describe("career pooling", () => {
     expect(index.careerPooled).toBe(false);
   });
 
-  it("reads the published export as pooled", () => {
+  it("reads the pooling block from the published export", () => {
     const published = JSON.parse(readFileSync(join(process.cwd(), "public/data/player-rest.json"), "utf8")) as PlayerRestPayload;
-    expect(indexPayload(published).careerPooled).toBe(published.empiricalBayes?.tau === 0);
+    expect(published.empiricalBayes).toBeDefined();
+    const index = indexPayload(published);
+    expect(index.careerPoolMean).toBe(published.empiricalBayes!.mean);
+    expect(index.careerPooled).toBe(published.empiricalBayes!.tau === 0);
   });
 });

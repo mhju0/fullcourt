@@ -258,7 +258,7 @@ def main() -> int:
     print(f"{len(names):,} players · {len(seasons):,} player-seasons · "
           f"{len(shrunk):,} with a career estimate")
     have = sum(1 for p in pos if p)
-    print(f"positions for {have:,}/{len(pos):,} players ({have / len(pos):.1%}; blank = never started)")
+    print(f"positions for {have:,}/{len(pos):,} players ({have / len(pos):.1%}; blank = no roster listing and no start from 2017-18 on)")
     # 2019-20 is present from 2026-07-30, minus its bubble games. It was absent for as long as
     # `games` had no rows for the season at all, and the check used to assert that absence.
     print(f"seasons {yrs[0]}-{yrs[-1]}, {len(yrs)} of them "
