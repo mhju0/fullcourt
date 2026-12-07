@@ -36,7 +36,7 @@ Fates:
 | `/data-status` | Keep | `/data-status` | Same screen, rebuilt | |
 | `/about` | Keep | `/about` | About and privacy | |
 | `/how-it-was-built` | Redirect | `/about#how-it-was-built` | Every chapter moves into About, in its words | |
-| `/privacy` | Redirect | `/about#privacy` | One page for who made it and what a visit records | |
+| `/privacy` | Redirect (owner decision O10) | `/about#privacy` | One page for who made it and what a visit records. The prototype's About carries the non-affiliation notice and the contact address; D-74 named a privacy page, so the owner decides | |
 | `/referees` (redirect today) | Keep redirect | `/officiating` | Unchanged | |
 | `/upcoming` (redirect today) | Retarget | `/` | `/games` itself redirects now | |
 | `not-found.tsx`, `error.tsx` | Replace | same files | "A clear way back to tonight's games" | |
@@ -80,47 +80,56 @@ Fates:
 | `ui/button.tsx`, `ui/message-card.tsx`, `ui/skeleton.tsx`, `ui/keep-together.tsx`, `ui/scroll-cue.tsx` | Keep, restyled | Shared pieces; `MessageCard`/`errMsg` stays the error pattern | |
 | `ui/data-table.tsx` | Keep, restyled | Tables stay tables | |
 | `ui/rank-badge.tsx`, `ui/stat-tile.tsx` | Remove | No ranks-as-badges or stat tiles in the new design | |
-| `src/components/__tests__/*` (10 files) | Keep | They test logic (edge size, flags, signs, publication holds) that the port moves, not deletes | |
+| `src/components/__tests__/` logic tests (`matchup-parts-rest-edge-size`, `matchup-flags`, `availability-effect-signs`, `analysis-deviation`, `early-result-publication`, `season-publication-holds`, `shot-quality-update-status`, `referee-effect-content`) | Keep, moved with their logic | They test rules the port moves, not deletes; each is read before moving, since some import a component | |
+| `src/components/__tests__/schedule-sticky-stacking.test.ts`, `game-status-row.test.ts` | Replace | They test old CSS and markup; their behaviour (pinned column, FINAL/OT label) is re-tested in the new screens | |
+
+## API routes losing their only page
+
+| Route | Fate | Why | Owner |
+| --- | --- | --- | --- |
+| `/api/games/search` | Remove | It feeds the `/analysis` game explorer, which is dropped (change 3) | |
+| `/api/season-readiness` | Remove | Its notice is already unmounted | |
+| Every other `/api` route | Keep | The new screens read them | |
 
 ## End-to-end tests (`e2e/`)
 
 The old specs encode the old layout. Each one is replaced by a test for the new invariants, and
 its data checks move with it. A spec is deleted only in the same PR that adds its successor.
 
-| Spec | Fate | Successor |
-| --- | --- | --- |
-| `release-smoke.spec.ts` (CI smoke) | Replace | New smoke: every route answers, redirects resolve |
-| `navigation.spec.ts`, `page-headers.spec.ts`, `season-navigation.spec.ts` | Replace | `shell.spec.ts`: tabs, menu, Find, footer, answer-first h1 on every route |
-| `mobile-first-screen.spec.ts` | Replace | `answer-first.spec.ts`: the answer visible at 390×844 on every route and state |
-| `accessibility.spec.ts`, `a11y-closeout.spec.ts`, `control-accessibility.spec.ts`, `motion-accessibility.spec.ts` | Replace | `accessibility.spec.ts`: axe in both themes, 44 px targets, 320 px at 200%, reduced motion |
-| `layout-integrity.spec.ts`, `alignment-audit.spec.ts`, `alignment-law.spec.ts`, `line-breaks.spec.ts`, `control-consistency.spec.ts` | Replace | `layout.spec.ts`: no overflow, no clipped text, figures aligned |
-| `font-loading.spec.ts` | Remove | No web font is loaded |
-| `pwa.spec.ts` | Keep | Manifest and icons, updated |
-| `games.spec.ts`, `games-empty-days.spec.ts`, `games-cup-pending.spec.ts`, `games-overtime-records.spec.ts`, `game-status.spec.ts` | Replace | `tonight.spec.ts` and `game.spec.ts`: empty days with reasons, Cup TBD, overtime, LIVE/PENDING |
-| `games-by-team.spec.ts`, `games-team-calendar.spec.ts`, `team-schedule-headers.spec.ts`, `team-records-legend.spec.ts` | Replace | `team.spec.ts` |
-| `schedule-disparity.spec.ts`, `season.spec.ts`, `audit-season-schedule.spec.ts`, `result-season-policy.spec.ts` | Replace | `league.spec.ts`: publication holds, abnormal seasons, unmeasured "—" |
-| `analysis.spec.ts`, `analysis-gap-ranges.spec.ts`, `home-court.spec.ts`, `home-win-refinements.spec.ts` | Replace | `history.spec.ts`: three gap sizes, eras, home-court seasons, baselines |
-| `home.spec.ts` | Replace | Covered by `tonight.spec.ts` (`/` is Tonight) |
-| `shooting.spec.ts`, `shooting-current-season.spec.ts`, `shooting-early-season.spec.ts` | Replace | `shooting.spec.ts`: filters, player pages, current-season "—", pooled career wording |
-| `shot-quality.spec.ts`, `shot-quality-early-season.spec.ts` | Replace | `shot-value.spec.ts` |
-| `playoffs.spec.ts`, `playoff-labels.spec.ts` | Replace | `playoffs.spec.ts`: no pick, probability or accuracy content |
-| `availability.spec.ts` | Replace | `absences.spec.ts` |
-| `officiating.spec.ts`, `referees.spec.ts` | Replace | `officiating.spec.ts`: no per-official figure without the chance baseline |
-| `behind-the-data.spec.ts` | Replace | `methods.spec.ts`: hub lists every article, each study links to its own |
-| `architecture-contracts.spec.ts` | Keep, updated | Route and API contracts |
-| `client-state-regressions.spec.ts` | Replace | Folded into each screen spec |
-| `uiux-defects.spec.ts`, `independent-audit.spec.ts`, `audit-recommendations.spec.ts`, `recruiter-polish.spec.ts`, `redesign-release.spec.ts` | Replace | Their still-true checks move into the specs above; the rest describe the old layout |
-| (new) `truths.spec.ts` | Add | On every route: no probability or pick words, no rate read against 50%, "—" not 0, every rate with its count, no teal mark on a road game or a small gap |
-| (new) `redirects.spec.ts` | Add | Every old URL in the table above lands on its new place with its query |
+| Spec | Fate | Successor | Owner |
+| --- | --- | --- | --- |
+| `release-smoke.spec.ts` (CI smoke) | Replace | New smoke: every route answers, redirects resolve | |
+| `navigation.spec.ts`, `page-headers.spec.ts`, `season-navigation.spec.ts` | Replace | `shell.spec.ts`: tabs, menu, Find, footer, answer-first h1 on every route | |
+| `mobile-first-screen.spec.ts` | Replace | `answer-first.spec.ts`: the answer visible at 390×844 on every route and state | |
+| `accessibility.spec.ts`, `a11y-closeout.spec.ts`, `control-accessibility.spec.ts`, `motion-accessibility.spec.ts` | Replace | `accessibility.spec.ts`: axe in both themes, 44 px targets, 320 px at 200%, reduced motion | |
+| `layout-integrity.spec.ts`, `alignment-audit.spec.ts`, `alignment-law.spec.ts`, `line-breaks.spec.ts`, `control-consistency.spec.ts` | Replace | `layout.spec.ts`: no overflow, no clipped text, figures aligned | |
+| `font-loading.spec.ts` | Keep or remove, by O9 | Kept if the port keeps self-hosted Geist | |
+| `pwa.spec.ts` | Keep | Manifest and icons, updated | |
+| `games.spec.ts`, `games-empty-days.spec.ts`, `games-cup-pending.spec.ts`, `games-overtime-records.spec.ts`, `game-status.spec.ts` | Replace | `tonight.spec.ts` and `game.spec.ts`: empty days with reasons, Cup TBD, overtime, LIVE/PENDING | |
+| `games-by-team.spec.ts`, `games-team-calendar.spec.ts`, `team-schedule-headers.spec.ts`, `team-records-legend.spec.ts` | Replace | `team.spec.ts` | |
+| `schedule-disparity.spec.ts`, `season.spec.ts`, `audit-season-schedule.spec.ts`, `result-season-policy.spec.ts` | Replace | `league.spec.ts`: publication holds, abnormal seasons, unmeasured "—" | |
+| `analysis.spec.ts`, `analysis-gap-ranges.spec.ts`, `home-court.spec.ts`, `home-win-refinements.spec.ts` | Replace | `history.spec.ts`: three gap sizes, eras, home-court seasons, baselines | |
+| `home.spec.ts` | Replace | Covered by `tonight.spec.ts` (`/` is Tonight) | |
+| `shooting.spec.ts`, `shooting-current-season.spec.ts`, `shooting-early-season.spec.ts` | Replace | `shooting.spec.ts`: filters, player pages, current-season "—", pooled career wording | |
+| `shot-quality.spec.ts`, `shot-quality-early-season.spec.ts` | Replace | `shot-value.spec.ts` | |
+| `playoffs.spec.ts`, `playoff-labels.spec.ts` | Replace | `playoffs.spec.ts`: no pick, probability or accuracy content | |
+| `availability.spec.ts` | Replace | `absences.spec.ts` | |
+| `officiating.spec.ts`, `referees.spec.ts` | Replace | `officiating.spec.ts`: no per-official figure without the chance baseline | |
+| `behind-the-data.spec.ts` | Replace | `methods.spec.ts`: hub lists every article, each study links to its own | |
+| `architecture-contracts.spec.ts` | Keep, updated | Route and API contracts | |
+| `client-state-regressions.spec.ts` | Replace | Folded into each screen spec | |
+| `uiux-defects.spec.ts`, `independent-audit.spec.ts`, `audit-recommendations.spec.ts`, `recruiter-polish.spec.ts`, `redesign-release.spec.ts` | Replace | Their still-true checks move into the specs above; the rest describe the old layout | |
+| (new) `truths.spec.ts` | Add | On every route: no probability or pick words, no rate read against 50%, "—" not 0, every rate with its count, no teal mark on a road game or a small gap | |
+| (new) `redirects.spec.ts` | Add | Every old URL in the table above lands on its new place with its query | |
 
 ## Docs
 
-| Doc | Fate |
-| --- | --- |
-| `docs/FRONTEND.md` | Rewritten in the port: page ownership, tokens, motion |
-| `docs/UIUX_CHECKLIST.md` | Replaced by the invariants in ADR 0017 and `truths.spec.ts` |
-| `docs/ADDING_A_SURFACE.md` | UI steps rewritten |
-| `docs/design/*` | Kept as history, with a note at the top pointing to ADR 0017 |
-| `docs/adr/0010-…` | Status becomes "superseded by ADR 0017" when the owner says go |
-| `README.md` screenshot | Retaken after the port |
-| `AGENTS.md` "light-only except `/`" | Changed in the port |
+| Doc | Fate | Owner |
+| --- | --- | --- |
+| `docs/FRONTEND.md` | Rewritten in the port: page ownership, tokens, motion | |
+| `docs/UIUX_CHECKLIST.md` | Replaced by the invariants in ADR 0017 and `truths.spec.ts` | |
+| `docs/ADDING_A_SURFACE.md` | UI steps rewritten | |
+| `docs/design/*` | Kept as history, with a note at the top pointing to ADR 0017 | |
+| `docs/adr/0010-…` | Status becomes "superseded by ADR 0017" when the owner says go | |
+| `README.md` screenshot | Retaken after the port | |
+| `AGENTS.md` "light-only except `/`" | Changed in the port | |

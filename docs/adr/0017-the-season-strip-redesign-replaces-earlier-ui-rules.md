@@ -27,8 +27,11 @@ The prototype is `.scratch/redesign/b2-strip/` (17 screens, git-ignored). It was
   at 200% text, axe, 44 px targets, no console errors, no overflow, no probability words;
 - `.scratch/redesign/qa/flows.mjs`: 222 click-through steps.
 
-Its real figures were checked against the files in this repo. Its illustrative figures are labelled
-as sample data on screen.
+Its real figures were spot-checked against the files in this repo. The critics compared the
+rest-advantage, schedule-edge, time-zones, playoffs and referee articles with their sources. The
+other five articles and the rewritten hub sentences were not compared line by line, so the port
+takes its copy from the real pages, not from the prototype. Its illustrative figures are labelled as
+sample data on screen.
 
 ## Decision
 
@@ -120,9 +123,14 @@ The gap sizes stay 0.5 / 3 / 5 (`GAP_RANGES`).
 ### Visual system
 
 - **Type.**
-  - Words: a transit-signage sans (`"Helvetica Neue", Helvetica, Arial, system-ui`).
-  - Figures: the system mono (`ui-monospace, "SF Mono", Menlo, Consolas`) with tabular numerals.
-  - No web font is loaded, so there is no layout shift and nothing to fail.
+  - Words: a transit-signage sans. The prototype uses `"Helvetica Neue", Helvetica, Arial,
+    system-ui`.
+  - Figures: a mono with tabular numerals. The prototype uses `ui-monospace, "SF Mono", Menlo,
+    Consolas`.
+  - The site today self-hosts Geist and Geist Mono (`src/app/fonts`), and the Split Ink wordmark's
+    kerning table (D-40) was tuned with them. Whether the port keeps Geist or moves to the
+    prototype's system stacks is owner decision O9 in the
+    [build plan](../redesign/PR_PLAN.md).
 - **Colour.** Tokens, both themes designed:
 
   | Token | Light | Dark |
@@ -155,7 +163,8 @@ The gap sizes stay 0.5 / 3 / 5 (`GAP_RANGES`).
   - Without View Transitions, navigation is instant.
   - A missing value shows "—" with "Not measured", never 0.
   - A study with no data yet says which data and when.
-  - Pages render on the server, so the answer does not wait on script.
+  - Proposed for the port (neither the prototype nor the owner decided it): pages render the
+    answer on the server, so it does not wait on script.
   - Find loads its index on first use.
 
 ### Voice
@@ -190,8 +199,14 @@ These are superseded as rules for the UI and stay as history:
     D-111, D-112, D-113, D-114 and its amendment, D-115, D-116, D-119, D-127, D-133, D-134,
     D-135, D-138, D-140, D-141, D-142, D-143, D-144, D-156, D-157, D-158, D-159 (its timeline
     form), D-162 (placement) and D-164 (the calendar's placement).
-- **AGENTS.md:** the line "App is light-only except `/` (`fc-chrome-front`)" changes in the port,
-  since every page gets both themes.
+- **Presentation only.** For D-28, D-57, D-70, D-96, D-101, D-159, D-162 and D-164, only the
+  presentation is superseded. Their measurements, thresholds, data rules and non-causal wording
+  stay.
+- **Agent rules and terms, changed in the port:**
+  - AGENTS.md: "App is light-only except `/` (`fc-chrome-front`)".
+  - `docs/agent-notes.md` line 25, the same rule.
+  - `docs/GLOSSARY.md`: the "3+ rest edge" label (D-108); the redesign says "clear rest gap" for
+    the same medium-plus-large gaps. The definitions stay.
 
 ### What this does not replace
 
