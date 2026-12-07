@@ -56,17 +56,14 @@ test.describe("Availability Cost page", () => {
     await expect(page.getByRole("heading", { name: "Availability cost" })).toBeVisible();
   });
 
-  test("is reachable through Explore and is not a direct tab", async ({ page }) => {
+  test("is reachable through Studies and is not a direct tab", async ({ page }) => {
     await page.goto("/");
 
-    const nav = page.getByRole("navigation", { name: "Main navigation" });
-    // Lives behind OTHER, so it must not appear as a top-level link. The bar is already six
-    // tabs wide; promoting this one has to be a deliberate edit, not a side effect.
-    await expect(
-      nav.getByRole("link", { name: "AVAILABILITY COST", exact: true })
-    ).toHaveCount(0);
+    const nav = page.getByRole("navigation", { name: "Main", exact: true });
+    // A study, so it sits under Studies rather than among the five tabs (ADR 0017).
+    await expect(nav.getByRole("link", { name: /Absences|Availability/ })).toHaveCount(0);
 
-    await nav.getByRole("link", { name: "EXPLORE", exact: true }).click();
+    await nav.getByRole("link", { name: "Studies", exact: true }).click();
     // A real link inside the menu, not a click-handler — asserted by role, so a regression to
     // a button that navigates fails here rather than silently losing middle-click and crawling.
     const item = page.locator("main").getByRole("link", { name: /Availability Cost/ });

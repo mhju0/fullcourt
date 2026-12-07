@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { THEME_COLORS } from "@/lib/theme";
 
 /**
  * The install surface. Until 2026-08-15 the site had no manifest and no apple-touch-icon, so
@@ -14,9 +15,8 @@ import type { MetadataRoute } from "next";
  * `display: standalone` is what stops the pinned site opening in browser chrome. The app's
  * own nav carries every route, so losing the browser back button costs nothing here.
  *
- * Colors match the committed light-only decision: both are --term-bg, the same value
- * layout.tsx pins as viewport.themeColor. The app is "Broadcast" light — there is no dark
- * variant to declare (docs/FRONTEND.md).
+ * Colors are the light theme's page colour, the value layout.tsx gives viewport.themeColor
+ * on a light device.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -26,8 +26,10 @@ export default function manifest(): MetadataRoute.Manifest {
       "NBA analytics for rest, travel, and schedule density, checked against games since 1985-86.",
     start_url: "/games",
     display: "standalone",
-    background_color: "#F3F8FC",
-    theme_color: "#F3F8FC",
+    // The light theme's --bg (THEME_COLORS.light). A manifest holds one colour; the page itself
+    // switches to dark when the device or the footer asks for it.
+    background_color: THEME_COLORS.light,
+    theme_color: THEME_COLORS.light,
     icons: [
       // The committed brand mark, served by app/icon.svg. Chromium accepts SVG manifest
       // icons; the PNG below is the raster fallback and the iOS home-screen icon.

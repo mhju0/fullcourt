@@ -3,24 +3,15 @@ import ablationFacts from "../ml/fatigue_ablation_facts.json";
 import { signedNumber } from "../src/lib/signed-number";
 
 test.describe("Behind the Data", () => {
-  test("sits in the Reference landmark, not among the six product tabs", async ({ page }) => {
+  test("is reached from the footer on every page, not among the five tabs", async ({ page }) => {
     await page.goto("/");
 
-    // Two landmarks share the nav row. The product tabs keep their asserted six-link count;
-    // the reference links are a separate landmark so they read as utility, not product.
-    const mainNav = page.getByRole("navigation", { name: "Main navigation" });
-    await expect(mainNav.getByRole("link")).toHaveCount(4);
-    await expect(
-      mainNav.getByRole("link", { name: "BEHIND THE DATA", exact: true })
-    ).toHaveCount(0);
+    // The tabs are the product; How it's measured is reference, so it sits in the footer (ADR 0017).
+    const mainNav = page.getByRole("navigation", { name: "Main", exact: true });
+    await expect(mainNav.getByRole("link")).toHaveCount(5);
+    await expect(mainNav.getByRole("link", { name: "How it's measured", exact: true })).toHaveCount(0);
 
-    // One link, not two. ABOUT left this landmark on 2026-08-12 when the page it pointed at
-    // became `/` — a chrome link to the front door duplicates the wordmark.
-    const reference = page.getByRole("navigation", { name: "Reference" });
-    await expect(reference.getByRole("link")).toHaveCount(1);
-    await expect(reference.getByRole("link", { name: "ABOUT", exact: true })).toHaveCount(0);
-
-    const link = reference.getByRole("link", { name: "BEHIND THE DATA", exact: true });
+    const link = page.getByRole("navigation", { name: "More pages" }).getByRole("link", { name: "How it's measured", exact: true });
     await expect(link).toBeVisible();
     await link.click();
     await expect(page).toHaveURL(/\/behind-the-data$/);

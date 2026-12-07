@@ -29,11 +29,11 @@ const render = (error: Error & { digest?: string }) =>
 const plain = render(new Error("boom"));
 
 /** Tags stripped and whitespace collapsed, so assertions read as a visitor reads the page. */
-const text = plain.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const text = plain.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 
 describe("route error boundary", () => {
   it("renders at all", () => {
-    expect(text).toContain("This page failed to load");
+    expect(text).toContain("This page didn't load.");
     expect(text).toContain("Try again");
   });
 
@@ -48,7 +48,7 @@ describe("route error boundary", () => {
   it("labels that button as the board it opens", () => {
     // Asserted together with the href above: either half alone still permits the pair to
     // disagree, which is precisely the shape of the bug that shipped.
-    expect(plain).toMatch(/href="\/games"[^>]*>[^<]*Today&#x27;s games/);
+    expect(plain).toMatch(/href="\/games"[^>]*>[^<]*Tonight&#x27;s games/);
   });
 
   it("shows the reference digest only when the error carries one", () => {

@@ -34,17 +34,17 @@ test.describe("Games page", () => {
     const gate = new Promise<void>((resolve) => { release = resolve; });
     await page.route("**/api/games/dates*", async (route) => { await gate; await route.continue(); });
     // Hold the destination back so the dates always arrive before it commits.
-    await page.route(/\/season\?.*_rsc=/, async (route) => {
+    await page.route(/\/schedule\?.*_rsc=/, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
     });
     await page.goto("/games");
     await expect(page.getByLabel("SEASON", { exact: true })).not.toHaveValue("");
 
-    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "SEASON REPORT" }).click();
+    await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "League" }).click();
     release();
 
-    await expect(page).toHaveURL(/\/season(?:\?|$)/, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/schedule(?:\?|$)/, { timeout: 20_000 });
   });
 
   // The page is prerendered, so the HTML a visitor receives was built on an earlier date. On

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DIRECT_NAV_ITEMS, EXPLORE_NAV_ITEMS } from "@/lib/primary-navigation";
+import { FIND_PAGES, SHELL_TABS } from "@/lib/shell-nav";
 
 /**
  * The contract a new page or tab has to satisfy, enforced rather than written down.
@@ -87,7 +87,7 @@ function renders(file: string, pattern: RegExp, depth = 4, seen = new Set<string
 
 /**
  * `/` is the front door: a full-bleed editorial surface with its own fluid display scale, already
- * exempt by name from `e2e/alignment-audit.spec.ts` and from the type scale. It is the one page
+ * exempt by name from the type scale. It is the one page
  * that deliberately does not look like the product, because its job is to argue for it.
  */
 const NO_PAGE_HEADER = new Map([
@@ -97,14 +97,8 @@ const NO_PAGE_HEADER = new Map([
 
 /** Routes that are real pages but deliberately take no tab. */
 const NO_NAV_TAB = new Map([
-  ["/how-it-was-built", "engineering walkthrough, reached from About, footer and page palette"],
-  ["/about", "brand story, reached from the homepage and footer"],
+  ["/", "the front door: reached by the wordmark, and Tonight in the 2.0 redesign"],
   ["/referees", "legacy redirect; Officiating owns the navigation entry"],
-  ["/", "the front door: reached by the wordmark and the footer, not by a tab"],
-  ["/behind-the-data", "the reference section, reached by its own right-aligned link"],
-  ["/data-status", "coverage reference reached from the footer on every page"],
-  ["/privacy", "privacy notice reached from the footer on every page"],
-  ["/games/team", "the Games page's BY TEAM view; the GAMES tab stays lit and the view tabs reach it"],
 ]);
 
 describe("every page states what it is", () => {
@@ -131,7 +125,8 @@ describe("every page states what it is", () => {
 });
 
 describe("every page is reachable and measured", () => {
-  const NAV = [...DIRECT_NAV_ITEMS, ...EXPLORE_NAV_ITEMS].map((i) => i.href);
+  // The tabs and Find together reach every page (ADR 0017).
+  const NAV = [...SHELL_TABS.map((t) => t.href), ...FIND_PAGES.map((p) => p.href)];
 
   it.each(ROUTES)("$route is in the nav or exempt with a reason", ({ route }) => {
     if (route.startsWith("/behind-the-data/")) return; // reached from the section's own index
@@ -149,27 +144,14 @@ describe("every page is reachable and measured", () => {
     for (const href of NAV) expect(real, `nav href ${href}`).toContain(href);
   });
 
-  it("every route with a PageHeader is in the header spec's route list", () => {
-    // The header's two-line measure is an e2e contract, and a route missing from that list is
-    // simply never measured. `/behind-the-data/referees` shipped that way on 2026-08-22 and was
-    // caught by eye rather than by the suite — the alignment audit had this guard and the header
-    // spec did not, which is the only reason one of them held and the other did not.
-    const spec = readFileSync(join(ROOT, "e2e", "page-headers.spec.ts"), "utf8");
-    const listed = [...spec.matchAll(/"(\/[a-z0-9/-]*)"/g)].map((m) => m[1]);
+  it("every route is in the shell specs' route manifest", () => {
+    // shell, answer-first, accessibility, layout and truths walk e2e/fixtures/routes.ts. A page
+    // missing from it is a page none of them checks.
+    const manifest = readFileSync(join(ROOT, "e2e", "fixtures", "routes.ts"), "utf8");
+    const listed = [...manifest.matchAll(/path: "(\/[a-z0-9/-]*)"/g)].map((m) => m[1]);
     for (const { route } of ROUTES) {
-      if (NO_PAGE_HEADER.has(route)) continue;
-      expect(listed, `${route} missing from page-headers.spec.ts`).toContain(route);
-    }
-  });
-
-  it("every route is in the alignment audit's route list", () => {
-    // A page absent from the instrument is a page nobody measures. `/` is out on purpose and
-    // says so in the spec; the error pages have no route of their own to visit.
-    const spec = readFileSync(join(ROOT, "e2e", "alignment-audit.spec.ts"), "utf8");
-    const listed = [...spec.matchAll(/"(\/[a-z0-9/-]*)"/g)].map((m) => m[1]);
-    for (const { route } of ROUTES) {
-      if (route === "/") continue;
-      expect(listed, `${route} missing from alignment-audit.spec.ts`).toContain(route);
+      if (NO_NAV_TAB.has(route) && route !== "/") continue;
+      expect(listed, `${route} missing from e2e/fixtures/routes.ts`).toContain(route);
     }
   });
 });

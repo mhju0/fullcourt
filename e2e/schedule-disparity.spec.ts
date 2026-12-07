@@ -56,7 +56,7 @@ test.describe("Schedule Disparity page", () => {
   test("ranks 30 teams and prints a signed value on every row", async ({ page }) => {
     await page.goto("/schedule");
 
-    const rows = page.getByRole("listitem");
+    const rows = page.locator("main").getByRole("listitem");
     await expect(rows.first()).toBeVisible({ timeout: 20_000 });
     await expect(rows).toHaveCount(30);
 
@@ -70,7 +70,7 @@ test.describe("Schedule Disparity page", () => {
   test("orders the leaderboard by net edge games, most favored first", async ({ page }) => {
     await page.goto("/schedule");
 
-    const rows = page.getByRole("listitem");
+    const rows = page.locator("main").getByRole("listitem");
     await expect(rows.first()).toBeVisible({ timeout: 20_000 });
 
     const parse = async (index: number) => {
@@ -107,7 +107,7 @@ test.describe("Schedule Disparity page", () => {
 
   test("makes no cross-season claim", async ({ page }) => {
     await page.goto("/schedule");
-    await expect(page.getByRole("listitem").first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("main").getByRole("listitem").first()).toBeVisible({ timeout: 20_000 });
 
     // Season length, team count and the league-wide rest distribution all shifted across the
     // four decades covered, so all-time framing would compare numbers that don't mean the same
@@ -133,10 +133,9 @@ test.describe("Schedule Disparity page", () => {
   test("is reachable from the primary navigation", async ({ page }) => {
     await page.goto("/");
 
-    const nav = page.getByRole("navigation", { name: "Main navigation" });
-    // Exact: a bare "Schedule" is a case-insensitive substring that passes only by accident
-    // of "SCHEDULE EDGE" containing it, and would go ambiguous the moment a second tab does.
-    const schedule = nav.getByRole("link", { name: "SCHEDULE EDGE", exact: true });
+    const nav = page.getByRole("navigation", { name: "Main", exact: true });
+    // The League tab holds the schedule ranking (ADR 0017).
+    const schedule = nav.getByRole("link", { name: "League", exact: true });
 
     await expect(schedule).toBeVisible();
     await expect(schedule).not.toHaveAttribute("aria-current", "page");

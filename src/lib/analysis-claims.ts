@@ -277,7 +277,7 @@ export function buildAnalysisClaims(
       : null
 
   return {
-    // Kept to two lines at 1440px, which `page-headers.spec.ts` enforces.
+    // Kept to two lines at 1440px.
     headerDescription: `Across completed regular-season games, compare more-rested teams also at home with the ${baselinePct}% home baseline. Rested visitors are shown separately.`,
     tiles,
     declinedHalf: {

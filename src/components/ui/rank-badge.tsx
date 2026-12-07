@@ -30,7 +30,7 @@ export function RankBadge({
     // wider than a phone, and planted its 1x1 box past the viewport edge. That scrolled the
     // *document* 57px on /season and 47px on /shooting at 390px (audit, 2026-09-01): one pixel
     // of element, a page that slides sideways. Positioned here, the scroller clips it.
-    // `layout-integrity.spec.ts` fails if this comes off.
+    // `e2e/layout.spec.ts` fails if this comes off.
     <span className="relative">
       <span
         aria-hidden="true"

@@ -20,7 +20,7 @@ says *what to do*.
 2. Use the standard `gap-12` root; approved exceptions are method articles (`gap-8`, D-64) and the Games/Shooting entries (`gap-6`, D-65).
 3. Use `TYPE` / `SPACE` / `TRACK` / `LEAD` — never a literal.
 4. Use `DataTable` for a table, `StatTile` / `StatFigure` for a figure, `MessageCard` for a failure.
-5. Register its navigation role and add its route to `e2e/alignment-audit.spec.ts`. The engineering walkthrough is a footer/palette reference route, with an explicit no-primary-tab contract.
+5. Give it a tab or a place in Find (`src/lib/shell-nav.ts`) and add its route to `e2e/fixtures/routes.ts`.
 6. Run `pnpm test:run`. The contract is enforced, so it will tell you what you missed.
 
 ---
@@ -138,25 +138,22 @@ nothing else may take one.
 **A rail must never cost layout width.** Draw a group marker as `box-shadow: inset 2px 0 0`, never
 `border-left` — as a border it pushes the column it was meant to mark out of alignment.
 
-*Enforced: `e2e/alignment-law.spec.ts` asserts the absolute parts. `e2e/alignment-audit.spec.ts`
-reports every near-miss edge to `test-results/alignment/report.txt` — advisory, with a floor it
-will never reach, so **diff it for new kinds of stray, never for the count**. Changing type sizes
-moves every rail in it at once.*
+*Enforced: `e2e/layout.spec.ts` (overflow, clipped text, figures, the shared left edge) on every
+route in `e2e/fixtures/routes.ts`.*
 
 ## 5 · Register it
 
 Three lists, and a page missing from any of them is a page nobody sees or measures.
 
-1. **`src/lib/primary-navigation.ts`** — keep the four approved `DIRECT_NAV_ITEMS` stable;
-   register secondary analyses in `EXPLORE_NAV_ITEMS`. Desktop, mobile, and the palette share
-   this vocabulary. Changing primary navigation is a product decision, not an automatic step
-   when adding a page. See [GLOSSARY.md](GLOSSARY.md).
-2. **Browser route inventories** — register the route in alignment, page-header, accessibility,
-   and responsive-layout coverage. The page-contract tests guard the required inventories.
+1. **`src/lib/shell-nav.ts`** — the five tabs (`SHELL_TABS`) are fixed by ADR 0017; a new page
+   goes under a tab's prefixes or into `FIND_PAGES`. Changing the tabs is a product decision.
+   See [GLOSSARY.md](GLOSSARY.md).
+2. **`e2e/fixtures/routes.ts`** — the one route list the shell, answer-first, accessibility,
+   layout and truths specs all read.
 3. **`docs/FRONTEND.md`** — update the page-ownership table and relevant behavior in the same PR.
 
 *Enforced: `page-contract.test.ts` → "is in the nav or exempt with a reason", "every nav href
-points at a page that exists", "every route is in the alignment audit's route list".*
+points at a page that exists", "every route is in e2e/fixtures/routes.ts".*
 
 ## 6 · Then check it
 
@@ -185,17 +182,16 @@ reviewable line in a diff; disabling a check is invisible six months later.
 | A file or line off the scales | `EXEMPT` in `scripts/audit_design_scale.mjs` |
 | A page with no `PageHeader` | `NO_PAGE_HEADER` in `page-contract.test.ts` |
 | A page with no nav tab | `NO_NAV_TAB` in the same file |
-| A route not measured for alignment | a comment in `alignment-audit.spec.ts`'s `ROUTES` |
+| A route that fails a 2.0 check until its screen is rebuilt | `known` on its entry in `e2e/fixtures/routes.ts` |
 
 What is already exempt, and why — so these are not rediscovered every pass:
 
 - **`/` (the front door)** — a full-bleed editorial surface on its own fluid `clamp()` display
   scale. It is the one page that deliberately does not look like the product, because its job is to
-  argue for it. Exempt from the type scale, the alignment audit and the page contract.
+  argue for it. Exempt from the type scale and the page contract.
 - **16px on a focusable control** — the iOS input-zoom floor. A threshold, not a step.
-- **The brand wordmark** — sized to the chrome bar (one 56px bar since the 2026-08-29 shell
-  merge; it was a 52px brand bar before), not to a text role. Exempt by *line*, so the rest of
-  `nav-bar.tsx` stays on the scale.
+- **The 2.0 shell** — `src/app/shell.css` and `src/components/shell/` follow ADR 0017's own
+  tokens, which replace the old scale screen by screen.
 - **`opengraph-image.tsx`** and `src/lib/brand/` — fixed-size brand assets, not pages.
 - **`components/ui/button.tsx`** — vendored shadcn; its sizes live inside `has-data-*` variants.
 - **A badge chip's `lineHeight: "14px"`** — box geometry, fixing the chip's height independently of

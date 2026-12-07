@@ -22,7 +22,7 @@ test("active Games navigation restores its date and reload preserves that view",
   await page.goto(`/games?season=${SEASON}&date=2024-12-25`);
   const selected = page.getByTestId("selected-date-display");
   await expect(selected).toContainText("DECEMBER 25, 2024");
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "GAMES", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Tonight", exact: true }).click();
   await expect(selected).toContainText("JANUARY 2, 2025");
   await expect(page).toHaveURL(/date=2025-01-02/);
   await page.reload();

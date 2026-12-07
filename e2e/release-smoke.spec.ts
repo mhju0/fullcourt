@@ -60,36 +60,36 @@ test("Games filters, URL state and opened matchup work with keyboard", async ({ 
   await expect(page.getByRole("button", { name: /^Expand .* game details$/ })).toHaveCount(1);
 });
 
-test("opened command palette is accessible and Escape returns opener focus", async ({ page }, info) => {
-  const opener = page.getByRole("button", { name: "Find a page", exact: true });
+test("opened Find is accessible and Escape returns opener focus", async ({ page }, info) => {
+  const opener = page.getByRole("button", { name: "Find a team, player or page", exact: true });
   await opener.focus();
   await page.keyboard.press("Enter");
-  const palette = page.getByRole("dialog", { name: "Command palette" });
+  const palette = page.getByRole("dialog", { name: "Find a team, player or page" });
   await expect(palette).toBeVisible();
-  const input = palette.getByPlaceholder("Jump to a surface…");
+  const input = palette.getByPlaceholder("Team, player or page");
   await expect(input).toBeFocused();
   await expectAccessible(page);
   const screenshot = info.outputPath("palette-opened.png");
   await page.screenshot({ path: screenshot, fullPage: true });
-  await info.attach("Opened palette", { path: screenshot, contentType: "image/png" });
+  await info.attach("Opened Find", { path: screenshot, contentType: "image/png" });
   await input.fill("zzzz-no-surface");
-  await expect(palette.getByText("No surface matches.")).toBeVisible();
+  await expect(palette.getByText('Nothing matches "zzzz-no-surface".', { exact: false })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(palette).toBeHidden();
   await expect(opener).toBeFocused();
 });
 
-test("palette shortcut returns focus and keyboard selection navigates", async ({ page }) => {
+test("Find shortcut returns focus and keyboard selection navigates", async ({ page }) => {
   const season = page.getByLabel("SEASON", { exact: true });
   await season.focus();
   await page.keyboard.press("Control+k");
-  const input = page.getByPlaceholder("Jump to a surface…");
+  const input = page.getByPlaceholder("Team, player or page");
   await expect(input).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(season).toBeFocused();
   await page.keyboard.press("Control+k");
   await input.fill("how it was built");
-  await expect(page.getByRole("option")).toHaveCount(1);
+  await expect(page.getByRole("dialog").getByRole("option")).toHaveCount(1);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/how-it-was-built$/);
@@ -119,11 +119,11 @@ test("calendar selects a date and preserves keyboard focus", async ({ page }, in
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });
 
-test("rapid palette reopening keeps input focus and navigation does not refocus the old page", async ({ page }) => {
-  const opener = page.getByRole("button", { name: "Find a page", exact: true });
+test("rapid Find reopening keeps input focus and navigation does not refocus the old page", async ({ page }) => {
+  const opener = page.getByRole("button", { name: "Find a team, player or page", exact: true });
   await opener.focus();
   await page.keyboard.press("Enter");
-  const input = page.getByPlaceholder("Jump to a surface…");
+  const input = page.getByPlaceholder("Team, player or page");
   await expect(input).toBeFocused();
   await input.evaluate(element => {
     element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));

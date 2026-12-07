@@ -4,7 +4,7 @@ import {
   methodologyHrefFor,
   RELATED_SURFACE_LABELS,
 } from "@/lib/behind-the-data-sections";
-import { PRIMARY_NAV_ITEMS } from "@/lib/primary-navigation";
+import { PRODUCT_ROUTES } from "@/lib/shell-nav";
 
 /**
  * `MethodLink` renders nothing when it finds no section, so a surface that documents itself
@@ -56,7 +56,7 @@ describe("the section table", () => {
   });
 
   it("only claims surfaces that are real product routes", () => {
-    const routes = new Set<string>(PRIMARY_NAV_ITEMS.map((item) => item.href));
+    const routes = new Set<string>(PRODUCT_ROUTES);
 
     for (const section of BEHIND_THE_DATA_SECTIONS) {
       for (const surface of section.surfaceHrefs) {
@@ -74,7 +74,7 @@ describe("the section table", () => {
    * which is the point — the exemption existed to be removed.
    */
   it("documents every published product surface", () => {
-    const undocumented = PRIMARY_NAV_ITEMS.map((item) => item.href).filter(
+    const undocumented = PRODUCT_ROUTES.filter(
       (href) => methodologyHrefFor(href) === null
     );
 
