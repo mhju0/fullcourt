@@ -28,6 +28,9 @@ const eslintConfig = defineConfig([
     "docs/reports/**",
     // Local worktrees, archives and scratch, gitignored (AGENTS.md).
     ".local/**",
+    ".scratch/**",
+    // The redesign prototype, kept as a reference for the port: static browser scripts, not app code.
+    "docs/redesign/prototype/**",
     // Git worktrees checked out anywhere else inside the repo folder, found at run time.
     ...nestedWorktrees().map((dir) => `${dir.replace(/[\\*?[\]{}()!+@]/g, "\\$&")}/**`),
   ]),
