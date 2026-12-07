@@ -439,3 +439,27 @@ describe("early-season observations", () => {
     expect(effectSe(0, 2, 0, 3, 0, 9)).toBeNull();
   });
 });
+
+describe("career pooling", () => {
+  it("is not pooled when the export carries no pooling block", () => {
+    const index = indexPayload(PAYLOAD);
+    expect(index.careerPooled).toBe(false);
+    expect(index.careerPoolMean).toBeNull();
+  });
+
+  it("is pooled when the spread between players is zero", () => {
+    const index = indexPayload({ ...PAYLOAD, empiricalBayes: { mean: 0.41, tau: 0, eligiblePlayers: 2, minimumArmFga: 150 } });
+    expect(index.careerPooled).toBe(true);
+    expect(index.careerPoolMean).toBe(0.41);
+  });
+
+  it("is not pooled when players differ beyond noise", () => {
+    const index = indexPayload({ ...PAYLOAD, empiricalBayes: { mean: 0.41, tau: 1.2, eligiblePlayers: 2, minimumArmFga: 150 } });
+    expect(index.careerPooled).toBe(false);
+  });
+
+  it("reads the published export as pooled", () => {
+    const published = JSON.parse(readFileSync(join(process.cwd(), "public/data/player-rest.json"), "utf8")) as PlayerRestPayload;
+    expect(indexPayload(published).careerPooled).toBe(published.empiricalBayes?.tau === 0);
+  });
+});

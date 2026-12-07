@@ -48,6 +48,8 @@ export interface PlayerRestPayload {
   shrunk: number[][]
   /** "G" | "F" | "C" | "" per player, parallel to `names`. Absent in payloads exported before the filters. */
   pos?: string[]
+  /** The pool the career estimates shrink toward. tau is the spread between players beyond sampling noise. */
+  empiricalBayes?: { mean: number; tau: number; eligiblePlayers: number; minimumArmFga: number }
 }
 
 export interface CareerEstimate {
@@ -71,6 +73,10 @@ export interface PlayerRestIndex {
   /** Every season a player appeared in, oldest first. */
   seasonsByPlayer: Map<number, number[][]>
   career: Map<number, CareerEstimate>
+  /** True when the export found no spread between players beyond noise (tau = 0): every career
+   *  estimate is then the pool mean, so it says nothing about the player in particular. */
+  careerPooled: boolean
+  careerPoolMean: number | null
   /** Season start years, newest first. */
   years: number[]
 }
@@ -212,6 +218,8 @@ export function indexPayload(payload: PlayerRestPayload): PlayerRestIndex {
     searchKeys: payload.names.map(searchKey),
     seasonsByPlayer,
     career,
+    careerPooled: payload.empiricalBayes?.tau === 0,
+    careerPoolMean: payload.empiricalBayes ? payload.empiricalBayes.mean : null,
     years,
   }
 }
