@@ -57,7 +57,7 @@ describe("GET /api/games/dates", () => {
   });
 
   it("calls query with season only when month omitted", async () => {
-    const sample: GameDateCount[] = [{ date: "2024-10-22", gameCount: 2 }];
+    const sample: GameDateCount[] = [{ date: "2024-10-22", gameCount: 2, clearHomeRested: 1, measuredGames: 2 }];
     mockGetDates.mockResolvedValueOnce(sample);
 
     const res = await GET(req("http://localhost/api/games/dates?season=2024-25"));
@@ -80,7 +80,7 @@ describe("GET /api/games/dates", () => {
   // Deleting the policy from the route left the whole suite green, which is how it went
   // uncached through the 2026-08-07 pass in the first place.
   it("lets the edge hold the date index, which carries no live score", async () => {
-    mockGetDates.mockResolvedValueOnce([{ date: "2024-10-22", gameCount: 2 }]);
+    mockGetDates.mockResolvedValueOnce([{ date: "2024-10-22", gameCount: 2, clearHomeRested: 1, measuredGames: 2 }]);
 
     const res = await GET(req("http://localhost/api/games/dates?season=2024-25"));
     expect(res.headers.get("cache-control")).toBe(CACHE.inSeason);
@@ -96,7 +96,7 @@ describe("GET /api/games/dates — upcoming season", () => {
     // This is the whole reason the route validates against browsableSeasons rather than
     // NBA_SEASONS: on schedule-release day the calendar exists and the games do not, and
     // `seasonParam` would answer 400 for the season the board now opens on.
-    const sample: GameDateCount[] = [{ date: "2026-10-20", gameCount: 3 }];
+    const sample: GameDateCount[] = [{ date: "2026-10-20", gameCount: 3, clearHomeRested: 0, measuredGames: 3 }];
     mockGetDates.mockResolvedValue(sample);
 
     const res = await GET(

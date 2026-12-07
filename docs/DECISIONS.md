@@ -2573,7 +2573,7 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
   그대로 두고, tau가 0일 때 /shooting은 이 선수의 휴식 효과를 평균과 구별할 수 없다고 쓴다.
 - 포지션 수정은 다음 `export_player_rest.py` 재생성 때 반영된다.
 
-## D-166 — Season strip 리디자인 승인과 빌드 계획 (2026-12-07, 제안)
+## D-166 — Season strip 리디자인 승인과 빌드 계획 (2026-12-07, 승인)
 
 - 소유자가 4단계 UI/UX 개편의 최종 프로토타입(B · Season strip, `.scratch/redesign/b2-strip`,
   17개 화면)을 승인했다("looks good. keep going"). 결정 기록은
@@ -2591,3 +2591,9 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 - 시작 승인 전에 소유자가 그래픽 다듬기, 글을 줄인 Studies, 흰 배경 검토를 요청했다.
 - 같은 날 소유자가 콘셉트 중 흰 배경(B)과 한눈에 읽히는 Studies(큰 숫자 하나와 그림 하나)를 골랐고, 슈팅 지도의 코트 도형만 더 다듬으라고 했다. 그래픽 규칙은 ADR 0017의 Graphics 절에 적었다. 이 다듬기가 끝나면 빌드를 진행한다.
 - 2026-12-07 소유자가 다듬기 결과를 보고 빌드 시작을 승인했다("Keep going! Everything looks great"). ESLint·Tailwind 제외(#293)를 main에 병합한 뒤 `redesign/v2`를 만들었다. ADR 0017은 이 통합 브랜치에서 수용, ADR 0010은 대체됨으로 바꿨고, main에는 2.0.0 출시 병합 때 반영된다. 그때까지 main의 규칙은 지금 서비스와 같다.
+
+## D-167 — 선수 검색과 선수 페이지의 키는 이름이 아니라 고정 선수 ID다 (2026-12-07)
+
+- Find의 선수 색인(`public/data/player-search.json`)은 `export_player_rest.py`의 `build_search_index`가 `player-rest.json`에서 만든다. 행은 이름, 마지막 팀, 첫·마지막 시즌, 고정 ID(`playerIds`, 예: `nba:203502`)다.
+- 이름과 시즌 범위로는 선수를 구별할 수 없다. 토니 미첼 두 명이 모두 2013-14 한 시즌만 뛰었다(DET, MIL). 프로토타입의 "이름 (시즌 to 시즌)" 키는 이 둘에서 겹치므로, 리디자인의 선수 페이지 주소와 검색은 ID를 키로 쓴다.
+- 색인은 데이터베이스 없이 `--search-index-only`로 다시 만들 수 있고, 테스트가 커밋된 두 파일이 서로 맞는지 확인한다.

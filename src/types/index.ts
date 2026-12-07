@@ -78,6 +78,39 @@ export interface TeamScheduleGame {
 export interface GameDateCount {
   date: string;
   gameCount: number;
+  /**
+   * Games that date with a clear rest gap and the rested team at home: the games the board
+   * marks (`restEdgeSize`: `isCalledSide` and a gap of 3 or more). The date picker's count.
+   */
+  clearHomeRested: number;
+  /**
+   * Games that date with a rest advantage the board shows. When it is 0 (held games, a pending
+   * Cup schedule, missing scores) `clearHomeRested` is not measured and shows "—", not 0.
+   */
+  measuredGames: number;
+}
+
+/** One game in a team's last days before another, for the Season strip (`src/lib/strip-days.ts`). */
+export interface StripDay {
+  date: string;
+  /** Played in this team's own arena. False on the road and at a neutral site. */
+  home: boolean;
+  /** The city of a neutral-site game, or null. */
+  neutralCity: string | null;
+  /** Miles flown into this game, by the fatigue model's leg rule. */
+  miles: number;
+  /** Final. A scheduled or live game is drawn as not played yet. */
+  played: boolean;
+  /** A final that went to overtime. False for any game not yet final. */
+  overtime: boolean;
+}
+
+/** A team's 9 days before a game, and the leg into it. */
+export interface TeamStrip {
+  /** Games in the 9 days before tip-off, oldest first. */
+  days: StripDay[];
+  /** Miles flown into this game, or null when it is not known. */
+  tonightMiles: number | null;
 }
 
 export interface TeamRecord {
@@ -114,6 +147,11 @@ export interface GameResponse {
   homeFatigue: FatigueInfo | null;
   awayFatigue: FatigueInfo | null;
   restAdvantage: RestAdvantage | null;
+  /**
+   * Each team's games in the 9 days before this one, for the Season strip. Absent from
+   * responses built before it existed; present on the slate and the single game.
+   */
+  recentDays?: { home: TeamStrip; away: TeamStrip };
   /**
    * This game's fatigue was projected from the published schedule rather than measured from
    * played basketball — i.e. an unplayed game sits earlier in its season. See

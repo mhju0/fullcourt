@@ -41,6 +41,8 @@ import type { DisparityGameRow } from "@/lib/schedule-disparity";
 import type { SeasonReportRow } from "@/lib/season-report";
 import { travelLegKey } from "@/lib/season-travel";
 import { publishedSeasonTravelLegs } from "@/lib/season-report-travel";
+import { stripLookbackStart, teamStrip, type StripGameRow } from "@/lib/strip-days";
+import { countGamesByDate } from "@/lib/slate-date-counts";
 import { ABNORMAL_STRETCHES } from "@/lib/season-regime";
 import { daysOffBeforeGame } from "@/lib/days-off";
 import {
@@ -154,6 +156,8 @@ const gameIsNormallyPlayed =
  * - `getTeamGameCountsInDaysBefore` and `computeScheduleDensityMap` — they count physical schedule load,
  *   not publishable rows, and must stay consistent with `fatigue-recent-games.ts`, which is also
  *   unfiltered. Filtering one side would put two contradictory density figures on the same card.
+ * - `getStripRows` — the Season strip's days are the same physical schedule the fatigue model
+ *   reads, any game type; its rows are drawn as days and miles, never published as games.
  * - `getFirstUnplayedDate` — projection provenance follows unplayed physical workload, including
  *   Cup/play-in context that is not a published regular-season target.
  * - `getShotQualityGrid` — reads `shot_grid`, never joins `games`. Shot Value keeps the bubble on
@@ -430,6 +434,49 @@ function publishedCupFatigue(rows: GameFatigueJoinRow[]): Record<string, unknown
   })));
 }
 
+/**
+ * The physical games behind each team's Season strip: every scheduled, live or final game of the
+ * given teams from `stripLookbackStart(date)` through `date`, any game type, as the fatigue model
+ * reads a schedule. Held games are left out. Read-only; never published as rows.
+ */
+async function getStripRows(date: string, teamIds: number[]): Promise<StripGameRow[]> {
+  const unique = [...new Set(teamIds)];
+  if (unique.length === 0) return [];
+  const homeTeam = alias(teams, "strip_home");
+  const awayTeam = alias(teams, "strip_away");
+  const rows = await db
+    .select({
+      gameId: games.id,
+      date: games.date,
+      status: games.status,
+      homeTeamId: games.homeTeamId,
+      awayTeamId: games.awayTeamId,
+      homeAbbr: homeTeam.abbreviation,
+      awayAbbr: awayTeam.abbreviation,
+      homeLat: homeTeam.latitude,
+      homeLon: homeTeam.longitude,
+      homeAltitude: homeTeam.altitudeFlag,
+      awayLat: awayTeam.latitude,
+      awayLon: awayTeam.longitude,
+      awayAltitude: awayTeam.altitudeFlag,
+      overtimePeriods: games.overtimePeriods,
+      neutralSite: games.neutralSite,
+      neutralVenueCity: games.neutralVenueCity,
+    })
+    .from(games)
+    .innerJoin(homeTeam, eq(games.homeTeamId, homeTeam.id))
+    .innerJoin(awayTeam, eq(games.awayTeamId, awayTeam.id))
+    .where(
+      and(
+        or(inArray(games.homeTeamId, unique), inArray(games.awayTeamId, unique)),
+        inArray(games.status, [...WORKLOAD_STATUSES]),
+        gte(games.date, stripLookbackStart(date)),
+        lte(games.date, date)
+      )
+    );
+  return rows.map((row) => ({ ...row, date: String(row.date) }));
+}
+
 async function toGameResponses(rows: GameFatigueJoinRow[]): Promise<GameResponse[]> {
   if (rows.length === 0) return [];
 
@@ -449,11 +496,16 @@ async function toGameResponses(rows: GameFatigueJoinRow[]): Promise<GameResponse
   }));
   const cupPending = await getCupSchedulePending(rows.filter(row => needsCupScheduleContext(row.season, String(row.date))), published);
   const projectedFatigue = isProjectedFatigue(date, firstUnplayed);
+  const stripRows = await getStripRows(date, teamIds);
 
   return rows.map((row) => ({
     ...mapJoinedRowToGameResponse(row, is4In6Map, is3In4Map, games30Map, cupPending.get(row.id)),
     projectedFatigue,
     records: records.get(row.id),
+    recentDays: {
+      home: teamStrip(stripRows, row.homeTeamId, row.id, date),
+      away: teamStrip(stripRows, row.awayTeamId, row.id, date),
+    },
   }));
 }
 
@@ -499,8 +551,6 @@ export async function getTeamSeasonSchedule(
 
   return rows.map((row) => {
     const isHome = row.homeTeamId === team.id;
-    const home = readFatigueSide(row, "home").score;
-    const away = readFatigueSide(row, "away").score;
     const date = String(row.date);
     const pending = cupPending.get(row.id);
     const comparisonPending = Boolean(pending?.home || pending?.away);
@@ -519,10 +569,22 @@ export async function getTeamSeasonSchedule(
         : { id: row.homeTeamId, name: row.homeTeamName, abbreviation: row.homeTeamAbbreviation, city: row.homeTeamCity },
       teamScore: isHome ? row.homeScore : row.awayScore,
       opponentScore: isHome ? row.awayScore : row.homeScore,
-      restAdvantage: isHeldGame(row.status) || comparisonPending || home === null || away === null ? null : classifyRestAdvantage(home, away),
+      restAdvantage: boardRestAdvantage(row, pending),
       projectedFatigue: isProjectedFatigue(date, firstUnplayed),
     };
   });
+}
+
+/**
+ * The rest advantage the board shows for a row: none for a held game, for a side whose Cup
+ * schedule is still pending, or for a side with no score. The board (`mapJoinedRowToGameResponse`),
+ * a team's schedule and the date index's clear-gap counts all read it, so the three agree.
+ */
+function boardRestAdvantage(row: GameFatigueJoinRow, pending: CupPendingSides | undefined): RestAdvantage | null {
+  if (isHeldGame(row.status) || pending?.home || pending?.away) return null;
+  const home = readFatigueSide(row, "home").score;
+  const away = readFatigueSide(row, "away").score;
+  return home === null || away === null ? null : classifyRestAdvantage(home, away);
 }
 
 /**
@@ -572,7 +634,8 @@ function mapJoinedRowToGameResponse(
   );
 
   const held = isHeldGame(row.status);
-  const restAdvantage = held ? null : buildRestAdvantage(homeFatigueData, awayFatigueData);
+  // The same rule as `buildFatigueInfo` above: a pending side or a missing score shows no gap.
+  const restAdvantage = boardRestAdvantage(row, cupSchedulePending);
 
   return {
     id: row.id,
@@ -697,26 +760,26 @@ export async function getRegularSeasonGameDatesWithCounts(
   // 2020-21's May games, which ran to the 16th, and every 2019-20 game from July onward.
   const window = month === undefined ? null : monthCalendarBounds(season, month);
 
-  const rows = await db
-    .select({
-      date: games.date,
-      gameCount: sql<number>`cast(count(*) as integer)`,
-    })
-    .from(games)
-    .where(
-      publishableGames(
-        eq(games.season, season),
-        window ? gte(games.date, window.from) : undefined,
-        window ? lte(games.date, window.to) : undefined
-      )
+  // The board's own reader, so each date's clear-gap count marks the games the board marks.
+  // `selectGamesWithFatigue` left-joins fatigue, so every publishable game is still counted.
+  const rows = await selectGamesWithFatigue(
+    publishableGames(
+      eq(games.season, season),
+      window ? gte(games.date, window.from) : undefined,
+      window ? lte(games.date, window.to) : undefined
     )
-    .groupBy(games.date)
-    .orderBy(asc(games.date));
-
-  return rows.map((r) => ({
-    date: String(r.date),
-    gameCount: Number(r.gameCount),
-  }));
+  );
+  const cupPending = await getCupSchedulePending(
+    rows.filter((row) => needsCupScheduleContext(row.season, String(row.date))),
+    publishedCupFatigue(rows)
+  );
+  return countGamesByDate(
+    rows.map((row) => ({
+      date: String(row.date),
+      restAdvantage: boardRestAdvantage(row, cupPending.get(row.id)),
+      neutralCity: row.neutralSite ? row.neutralVenueCity : null,
+    }))
+  );
 }
 
 // ─── Analysis query ─────────────────────────────────────────────
@@ -1099,14 +1162,6 @@ function buildFatigueInfo(
 }
 
 /** Calculates rest advantage from the two teams' fatigue data. */
-function buildRestAdvantage(
-  home: FatigueInfo | null,
-  away: FatigueInfo | null
-): RestAdvantage | null {
-  if (home === null || away === null) return null;
-  return classifyRestAdvantage(home.score, away.score);
-}
-
 // ─── Upcoming games with rest advantage ─────────────────────────
 
 /**

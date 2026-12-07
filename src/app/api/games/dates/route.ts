@@ -8,8 +8,9 @@ import { getRegularSeasonGameDatesWithCounts } from "@/lib/db/queries";
  * It was the one read route left with no policy that carries no live score. The 2026-08-07 pass
  * exempted the live routes on purpose — an edge-cached score would fight the Realtime
  * subscription in `useLiveGames.ts` that corrects it — but this route answers only *which dates
- * have games and how many*, which no subscription touches and which a pipeline run is the only
- * thing that can move. It was exempted for a reason that never applied to it.
+ * have games, how many, and how many carry a clear rest gap with the rested team at home*. No
+ * subscription touches those, and only a pipeline run can move them: the counts read stored
+ * fatigue scores, not live scores. It was exempted for a reason that never applied to it.
  *
  * `useGameSlate` fetches it once per season on mount, so every arrival at `/games` — the product
  * front door — paid a database round trip for an answer that changes at most once a day.

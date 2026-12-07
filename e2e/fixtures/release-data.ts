@@ -15,7 +15,7 @@ const awayFatigue: FatigueInfo = {
 export function releaseDates(season: string): GameDateCount[] {
   const year = season.slice(0, 4);
   return ["12-24", "12-25", "12-26", "01-02"].map(day => ({
-    date: `${day.startsWith("01") ? Number(year) + 1 : year}-${day}`, gameCount: 1,
+    date: `${day.startsWith("01") ? Number(year) + 1 : year}-${day}`, gameCount: 1, clearHomeRested: 0, measuredGames: 1,
   })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
