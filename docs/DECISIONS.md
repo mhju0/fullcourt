@@ -2561,3 +2561,19 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
   원정은 `@`, 중립 경기장은 `*`를 쓰고 경기 없는 날은 "No game"으로 적는다. 범례 문장은
   없애고, 중립 경기장 이름은 날짜를 눌렀을 때 읽기 영역에서만 보여 준다.
 - 연구 기록(`ml/workload_preregistration.md`, D-163 결과)은 남긴다.
+
+## D-166 — Season strip 리디자인 승인과 빌드 계획 (2026-12-07, 제안)
+
+- 소유자가 4단계 UI/UX 개편의 최종 프로토타입(B · Season strip, `.scratch/redesign/b2-strip`,
+  17개 화면)을 승인했다("looks good. keep going"). 결정 기록은
+  [ADR 0017](adr/0017-the-season-strip-redesign-replaces-earlier-ui-rules.md)이며, 이전의 UI
+  규칙·ADR 0010·디자인 문서와 UI 관련 결정을 이름별로 대체한다. 제품 원칙(호출은 홈 휴식
+  팀만, 홈 기준선 대비, 연관이지 원인 아님, 결측은 "—")과 모델·데이터 결정은 그대로다.
+- 강조 표시는 지금 보드와 같은 규칙이다. `isCalledSide()`이면서 차이가 3 이상일 때만
+  청록색이고, 작은 홈 차이는 잉크색, 휴식한 원정팀은 빈 삼각형이며 결코 호출하지 않는다.
+- 소유자가 승인한 13개 변경(예: 첫 화면은 Tonight, 플레이오프 시리즈 픽 삭제, 단일 경기 승패
+  표시 삭제, Find)과 95% 구간을 선택형 상세로 옮기는 결정, Behind the data 글 유지는
+  [빌드 계획](redesign/PR_PLAN.md)에 적었다.
+- 제거·리디렉션 목록([removal list](redesign/REMOVALS.md))은 행마다 소유자 확인을 받는다.
+  남은 소유자 결정은 O1–O8(테마, 플레이오프 모델 비공개 유지 여부, 슈팅 20샷 최소치 등)이다.
+- 상태는 제안이다. 소유자가 시작을 승인하면 ADR 0017을 수용으로, ADR 0010을 대체됨으로 바꾼다.
