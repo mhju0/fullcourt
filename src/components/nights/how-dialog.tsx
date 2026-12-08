@@ -8,7 +8,7 @@ import { formatEasternTipTime } from "@/lib/nba-season"
 import { LegendFull } from "./strip"
 
 /** "How this works": what a strip shows and what the marks mean, one tap from every answer. */
-export function HowThisWorks({ seasons }: { seasons: number | null }) {
+export function HowThisWorks() {
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const close = () => {
@@ -46,7 +46,7 @@ export function HowThisWorks({ seasons }: { seasons: number | null }) {
           Everything else, including every rested visitor, is drawn in plain ink.
         </p>
         <p>
-          It is not a prediction. {seasons ? `Over ${seasons} seasons, rest` : "Rest"} has shown up most reliably when
+          It is not a prediction. Over the seasons on record, rest has shown up most reliably when
           the rested team was at home and the gap was big. Rested visitors also won a little more often than other
           visitors. They still lost most of their games, so they are never called.
         </p>
@@ -58,11 +58,11 @@ export function HowThisWorks({ seasons }: { seasons: number | null }) {
   )
 }
 
-export function Explainer({ seasons }: { seasons: number | null }) {
+export function Explainer() {
   return (
     <div className="fc-howrow">
       <p className="fc-explain">&quot;More rested&quot; means a lighter recent schedule: more days off, fewer games, less flying.</p>
-      <HowThisWorks seasons={seasons} />
+      <HowThisWorks />
     </div>
   )
 }

@@ -86,7 +86,6 @@ export function TonightScreen() {
   }, [syncRouteSearch])
 
   const { data: analysis } = useSWR<AnalysisResponse>("/api/analysis", apiFetcher, { revalidateOnFocus: false })
-  const seasons = analysis?.seasonWinRates?.length || null
 
   const selected = slate.selectedDate
   const todayKey = slate.todayKey
@@ -226,7 +225,7 @@ export function TonightScreen() {
             </div>
           ) : null}
           {cards.length ? <LegendInline /> : null}
-          <Explainer seasons={seasons} />
+          <Explainer />
           {lines.length ? <p className="fc-quiet">{lines.join(" ")}</p> : null}
           <p className="fc-note fc-why">Rest has shown up most reliably when the rested team is at home and the gap is big.</p>
           {kind === "past" && allFinal ? <PastTotals games={games} /> : null}

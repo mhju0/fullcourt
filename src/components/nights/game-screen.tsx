@@ -77,7 +77,6 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
   const today = slateDateKey()
   const backTeam = team ? [game.homeTeam, game.awayTeam].find((t) => t.abbreviation === team.toUpperCase()) : undefined
   const seasonsRun = analysis?.seasonWinRates
-  const seasons = seasonsRun?.length || null
   const historyLink = <p><Link className="fc-textlink" href={tabHref("history")}>Does rest matter? See the full record</Link></p>
 
   let history
@@ -87,7 +86,7 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
         <p><HistoryWords line={line} /></p>
         <OfBars rows={[{ rate: line.rate, tone: line.quiet ? "ink" : "rest" }, { rate: line.base, tone: "base" }]} />
         <p className="fc-note" style={{ marginTop: "0.5rem" }}>
-          {seasonsRun?.length ? `${seasonsRun.length} seasons, ${seasonsRun[0].season} to ${seasonsRun[seasonsRun.length - 1].season}. ` : ""}This shows what happened, not what caused it.
+          {seasonsRun?.length ? `Every scored game since ${seasonsRun[0].season}. ` : ""}This shows what happened, not what caused it.
         </p>
         {historyLink}
       </>
@@ -115,10 +114,10 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
       </div>
       <p className="fc-metarow">
         <span>{matchupWords(game)}{game.neutralCity ? `, in ${game.neutralCity}` : ""}</span>
-        <span>{past ? `Final, ${shortDate(game.date)}` : `${shortDate(game.date)}${game.tipOffEt ? `, ${game.tipOffEt}` : ""}`}</span>
+        <span>{shortDate(game.date)}{!past && phase === "upcoming" && game.tipOffEt ? `, ${game.tipOffEt}` : ""}</span>
         {projected ? <span className="fc-tag">Projected from the schedule</span> : null}
         {phase !== "upcoming" ? <span><WhenText game={game} now={now} /></span> : null}
-        <HowThisWorks seasons={seasons} />
+        <HowThisWorks />
       </p>
       <div className="fc-two">
         <div>
@@ -140,7 +139,7 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
         <section aria-labelledby="wk-h">
           <h2 id="wk-h">Each team&apos;s week, in full</h2>
           <p>These are the schedule facts behind the answer.</p>
-          <div className="fc-tbl-wrap">
+          <div className="fc-tbl-wrap" tabIndex={0} role="region" aria-label="Each team's week, table">
             <table className="fc-cmp">
               <caption className="fc-vh">Each team&apos;s week before this game</caption>
               <thead>
