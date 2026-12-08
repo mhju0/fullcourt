@@ -174,7 +174,7 @@ export function useGameSlate(): GameSlate {
     }
     window.dispatchEvent(new Event(LOCATION_CHANGE));
     historyMode.current = "replace";
-  }, [season, selectedDate, urlReady, routeSelection]);
+  }, [season, selectedDate, urlReady, routeSelection, seed.todayKey]);
 
   // One fetch per season, no `month` param. That is what lets a month click
   // resolve from memory instead of racing a round trip.

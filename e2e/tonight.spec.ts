@@ -95,6 +95,7 @@ test.describe("tonight", () => {
     await expect(today.locator(".fc-cl.fc-none")).toHaveText("—")
     await expect(page.locator("#game-1 [data-fc-missing]")).toContainText("Not measured")
     await expect(page.getByText("1 game is not measured.")).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rest is not measured for tonight's games.")
   })
 
   test("a future night after the first unplayed date is labelled projected", async ({ page }) => {
@@ -171,8 +172,9 @@ test.describe("nights and the address", () => {
     await page.getByLabel("Pick a date").fill("2022-12-25")
     await page.getByRole("button", { name: "Go to date" }).click()
     await expect(page).toHaveURL(/date=2022-12-25/)
+    // Both nights are past, so the heading alone can't tell them apart: wait on the reads.
+    await expect.poll(() => reads).toEqual(expect.arrayContaining(["dates:2022-23", "2022-12-25"]))
     await expect(h1(page)).toContainText("that night")
-    expect(reads).toContain("dates:2022-23")
   })
 
   test("the Tonight tab from another night comes back to tonight", async ({ page }) => {

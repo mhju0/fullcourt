@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // The old upcoming view now lives in Games. Keep this redirect reversible.
+  // The old board and upcoming views now live in Tonight. Keep these redirects reversible.
   async redirects() {
     return [
       // `/` is Tonight (ADR 0017). The query is carried over, so `date` and `game` survive.

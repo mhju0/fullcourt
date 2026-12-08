@@ -186,9 +186,12 @@ export function TonightScreen() {
       const allFinal = games.every((g) => g.status === "final")
       const dayName = kind === "today" ? "Tonight" : shortDate(date)
 
+      // No measured game means no count to give: say so, never a measured zero.
       const h1 = cupAll
         ? `Rest gaps ${kind === "today" ? "tonight" : `for ${shortDate(date)}`} are waiting on the NBA Cup schedule.`
-        : headline(kind, date, counts.clearHomeRested, projected && kind !== "past")
+        : counts.measured === 0
+          ? `Rest ${kind === "past" ? "was" : "is"} not measured for ${kind === "today" ? "tonight's games" : `the games on ${shortDate(date)}`}.`
+          : headline(kind, date, counts.clearHomeRested, projected && kind !== "past")
       const sub = cupAll
         ? `${longDate(date)}. ${plural(games.length, "game", "games")}. The matchups are set and the rest answer follows once the schedule is final.`
         : kind === "past" ? `${longDate(date)}. ${plural(games.length, "game", "games")}${allFinal ? ", all final" : ""}.`
