@@ -28,10 +28,12 @@ describe("database connection lifecycle", () => {
   });
 
   it("handles idle connection failures without an uncaught pool error", async () => {
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const pool = createDbPool(dbPoolConfig(local, {}));
     pool.emit("error", new Error("sensitive connection detail"));
     expect(log).toHaveBeenCalledExactlyOnceWith("Database pool discarded an idle connection");
+    expect(error).not.toHaveBeenCalled();
     await pool.end();
   });
 
