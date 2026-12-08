@@ -151,18 +151,21 @@ export function TeamStripRow({ game, side, answer, asLink }: { game: GameRespons
   if (!asLink) {
     return (
       <div className="fc-srow" data-tone={tone} {...mark}>
-        <Link className="fc-tlink" href={to} aria-label={`${full}: season calendar`}>{team.abbreviation}</Link>
+        <Link className="fc-tlink" href={to} aria-label={`${team.abbreviation}, ${full} season`}>{team.abbreviation}</Link>
         <span className="fc-sbody">{line}{svg}</span>
       </div>
     )
   }
   const words = shown ? stripFacts(shown, past) : null
-  const label = `${full}, the last 10 days up to this game. ${toneWord ? `${toneWord}. ` : ""}${words ? `${words.join(", ")}. ` : ""}Open ${teamCity(team)}'s season.`
+  // The visible text is the link's name (WCAG 2.5.3), with the team and the destination added
+  // for a screen reader.
   return (
-    <Link className="fc-srow" data-tone={tone} {...mark} href={to} aria-label={label}>
+    <Link className="fc-srow" data-tone={tone} {...mark} href={to}>
+      <span className="fc-vh">{full}, the last 10 days up to this game: </span>
       <span className="fc-abbr">{team.abbreviation}</span>
       <span className="fc-sbody">{line}{svg}</span>
       {words ? <span className="fc-cap">{words.join(" · ")}</span> : null}
+      <span className="fc-vh">. Open {teamCity(team)}&apos;s season.</span>
     </Link>
   )
 }

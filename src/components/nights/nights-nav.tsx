@@ -132,9 +132,10 @@ export function NightsNav({ selected, todayKey, days, contextFor }: {
                     href={nightHref(date)}
                     scroll={false}
                     aria-current={date === selected ? "date" : undefined}
-                    aria-label={dayWords(day, date, isToday, context)}
                     tabIndex={date === focusDate ? 0 : -1}
                   >
+                    {/* The cell's marks are a picture of the sentence; the sentence is its name. */}
+                    <span className="fc-vh">{dayWords(day, date, isToday, context)}</span>
                     <span className="fc-mo" aria-hidden="true">{mo}</span>
                     <span className="fc-wd" aria-hidden="true">{wd}</span>
                     <span className="fc-dn" aria-hidden="true">{dn}</span>
@@ -146,7 +147,7 @@ export function NightsNav({ selected, todayKey, days, contextFor }: {
                     <span className="fc-mkw" aria-hidden="true">
                       {mark.kind === "unmeasured" ? <span className="fc-cl fc-none">—</span>
                         : mark.kind === "measured" && mark.clearHomeRested > 0
-                          ? <span className="fc-cl"><i className="fc-mark fc-up" />{mark.clearHomeRested}</span> : null}
+                          ? <span className="fc-cl"><i className="fc-dmark fc-up" />{mark.clearHomeRested}</span> : null}
                     </span>
                   </Link>
                 </li>
@@ -157,7 +158,7 @@ export function NightsNav({ selected, todayKey, days, contextFor }: {
       ) : null}
       <p className="fc-dkey">
         <span><b>9</b> games that night</span>
-        <span><i className="fc-mark fc-up" aria-hidden="true" />a clear rest gap, rested team at home</span>
+        <span><i className="fc-dmark fc-up" aria-hidden="true" />a clear rest gap, rested team at home</span>
         <span><b>—</b> not measured</span>
         <span><i className="fc-ring" aria-hidden="true" />today</span>
         <span><i className="fc-dashline" aria-hidden="true" />projected from the schedule</span>

@@ -232,10 +232,10 @@ test.describe("the way in and the way back", () => {
     await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? "")).toBe("main")
   })
 
-  test("the wordmark goes to the front door", async ({ page }) => {
+  test("the wordmark goes to Tonight", async ({ page }) => {
     await open(page, "/schedule")
     await page.getByRole("link", { name: "FullCourt home" }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(?:\?|$)/)
   })
 
   test("a missing page answers 404 and leads back to tonight's games", async ({ page }) => {
@@ -244,6 +244,6 @@ test.describe("the way in and the way back", () => {
     await expect(page.locator("h1")).toHaveText("This page isn't on the schedule.")
     await expect(page).toHaveTitle(/Page not found/)
     await page.getByRole("link", { name: "Tonight's games" }).click()
-    await expect(page).toHaveURL(/\/games(?:\?|$)/)
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(?:\?|$)/)
   })
 })

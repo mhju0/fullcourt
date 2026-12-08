@@ -140,7 +140,7 @@ export function GameRow({ game, now, target }: { game: GameResponse; now: number
   return (
     <li>
       <Link className="fc-row" id={`game-${game.id}`} data-target={target ? "" : undefined} href={gameHref(game)}>
-        <span className="fc-main">{matchupWords(game)}<small><WhenText game={game} now={now} /></small></span>
+        <span className="fc-rmain">{matchupWords(game)}<small><WhenText game={game} now={now} /></small></span>
         <span className={`fc-side${answer.call ? " fc-called" : ""}`} {...calledMark(answer)}>{side}</span>
       </Link>
     </li>

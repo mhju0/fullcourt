@@ -104,7 +104,7 @@ test("the night strip moves by arrow key and keeps focus on the night picked", a
   const strip = page.getByRole("list", { name: "Nights of the season, earlier to the left" });
   await expect(strip).toBeVisible();
   const current = strip.locator('a[aria-current="date"]');
-  await expect(current).toHaveAttribute("aria-label", /^Wednesday, December 25: 1 game, 1 clear rest gap with the rested team at home\.$/);
+  await expect(current).toHaveAccessibleName(/^Wednesday, December 25: 1 game, 1 clear rest gap with the rested team at home\.$/);
   await current.focus();
   await page.keyboard.press("ArrowRight");
   const next = strip.getByRole("link", { name: /^Thursday, December 26:/ });
@@ -156,7 +156,8 @@ test("Tonight press feedback honors reduced motion", async ({ page }, info) => {
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
   await page.mouse.down();
   await expect.poll(() => back.evaluate(el => getComputedStyle(el).transform)).toBe(reduced ? "none" : "matrix(0.97, 0, 0, 0.97, 0, 0)");
-  if (reduced) expect(await back.evaluate(el => getComputedStyle(el).transitionDuration)).toBe("0s");
+  // The site-wide reduced-motion rule sets 0.01ms, which reads back as 1e-05s: no visible motion.
+  if (reduced) expect(parseFloat(await back.evaluate(el => getComputedStyle(el).transitionDuration))).toBeLessThan(0.001);
   await page.mouse.up();
 });
 

@@ -166,7 +166,7 @@ export function useGameSlate(): GameSlate {
     // The visitor is already on their way to another page; writing this one's URL now would
     // cancel that navigation.
     if (isLeavingPage()) return;
-    const url = slateUrl(window.location.href, season, selectedDate);
+    const url = slateUrl(window.location.href, season, selectedDate, seed.todayKey);
     if (url.href !== window.location.href) {
       writtenSelection.current = selectionKey(url.search);
       if (historyMode.current === "push") window.history.pushState(null, "", url);

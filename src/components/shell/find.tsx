@@ -116,6 +116,8 @@ export function FindButton() {
     const node = dialog.current
     if (!node) return
     const onClose = () => {
+      // "close" arrives as a queued task: a quick Escape then ⌘K can reopen Find before it does.
+      if (node.open) return
       setIsOpen(false)
       if (!navigating.current && opener.current?.isConnected) opener.current.focus()
       opener.current = null

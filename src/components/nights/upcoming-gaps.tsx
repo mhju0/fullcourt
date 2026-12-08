@@ -61,7 +61,7 @@ export function UpcomingGaps({ excludeDate }: { excludeDate: string | null }) {
         {shown.map((g) => (
           <li key={g.gameId}>
             <Link className="fc-row" href={gameHref({ id: g.gameId, date: g.date })}>
-              <span className="fc-main">{teamCity(g.awayTeam)} at {teamCity(g.homeTeam)}<small>{shortDate(g.date)}</small></span>
+              <span className="fc-rmain">{teamCity(g.awayTeam)} at {teamCity(g.homeTeam)}<small>{shortDate(g.date)}</small></span>
               <span className="fc-side fc-called" data-fc-mark="called" data-fc-venue="home" data-fc-gap="large">
                 <Tri dir="up" />{teamCity(g.homeTeam)} much more rested
               </span>

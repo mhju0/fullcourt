@@ -18,14 +18,25 @@ export function readSlateUrl(search: string, fallbackSeason: string, todayKey: s
   return { season, date: dateYear === startYear || dateYear === startYear + 1 ? date : null };
 }
 
-export function slateUrl(href: string, season: string, date: string | null): URL {
+/**
+ * The address for a night on Tonight. The date alone names its season, so `season` is written
+ * only when the date cannot imply it (the 2020 bubble); tonight itself is a bare `/`. Old links
+ * that carry both still read, through {@link readSlateUrl}, and are rewritten to the short form.
+ */
+export function slateUrl(href: string, season: string, date: string | null, todayKey?: string): URL {
   const url = new URL(href);
   if (url.searchParams.has("date") && url.searchParams.get("date") !== date) {
     url.searchParams.delete("game");
     if (url.hash.startsWith("#game-")) url.hash = "";
   }
-  url.searchParams.set("season", season);
-  if (date) url.searchParams.set("date", date);
-  else url.searchParams.delete("date");
+  if (!date) {
+    url.searchParams.delete("date");
+    return url;
+  }
+  const implied = seasonLabelForDateKey(date) === season;
+  if (implied) url.searchParams.delete("season");
+  else url.searchParams.set("season", season);
+  if (implied && date === todayKey) url.searchParams.delete("date");
+  else url.searchParams.set("date", date);
   return url;
 }

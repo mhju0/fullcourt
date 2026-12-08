@@ -134,7 +134,10 @@ body {
 }
 .fc-seg a[aria-current="page"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgb(0 0 0 / 0.14); }
 :root[data-theme="dark"] .fc-seg a[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--rule-strong); }
-.fc-seg a:active, .fc-find-btn:active, .fc-btn:active { transform: scale(0.97); }
+/* Press feedback, only for those who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .fc-seg a:active, .fc-find-btn:active, .fc-btn:active { transform: scale(0.97); }
+}
 @media (hover: hover) and (pointer: fine) {
   .fc-seg a:not([aria-current]):hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 55%, transparent); }
   .fc-find-btn:hover, .fc-btn:hover { background: var(--sunk); }
@@ -269,4 +272,5 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .fc-top *, .fc-footer *, .fc-dialog, .fc-dialog * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .fc-btn { transition: none; }
 }

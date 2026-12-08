@@ -60,7 +60,7 @@ test.describe("tonight", () => {
     await mock(page, { dates: [{ date: "2026-10-20", gameCount: 4, clearHomeRested: 1, measuredGames: 4 }], nights: { "2026-10-20": night } })
     await page.goto("/")
     await expect(h1(page)).toHaveText("1 clear rest gap tonight with the rested team at home.")
-    await expect(strip(page).locator('a[aria-current="date"]')).toHaveAttribute("aria-label", "Tuesday, October 20, today: 4 games, 1 clear rest gap with the rested team at home.")
+    await expect(strip(page).locator('a[aria-current="date"]')).toHaveAccessibleName("Tuesday, October 20, today: 4 games, 1 clear rest gap with the rested team at home.")
     await expect(called(page)).toHaveCount(1)
     await expect(page.locator("article.fc-card")).toHaveCount(1)
     await expect(page.locator("article.fc-card h2")).toHaveText("Brooklyn at Boston")
@@ -91,7 +91,7 @@ test.describe("tonight", () => {
     await mock(page, { dates: [{ date: "2026-10-20", gameCount: 1, clearHomeRested: 0, measuredGames: 0 }], nights: { "2026-10-20": night } })
     await page.goto("/")
     const today = strip(page).locator('a[aria-current="date"]')
-    await expect(today).toHaveAttribute("aria-label", "Tuesday, October 20, today: 1 game, rest gaps not measured.")
+    await expect(today).toHaveAccessibleName("Tuesday, October 20, today: 1 game, rest gaps not measured.")
     await expect(today.locator(".fc-cl.fc-none")).toHaveText("—")
     await expect(page.locator("#game-1 [data-fc-missing]")).toContainText("Not measured")
     await expect(page.getByText("1 game is not measured.")).toBeVisible()
@@ -111,7 +111,7 @@ test.describe("tonight", () => {
     await expect(h1(page)).toHaveText("1 clear rest gap projected for Thu, Nov 5 with the rested team at home.")
     await expect(page.locator(".fc-lede .fc-tag")).toHaveText("Projected from the schedule")
     const cell = strip(page).locator('a[aria-current="date"]')
-    await expect(cell).toHaveAttribute("aria-label", "Thursday, November 5: 1 game, 1 clear rest gap with the rested team at home, projected.")
+    await expect(cell).toHaveAccessibleName("Thursday, November 5: 1 game, 1 clear rest gap with the rested team at home, projected.")
     await expect(cell).toHaveClass(/fc-fut/)
     await expect(page.getByRole("link", { name: "Back to today" })).toBeVisible()
   })
@@ -133,7 +133,11 @@ test.describe("nights and the address", () => {
   test("links restore the night, history moves A to B to A, and a reload keeps it", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-09-15T17:00:00Z"))
     // No games on Christmas Eve this time, so the night between is an empty one.
-    await mock(page, { dates: (s) => releaseDates(s).filter((d) => !d.date.endsWith("12-24")), nights: { "2024-12-25": [releaseGame("2024-12-25")] } })
+    const dates = (season: string) => [
+      { date: "2024-12-20", gameCount: 1, clearHomeRested: 0, measuredGames: 1 },
+      ...releaseDates(season).filter((d) => !d.date.endsWith("12-24")),
+    ]
+    await mock(page, { dates, nights: { "2024-12-25": [releaseGame("2024-12-25")] } })
     await page.goto("/?date=2024-12-25")
     await expect(page.locator("article.fc-card")).toHaveCount(1)
     await strip(page).getByRole("link", { name: /^Tuesday, December 24:/ }).click()
@@ -200,10 +204,10 @@ test.describe("nights and the address", () => {
     })
     await page.clock.setFixedTime(new Date("2026-10-21T04:30:00Z"))
     await page.goto("/")
-    await expect(strip(page).locator('a[aria-current="date"]')).toHaveAttribute("aria-label", /^Tuesday, October 20, today:/)
+    await expect(strip(page).locator('a[aria-current="date"]')).toHaveAccessibleName(/^Tuesday, October 20, today:/)
     await page.clock.setFixedTime(new Date("2026-10-21T10:30:00Z"))
     await page.goto("/")
-    await expect(strip(page).locator('a[aria-current="date"]')).toHaveAttribute("aria-label", /^Wednesday, October 21, today:/)
+    await expect(strip(page).locator('a[aria-current="date"]')).toHaveAccessibleName(/^Wednesday, October 21, today:/)
   })
 })
 
@@ -239,7 +243,7 @@ test.describe("empty days and held games", () => {
     await expect(page.locator(".fc-sub")).toContainText("NBA Cup schedule pending. Matchups to be announced.")
     const cell = strip(page).locator('a[aria-current="date"]')
     await expect(cell.locator(".fc-gn")).toHaveText("TBD")
-    await expect(cell).toHaveAttribute("aria-label", /^Friday, December 4: games to be set by the NBA Cup schedule\./)
+    await expect(cell).toHaveAccessibleName(/^Friday, December 4: games to be set by the NBA Cup schedule\./)
   })
 
   test("a failed load is an error with a way to retry, never an empty day", async ({ page }) => {
@@ -251,8 +255,8 @@ test.describe("empty days and held games", () => {
       : route.fulfill({ json: { data: [game("2026-10-20", 1, unplayed)], error: null } }))
     await page.goto("/?date=2026-10-20")
     await expect(h1(page)).toHaveText("We couldn't load the games for Tue, Oct 20.")
-    await expect(page.getByRole("alert")).toContainText("Schedule unavailable")
-    await expect(page.getByText("No games scheduled")).toHaveCount(0)
+    await expect(page.locator("main").getByRole("alert")).toContainText("Schedule unavailable")
+    await expect(page.locator(".fc-lede")).not.toContainText("No games")
     fail = false
     await page.getByRole("button", { name: "Try again" }).click()
     await expect(page.locator("#game-1")).toBeVisible()

@@ -109,9 +109,14 @@ export function TonightScreen() {
   }, [targetId, slate.status, games])
 
   const contextFor = (date: string) => gameDayContext({ season: slate.season, date, gameCount: 0, today: todayKey })
-  const nav = selected && slate.calendarDays.length
-    ? <NightsNav selected={selected} todayKey={todayKey} days={slate.calendarDays} contextFor={contextFor} />
-    : null
+  // One slot for the picker in every state, so it stays mounted (and keeps keyboard focus) while
+  // the next night loads.
+  const nav = slate.status === "noDays"
+    ? <NightsNav selected={todayKey} todayKey={todayKey} days={[]} contextFor={contextFor} />
+    : selected && slate.calendarDays.length
+      ? <NightsNav selected={selected} todayKey={todayKey} days={slate.calendarDays} contextFor={contextFor} />
+      : null
+  const upcoming = kind === "today" && (slate.status === "slateReady" || slate.status === "slateEmpty")
   const badNote = badDate ? <p className="fc-callout">That isn&apos;t a date we can read, so this shows {selected === todayKey ? "tonight" : "the nearest night with games"}. Pick one below.</p> : null
   const retry = <button className="fc-btn" type="button" onClick={() => slate.send({ type: "RETRY_REQUESTED" })}>Try again</button>
   const topic = (
@@ -139,7 +144,6 @@ export function TonightScreen() {
           <div style={{ marginTop: "1rem" }}>
             <MessageCard tone="error" title="The games did not load" body={slate.message ?? undefined} action={retry} />
           </div>
-          {nav}
         </>
       )
       break
@@ -147,7 +151,6 @@ export function TonightScreen() {
       body = (
         <>
           <Lede h1={`No games in the ${slate.season} schedule yet.`} sub="The schedule appears here once the league publishes it. Pick another date to see an earlier season." />
-          <NightsNav selected={todayKey} todayKey={todayKey} days={[]} contextFor={contextFor} />
         </>
       )
       break
@@ -167,8 +170,6 @@ export function TonightScreen() {
             sub={<>{longDate(date)}. {context?.message ?? "No games on the schedule this night."} {go}</>}
           />
           {badNote}
-          {nav}
-          {kind === "today" ? <UpcomingGaps excludeDate={date} /> : null}
         </>
       )
       break
@@ -236,8 +237,6 @@ export function TonightScreen() {
               <ul className="fc-rows">{rows.map((g) => <GameRow key={g.id} game={g} now={now} target={g.id === targetId} />)}</ul>
             </section>
           ) : null}
-          {nav}
-          {kind === "today" ? <UpcomingGaps excludeDate={date} /> : null}
         </>
       )
       break
@@ -248,6 +247,8 @@ export function TonightScreen() {
     <div className="fc-night">
       <Suspense fallback={null}><RouteObserver onSearch={onSearch} /></Suspense>
       {body}
+      {nav}
+      {upcoming ? <UpcomingGaps excludeDate={selected} /> : null}
       {topic}
     </div>
   )
