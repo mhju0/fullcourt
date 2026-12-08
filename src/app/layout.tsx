@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/shell/site-header";
 import { SiteFooter } from "@/components/shell/site-footer";
 import "./globals.css";
 import "./shell.css";
+import "./nights.css";
 import { SITE_URL } from "@/lib/site-url";
 import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme";
 

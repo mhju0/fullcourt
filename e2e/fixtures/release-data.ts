@@ -1,4 +1,4 @@
-import type { FatigueInfo, GameDateCount, GameResponse, ShotQualityResponse } from "../../src/types";
+import type { AnalysisResponse, FatigueInfo, GameDateCount, GameDetailResponse, GameResponse, ShotQualityResponse } from "../../src/types";
 
 const homeFatigue: FatigueInfo = {
   score: 1, isBackToBack: false, is3In4: false, travelDistanceMiles: 0,
@@ -15,7 +15,7 @@ const awayFatigue: FatigueInfo = {
 export function releaseDates(season: string): GameDateCount[] {
   const year = season.slice(0, 4);
   return ["12-24", "12-25", "12-26", "01-02"].map(day => ({
-    date: `${day.startsWith("01") ? Number(year) + 1 : year}-${day}`, gameCount: 1, clearHomeRested: 0, measuredGames: 1,
+    date: `${day.startsWith("01") ? Number(year) + 1 : year}-${day}`, gameCount: 1, clearHomeRested: 1, measuredGames: 1,
   })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -31,6 +31,26 @@ export function releaseGame(date: string): GameResponse {
     restAdvantage: { differential: 3, advantageTeam: "home" }, projectedFatigue: false, neutralCity: null,
     seasonOpeners: { home: false, away: false },
   };
+}
+
+// Synthetic rates and counts: they exercise how a history line is drawn, not what history says.
+export const releaseAnalysis = {
+  latestEvidenceDate: "2024-12-24", totalGames: 900, overallWins: 560, overallWinRate: 62.2, thresholds: [], eras: [],
+  gapRanges: [
+    { key: "small", min: 0.5, max: 3, games: 600, restedTeamWins: 360, winPct: 60 },
+    { key: "medium", min: 3, max: 5, games: 200, restedTeamWins: 128, winPct: 64 },
+    { key: "large", min: 5, max: null, games: 100, restedTeamWins: 66, winPct: 66 },
+  ],
+  homeAwayBreakdown: { awayTeamMoreRested: { games: 700, restedTeamWins: 287, winPct: 41 } },
+  venueBaseline: { games: 5000, homeWins: 3000, homeWinPct: 60, roadWinPct: 40 },
+  seasonWinRates: [{ season: "2023-24", homeGames: 1200, homeWins: 700, latestEvidenceDate: "2024-04-14" }],
+} as unknown as AnalysisResponse;
+
+export function releaseGameDetail(id: number): GameDetailResponse | null {
+  const key = String(id);
+  if (!/^\d{8}$/.test(key)) return null;
+  const game = releaseGame(`${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}`);
+  return { game, homeRecentWeek: [], awayRecentWeek: [] };
 }
 
 // Synthetic raw cells and publication metadata exercise the NBA-web display contract only.

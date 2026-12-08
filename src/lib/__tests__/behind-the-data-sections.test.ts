@@ -14,16 +14,12 @@ import { PRODUCT_ROUTES } from "@/lib/shell-nav";
  */
 describe("methodologyHrefFor", () => {
   it("answers for every surface the fatigue score is rendered on", () => {
-    // The three that share one section. The games board is the case that was broken; it was
-    // `/` until the front-door swap on 2026-08-12 moved it to `/games`.
-    expect(methodologyHrefFor("/games")).toBe("/behind-the-data/rest-advantage");
+    // The surfaces that share one section. The games board is the case that was broken; it moved
+    // from `/` to `/games` on 2026-08-12 and back to `/`, as Tonight, in the 2.0 redesign.
+    expect(methodologyHrefFor("/")).toBe("/behind-the-data/rest-advantage");
     expect(methodologyHrefFor("/analysis")).toBe("/behind-the-data/rest-advantage");
     expect(methodologyHrefFor("/season")).toBe("/behind-the-data/rest-advantage");
     expect(methodologyHrefFor("/home-court")).toBe("/behind-the-data/rest-advantage");
-  });
-
-  it("claims no section for the front door, which documents itself", () => {
-    expect(methodologyHrefFor("/")).toBeNull();
   });
 
   it("answers for each single-surface section", () => {
@@ -40,7 +36,6 @@ describe("methodologyHrefFor", () => {
     // asserted the other way in "answers for each single-surface section" above, and what is
     // left are routes that genuinely have no method page and are not meant to.
     expect(methodologyHrefFor("/nope")).toBeNull();
-    expect(methodologyHrefFor("/")).toBeNull();
   });
 });
 

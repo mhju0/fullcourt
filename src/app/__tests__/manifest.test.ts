@@ -17,7 +17,7 @@ describe("web app manifest", () => {
   it("starts at the games board, not the marketing page", () => {
     // The front door argues; the pinned app is for someone already convinced. Same contract
     // as the GAMES tab after the 2026-08-12 front-door swap.
-    expect(m.start_url).toBe("/games");
+    expect(m.start_url).toBe("/");
   });
 
   it("launches on the light theme's page colour", () => {

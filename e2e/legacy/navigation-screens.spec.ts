@@ -24,7 +24,7 @@ test("the method link visibly answers the pointer", async ({ page }) => {
 });
 
 test("the footer's links visibly answer the pointer", async ({ page }) => {
-  await page.goto("/games");
+  await page.goto("/analysis");
   const footer = page.getByRole("navigation", { name: "More pages" });
   await answersThePointer(page, footer.getByRole("link", { name: "Data status", exact: true }));
   await answersThePointer(page, footer.getByRole("link", { name: "How it's measured", exact: true }));

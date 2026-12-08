@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { releaseGame } from "./fixtures/release-data";
+
+import { CUP_FATIGUE_PENDING_NOTE as NOTE } from "../src/lib/cup-schedule-copy";
 
 // The BY TEAM view: one team's season, with the rest gap turned to that team's side.
 test.describe("Games by team", () => {
@@ -119,3 +122,67 @@ test("the desktop day arrows sit above the date rule and do not move", async ({ 
   const after = (await next.boundingBox())!;
   expect([after.x, after.y]).toEqual([before.x, before.y]);
 });
+
+// Moved from games-cup-pending.spec.ts when Tonight replaced the board (PR 5); Team (PR 6) and
+// History replace these screens in turn.
+for (const width of [320, 390, 1440]) {
+  test(`By Team shows pending Cup rest without suppressing the final result at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.clock.setFixedTime(new Date("2026-12-13T17:00:00Z"));
+    await page.route("**/api/games/team?*", route => route.fulfill({ json: { data: [{
+      id: 118730, date: "2026-12-12", status: "final", tipOffEt: "9:00 PM ET", tipOffUtc: "2026-12-13T02:00:00Z",
+      isHome: true, neutralCity: null, opponent: { id: 29, name: "Trail Blazers", abbreviation: "POR", city: "Portland" },
+      teamScore: 141, opponentScore: 135, overtimePeriods: 1, restAdvantage: { differential: 4.89, advantageTeam: "home" },
+      projectedFatigue: false, cupSchedulePending: true,
+    }], error: null } }));
+    await page.goto("/games/team?season=2026-27&team=DEN");
+    const row = page.getByTestId("team-game-row");
+    await expect(row).toContainText("W 141–135 FINAL/OT");
+    await expect(row).toContainText("TBD");
+    await expect(row).not.toContainText("4.8");
+    await expect(page.getByText(NOTE, { exact: true })).toHaveCount(1);
+    await expect(page.getByTestId("team-summary-line").locator("dd").nth(3)).toContainText("—");
+    await page.evaluate(() => {
+      const sizes = [...document.querySelectorAll<HTMLElement>("body *")].map(el => {
+        const style = getComputedStyle(el);
+        return { el, font: parseFloat(style.fontSize), line: parseFloat(style.lineHeight) };
+      });
+      for (const { el, font, line } of sizes) {
+        el.style.fontSize = `${font * 2}px`;
+        if (Number.isFinite(line)) el.style.lineHeight = `${line * 2}px`;
+      }
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+for (const width of [390, 1440]) {
+  test(`game detail modal distinguishes Cup-pending estimates at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const game = releaseGame("2026-12-12");
+    game.overtimePeriods = 2;
+    game.cupSchedulePending = { home: true, away: false };
+    game.homeFatigue = null;
+    game.restAdvantage = null;
+    await page.route("**/api/analysis**", route => route.fulfill({ json: { data: {
+      latestEvidenceDate: "2026-12-12", totalGames: 1000, overallWins: 620, overallWinRate: 62,
+      thresholds: [], gapRanges: [], eras: [], seasonWinRates: [],
+      homeAwayBreakdown: { homeTeamMoreRested: { games: 1000, restedTeamWins: 620, winPct: 62 }, awayTeamMoreRested: { games: 500, restedTeamWins: 200, winPct: 40 } },
+      venueBaseline: { games: 2000, homeWins: 1200, homeWinPct: 60, roadWinPct: 40 },
+    }, error: null } }));
+    await page.route("**/api/games/search?*", route => route.fulfill({ json: { data: {
+      games: [{ gameId: game.id, date: game.date, season: game.season, homeTeamAbbreviation: "BOS", awayTeamAbbreviation: "BKN", homeScore: 110, awayScore: 100, homeFatigueScore: null, awayFatigueScore: 4, restAdvantageDifferential: null, advantageTeam: null, restedTeamWon: null }],
+      total: 1, page: 1, limit: 20,
+    }, error: null } }));
+    await page.route(`**/api/game/${game.id}`, route => route.fulfill({ json: { data: { game, homeRecentWeek: [], awayRecentWeek: [] }, error: null } }));
+    await page.goto("/analysis");
+    await page.getByRole("button", { name: /^Open details:/ }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Game details" });
+    await expect(dialog.getByText("FINAL/2OT", { exact: true })).toBeVisible();
+    await expect(dialog.getByText(NOTE, { exact: true })).toHaveCount(1);
+    await expect(dialog.getByText("HOME · BOS · TBD", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("NO DATA", { exact: true })).toHaveCount(0);
+    await expect(dialog.getByText("NO FATIGUE DATA", { exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

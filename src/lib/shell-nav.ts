@@ -17,7 +17,7 @@ export interface ShellTab {
 }
 
 export const SHELL_TABS: readonly ShellTab[] = [
-  { key: "tonight", href: "/games", label: "Tonight", match: ["/", "/games"] },
+  { key: "tonight", href: "/", label: "Tonight", match: ["/", "/game"] },
   { key: "teams", href: "/games/team", label: "Teams", match: ["/games/team"] },
   { key: "league", href: "/schedule", label: "League", match: ["/schedule", "/season"] },
   { key: "history", href: "/analysis", label: "Does rest matter?", shortLabel: "History", match: ["/analysis", "/home-court"] },
@@ -32,6 +32,11 @@ export const SHELL_TABS: readonly ShellTab[] = [
 function owns(pathname: string, prefix: string): number {
   if (prefix === "/") return pathname === "/" ? 1 : 0;
   return pathname === prefix || pathname.startsWith(prefix + "/") ? prefix.length : 0;
+}
+
+/** A tab's current address, so a link into another screen follows it when that screen moves. */
+export function tabHref(key: ShellTab["key"]): string {
+  return SHELL_TABS.find((tab) => tab.key === key)!.href;
 }
 
 /** The tab a route belongs to. The longest matching prefix wins, so /games/team is Teams, not Tonight. */
@@ -71,7 +76,7 @@ export interface FindPage extends ShellLink {
 
 /** Every page Find lists. These are also the site's product routes. */
 export const FIND_PAGES: readonly FindPage[] = [
-  { href: "/games", label: "Tonight", keywords: "games night slate schedule today tonight" },
+  { href: "/", label: "Tonight", keywords: "games night slate schedule today tonight date picker" },
   { href: "/games/team", label: "Teams", keywords: "team season calendar games by team" },
   { href: "/schedule", label: "League", keywords: "schedule edge friendliest toughest travel miles" },
   { href: "/season", label: "Season so far", keywords: "season report league so far" },
@@ -92,7 +97,7 @@ export const FIND_PAGES: readonly FindPage[] = [
 
 /** The screens that show figures. Each is documented by a How it's measured article. */
 export const PRODUCT_ROUTES: readonly string[] = [
-  "/games",
+  "/",
   "/season",
   "/schedule",
   "/home-court",
@@ -105,7 +110,7 @@ export const PRODUCT_ROUTES: readonly string[] = [
 ];
 
 /** The pages Find shows before anything is typed. */
-export const FIND_START_PAGES: readonly string[] = ["/games", "/games/team", "/schedule", "/analysis", "/explore", "/shooting"];
+export const FIND_START_PAGES: readonly string[] = ["/", "/games/team", "/schedule", "/analysis", "/explore", "/shooting"];
 
 /** A team's page. */
 export function teamHref(abbreviation: string): string {

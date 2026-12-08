@@ -8,9 +8,8 @@ import { THEME_COLORS } from "@/lib/theme";
  * manifest; every major sports property ships apple-touch-icons (verified against their
  * heads, 2026-08-15). Next serves this at /manifest.webmanifest and links it from every page.
  *
- * `start_url` is the games board, not `/`. The front door is a marketing argument; someone
- * who pinned the site to their home screen has already heard it, and "take me back to the
- * product" is the same contract the GAMES tab carries (docs/FRONTEND.md, front-door swap).
+ * `start_url` is `/`, which is Tonight in the 2.0 redesign (ADR 0017): someone who pinned the
+ * site to their home screen comes back to tonight's games, the same place the Tonight tab goes.
  *
  * `display: standalone` is what stops the pinned site opening in browser chrome. The app's
  * own nav carries every route, so losing the browser back button costs nothing here.
@@ -24,7 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "FullCourt",
     description:
       "NBA analytics for rest, travel, and schedule density, checked against games since 1985-86.",
-    start_url: "/games",
+    start_url: "/",
     display: "standalone",
     // The light theme's --bg (THEME_COLORS.light). A manifest holds one colour; the page itself
     // switches to dark when the device or the footer asks for it.

@@ -136,7 +136,7 @@ export default async function DataStatusPage() {
       <div className="grid gap-4">
         <StatusCard
           title="Game results"
-          href="/games"
+          href="/"
           coverage={game ? `${game.finalGames.toLocaleString()} final regular-season games` : "Unavailable"}
           through={game?.latestFinalDate ?? "Unknown"}
           refresh="Not recorded."

@@ -54,8 +54,6 @@ const SPACE_OK = new Set([...SPACE_SCALE, 0, 28]);
  */
 const EXEMPT = [
   { match: /^src\/components\/officiating\.module\.css$/, raw: /font-size:\s*clamp\(80px,\s*8vw,\s*112px\)/, why: "D-59 owner-approved big-stat Officiating hero; remaining styles use the shared scale" },
-  // A full-bleed editorial surface on its own fluid clamp() display scale.
-  { match: /^src\/components\/home\.module\.css$/, why: "the front door: fluid clamp() display scale" },
   // A fixed 1200×630 brand asset, not a page.
   { match: /^src\/app\/opengraph-image\.tsx$/, why: "brand asset, not a page" },
   { match: /^src\/lib\/brand\//, why: "brand asset, not a page" },
@@ -65,6 +63,8 @@ const EXEMPT = [
   // prototype; this audit's scale is the pre-2.0 one it replaces, screen by screen.
   { match: /^src\/app\/shell\.css$/, why: "ADR 0017: the 2.0 shell, on the prototype's scale" },
   { match: /^src\/components\/shell\//, why: "ADR 0017: the 2.0 shell, on the prototype's scale" },
+  { match: /^src\/app\/nights\.css$/, why: "ADR 0017: Tonight and Game, on the prototype's scale" },
+  { match: /^src\/components\/nights\//, why: "ADR 0017: Tonight and Game, on the prototype's scale" },
   {
     match: /^src\/app\/explore\/page\.tsx$/,
     raw: /^\s*<ul aria-label="Basketball studies" className="grid grid-cols-1 gap-2\.5 sm:auto-rows-fr sm:grid-cols-2 sm:gap-4">\s*$/,

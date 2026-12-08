@@ -51,7 +51,7 @@ const NOWRAP = { whiteSpace: "nowrap" } as const
 
 /** The board on this game's date with its row already open (`?game=` expands, `#game-` scrolls). */
 function boardHref(game: TeamScheduleGame, season: string): string {
-  return `/games?season=${encodeURIComponent(season)}&date=${game.date}&game=${game.id}#game-${game.id}`
+  return `/?season=${encodeURIComponent(season)}&date=${game.date}&game=${game.id}#game-${game.id}`
 }
 
 /**

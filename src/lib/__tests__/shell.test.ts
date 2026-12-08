@@ -12,7 +12,7 @@ describe("the five tabs", () => {
   it("mark the tab a route belongs to", () => {
     const cases: [string, string | undefined][] = [
       ["/", "tonight"],
-      ["/games", "tonight"],
+      ["/game", "tonight"],
       ["/games/team", "teams"],
       ["/schedule", "league"],
       ["/season", "league"],
@@ -72,7 +72,7 @@ describe("Find", () => {
 
   it("shows a start list before anything is typed", () => {
     expect(search("  ", null).items.map((i) => i.href)).toEqual([
-      "/games",
+      "/",
       "/games/team",
       "/schedule",
       "/analysis",

@@ -184,7 +184,8 @@ export function FindButton() {
                 } else if (event.key === "ArrowUp" && items.length) {
                   event.preventDefault()
                   setActive((selected - 1 + items.length) % items.length)
-                } else if (event.key === "Enter" && selected >= 0) {
+                } else if (event.key === "Enter" && selected >= 0 && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+                  // Enter that confirms an IME composition (Korean, Japanese, Chinese) is not a choice.
                   event.preventDefault()
                   go(items[selected], true)
                 }

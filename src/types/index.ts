@@ -88,6 +88,12 @@ export interface GameDateCount {
    * Cup schedule, missing scores) `clearHomeRested` is not measured and shows "—", not 0.
    */
   measuredGames: number;
+  /**
+   * The date's rest figures are projected from the schedule, not measured: it falls after the
+   * season's first unplayed date (`isProjectedFatigue`). Absent from responses built before it
+   * existed, which read as measured.
+   */
+  projected?: boolean;
 }
 
 /** One game in a team's last days before another, for the Season strip (`src/lib/strip-days.ts`). */

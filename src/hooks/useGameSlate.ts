@@ -50,6 +50,10 @@ export interface GameSlate {
   monthGrid: { leadingBlanks: number; days: readonly SlateDay[] };
   /** Which of the four chip-region renderings applies. */
   calendar: CalendarView;
+  /** Every calendar day of the season's span, days without games included, oldest first. */
+  calendarDays: readonly GameDateCount[];
+  /** "Today" in the NBA's Eastern calendar (until 6 AM ET), frozen at mount. */
+  todayKey: string;
   selectedDate: string | null;
   lastDate: string | null;
   canPreviousDay: boolean;
@@ -245,6 +249,7 @@ export function useGameSlate(): GameSlate {
     [state.selectedDate, state.observedCounts, season]
   );
   const days = useMemo(() => daysInMonth(state).map(toSlateDay), [state, toSlateDay]);
+  const calendarDays = useMemo(() => seasonCalendarDays(state), [state]);
   const week = useMemo(() => weekDays(state).map(toSlateDay), [state, toSlateDay]);
   const monthGrid = useMemo(() => {
     const { leadingBlanks, days: all } = monthCalendar(state);
@@ -278,6 +283,8 @@ export function useGameSlate(): GameSlate {
     week,
     monthGrid,
     calendar: calendarView(state),
+    calendarDays,
+    todayKey: seed.todayKey,
     selectedDate,
     lastDate: state.days.reduce<string | null>((last, day) => !last || day.date > last ? day.date : last, null),
     canPreviousDay: canShiftDay(state, -1),

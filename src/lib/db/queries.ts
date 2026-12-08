@@ -769,16 +769,19 @@ export async function getRegularSeasonGameDatesWithCounts(
       window ? lte(games.date, window.to) : undefined
     )
   );
+  // One connection serves each request, so the two reads run in turn.
   const cupPending = await getCupSchedulePending(
     rows.filter((row) => needsCupScheduleContext(row.season, String(row.date))),
     publishedCupFatigue(rows)
   );
+  const firstUnplayed = await getFirstUnplayedDate(season);
   return countGamesByDate(
     rows.map((row) => ({
       date: String(row.date),
       restAdvantage: boardRestAdvantage(row, cupPending.get(row.id)),
       neutralCity: row.neutralSite ? row.neutralVenueCity : null,
-    }))
+    })),
+    firstUnplayed
   );
 }
 

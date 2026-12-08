@@ -37,18 +37,18 @@ describe("route error boundary", () => {
     expect(text).toContain("Try again");
   });
 
-  it("sends the games button to the games board, not the front door", () => {
-    // The defect this file exists for. `/` was the games board until 2026-08-12; it is the
-    // marketing page now, so a button labelled "Today's games" pointing there is a link whose
-    // label and destination disagree — shown to someone whose page has already failed.
+  it("sends the games button to Tonight", () => {
+    // The defect this file exists for: `/` stopped being the games board on 2026-08-12 and a
+    // button labelled "Today's games" kept pointing there, so its label and destination
+    // disagreed. `/` is Tonight again since the 2.0 redesign (ADR 0017).
     const hrefs = [...plain.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-    expect(hrefs).toEqual(["/games"]);
+    expect(hrefs).toEqual(["/"]);
   });
 
   it("labels that button as the board it opens", () => {
     // Asserted together with the href above: either half alone still permits the pair to
     // disagree, which is precisely the shape of the bug that shipped.
-    expect(plain).toMatch(/href="\/games"[^>]*>[^<]*Tonight&#x27;s games/);
+    expect(plain).toMatch(/href="\/"[^>]*>[^<]*Tonight&#x27;s games/);
   });
 
   it("shows the reference digest only when the error carries one", () => {

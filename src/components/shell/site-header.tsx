@@ -40,6 +40,27 @@ export function SiteHeader() {
     if (menu.current) menu.current.open = false
   }, [pathname])
 
+  // A <details> menu stays open until its summary is pressed again; close it on Escape (focus
+  // back on the summary) and on a press anywhere outside it, as a menu is expected to.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const el = menu.current
+      if (event.key !== "Escape" || !el?.open) return
+      el.open = false
+      el.querySelector("summary")?.focus()
+    }
+    const onPointer = (event: PointerEvent) => {
+      const el = menu.current
+      if (el?.open && !el.contains(event.target as Node)) el.open = false
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", onPointer)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", onPointer)
+    }
+  }, [])
+
   return (
     <header className="fc-top">
       <div className="fc-wrap fc-top-in">

@@ -52,7 +52,9 @@ const nextConfig: NextConfig = {
   // The old upcoming view now lives in Games. Keep this redirect reversible.
   async redirects() {
     return [
-      { source: "/upcoming", destination: "/games", permanent: false },
+      // `/` is Tonight (ADR 0017). The query is carried over, so `date` and `game` survive.
+      { source: "/games", destination: "/", permanent: false },
+      { source: "/upcoming", destination: "/", permanent: false },
     ];
   },
   async headers() {
