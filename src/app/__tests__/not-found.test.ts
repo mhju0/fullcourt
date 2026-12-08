@@ -29,18 +29,19 @@ describe("404 page", () => {
 
   it("offers exactly the two ways out it names", () => {
     const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-    expect(hrefs).toEqual(["/games", "/games/team"]);
+    expect(hrefs).toEqual(["/", "/games/team"]);
   });
 
-  it("sends tonight's games to the games board, not the front door", () => {
+  it("sends tonight's games to Tonight", () => {
     // The defect that shipped on 2026-08-12: a "Games" button pointing at the marketing page.
-    // Href and label asserted together: either alone still permits the pair to drift apart.
-    expect(html).toMatch(/href="\/games"[^>]*>[^<]*Tonight&#x27;s games/);
+    // `/` is Tonight since the 2.0 redesign. Href and label asserted together: either alone
+    // still permits the pair to drift apart.
+    expect(html).toMatch(/href="\/"[^>]*>[^<]*Tonight&#x27;s games/);
     expect(html).toMatch(/href="\/games\/team"[^>]*>[^<]*Teams/);
   });
 
   it("keeps the prose and the destinations telling the same story", () => {
     expect(text).toContain("Start from tonight's games");
-    expect(html).toContain('href="/games"');
+    expect(html).toContain('href="/"');
   });
 });

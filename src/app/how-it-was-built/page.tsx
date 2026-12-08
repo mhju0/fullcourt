@@ -89,7 +89,7 @@ export default function HowItWasBuiltPage() {
           <p className={styles.lead}>“They looked tired” is easy to say after a loss. Checking that idea requires schedules, results and a fair comparison group.</p>
           <p className={styles.text}>FullCourt brings those records together so a fan can inspect the conditions and see how much the historical pattern actually supports.</p>
           <p className={styles.note}><strong className="mono">Scope</strong>This is a research application. Its comparisons do not isolate what rest caused, and its fatigue score is not a complete forecast of a winner.</p>
-          <div className={styles.actions}><Link className="build-action" href="/games">Inspect a game</Link><Link className="build-action" href="/about">About the project</Link><a className="build-action" href="https://github.com/mhju0/fullcourt">Source repository ↗</a></div>
+          <div className={styles.actions}><Link className="build-action" href="/">Inspect a game</Link><Link className="build-action" href="/about">About the project</Link><a className="build-action" href="https://github.com/mhju0/fullcourt">Source repository ↗</a></div>
         </Chapter>
         <Chapter index={1}>
           <ol className={styles.grid3}>

@@ -116,6 +116,8 @@ export function FindButton() {
     const node = dialog.current
     if (!node) return
     const onClose = () => {
+      // "close" arrives as a queued task: a quick Escape then ⌘K can reopen Find before it does.
+      if (node.open) return
       setIsOpen(false)
       if (!navigating.current && opener.current?.isConnected) opener.current.focus()
       opener.current = null
@@ -184,7 +186,8 @@ export function FindButton() {
                 } else if (event.key === "ArrowUp" && items.length) {
                   event.preventDefault()
                   setActive((selected - 1 + items.length) % items.length)
-                } else if (event.key === "Enter" && selected >= 0) {
+                } else if (event.key === "Enter" && selected >= 0 && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+                  // Enter that confirms an IME composition (Korean, Japanese, Chinese) is not a choice.
                   event.preventDefault()
                   go(items[selected], true)
                 }

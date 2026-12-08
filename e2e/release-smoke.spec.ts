@@ -22,10 +22,10 @@ test.beforeEach(async ({ page }, info) => {
     if (response.url().includes("/api/") && response.status() >= 400) unexpected.push(`${response.status()} ${response.url()}`);
   });
   info.annotations.push({ type: "fixture", description: "Synthetic API data; built application; no database or provider access" });
-  const response = await page.goto("/games?season=2024-25&date=2024-12-25");
+  const response = await page.goto("/?date=2024-12-25");
   info.annotations.push({ type: "runtime", description: response!.headers()["x-fullcourt-fixture-runtime"] });
-  await expect(page.getByRole("button", { name: /^Expand .* game details$/ })).toHaveCount(1);
-  await expect(page.getByLabel("SEASON", { exact: true })).toHaveValue("2024-25");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("There was 1 clear rest gap that night with the rested team at home.");
+  await expect(page.locator("article.fc-card")).toHaveCount(1);
   expect(unexpected).toEqual([]);
 });
 
@@ -33,31 +33,34 @@ test.afterEach(async ({ page }) => {
   expect(errors.get(page)).toEqual([]);
 });
 
-test("Games filters, URL state and opened matchup work with keyboard", async ({ page }, info) => {
-  const row = page.getByRole("button", { name: /^Expand .* game details$/ });
-  await expect(row).toContainText("110");
-  await row.focus();
-  await page.keyboard.press("Enter");
-  const opened = page.getByRole("button", { name: /^Collapse .* game details$/ });
-  await expect(opened).toHaveAttribute("aria-expanded", "true");
-  await expect(page).toHaveURL(/game=20241225/);
-  await expect(page.getByText("AWAY · BKN", { exact: true })).toBeVisible();
+test("a past night, its picker, the URL and a game page work with the keyboard", async ({ page }, info) => {
+  const card = page.locator("article.fc-card");
+  await expect(card).toContainText("Final: Brooklyn 100, Boston 110");
+  await expect(card.locator('[data-fc-mark="called"]')).toHaveAttribute("data-fc-venue", "home");
+  await expect(card.locator("[data-fc-rate]").first()).toHaveAttribute("data-fc-n", "200");
   await expectAccessible(page);
-  const screenshot = info.outputPath("games-opened.png");
+  const screenshot = info.outputPath("tonight-past-night.png");
   await page.screenshot({ path: screenshot, fullPage: true });
-  await info.attach("Opened matchup", { path: screenshot, contentType: "image/png" });
-  await page.keyboard.press("Space");
-  await expect(row).toHaveAttribute("aria-expanded", "false");
-  await expect(row).toBeFocused();
-  const season = page.getByLabel("SEASON", { exact: true });
-  await season.selectOption("2023-24");
-  await expect(page).toHaveURL(/season=2023-24/);
-  await expect(page).not.toHaveURL(/game=/);
-  if (info.project.name.startsWith("phone")) await page.getByRole("button", { name: "Calendar", exact: true }).click();
-  await page.getByRole("button", { name: "JAN", exact: true }).click();
-  await expect(page).toHaveURL(/date=2024-01-02/);
-  await expect(page.getByTestId("selected-date-display")).toContainText("JANUARY 2, 2024");
-  await expect(page.getByRole("button", { name: /^Expand .* game details$/ })).toHaveCount(1);
+  await info.attach("A past night", { path: screenshot, contentType: "image/png" });
+
+  const date = page.getByLabel("Pick a date", { exact: true });
+  await date.fill("2024-01-02");
+  await date.press("Enter");
+  await expect(page).toHaveURL(/\/\?date=2024-01-02$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("that night");
+  await expect(page.locator("article.fc-card h2")).toHaveText("Brooklyn at Boston");
+
+  await page.locator("article.fc-card h2 a").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/game\?id=20240102&date=2024-01-02$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Boston was clearly more rested.");
+  await expect(page.getByRole("heading", { name: "What history says" })).toBeVisible();
+  await expectAccessible(page);
+  const game = info.outputPath("game-page.png");
+  await page.screenshot({ path: game, fullPage: true });
+  await info.attach("A game page", { path: game, contentType: "image/png" });
+  await page.getByRole("link", { name: "Back to Tue, Jan 2" }).click();
+  await expect(page).toHaveURL(/\/\?date=2024-01-02$/);
 });
 
 test("opened Find is accessible and Escape returns opener focus", async ({ page }, info) => {
@@ -80,13 +83,13 @@ test("opened Find is accessible and Escape returns opener focus", async ({ page 
 });
 
 test("Find shortcut returns focus and keyboard selection navigates", async ({ page }) => {
-  const season = page.getByLabel("SEASON", { exact: true });
-  await season.focus();
+  const date = page.getByRole("button", { name: "Go to date", exact: true });
+  await date.focus();
   await page.keyboard.press("Control+k");
   const input = page.getByPlaceholder("Team, player or page");
   await expect(input).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(season).toBeFocused();
+  await expect(date).toBeFocused();
   await page.keyboard.press("Control+k");
   await input.fill("how it was built");
   await expect(page.getByRole("dialog").getByRole("option")).toHaveCount(1);
@@ -97,25 +100,20 @@ test("Find shortcut returns focus and keyboard selection navigates", async ({ pa
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
-test("calendar selects a date and preserves keyboard focus", async ({ page }, info) => {
-  const phone = info.project.name.startsWith("phone");
-  const toggle = page.getByRole("button", { name: "Calendar", exact: true });
-  if (phone) {
-    await toggle.focus();
-    await page.keyboard.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  }
-  const calendar = page.locator("#games-calendar");
-  await expect(calendar).toBeVisible();
-  await expectAccessible(page);
-  const day = calendar.getByRole("button", { name: /December 26, 2024/i }).filter({ visible: true });
-  await day.focus();
+test("the night strip moves by arrow key and keeps focus on the night picked", async ({ page }) => {
+  const strip = page.getByRole("list", { name: "Nights of the season, earlier to the left" });
+  await expect(strip).toBeVisible();
+  const current = strip.locator('a[aria-current="date"]');
+  await expect(current).toHaveAccessibleName(/^Wednesday, December 25: 1 game, 1 clear rest gap with the rested team at home\.$/);
+  await current.focus();
+  await page.keyboard.press("ArrowRight");
+  const next = strip.getByRole("link", { name: /^Thursday, December 26:/ });
+  await expect(next).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/date=2024-12-26/);
-  if (phone) {
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(toggle).toBeFocused();
-  } else await expect(day).toBeFocused();
+  await expect(page).toHaveURL(/\/\?date=2024-12-26$/);
+  await expect(next).toHaveAttribute("aria-current", "date");
+  await expect(next).toBeFocused();
+  await expectAccessible(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });
 
@@ -148,18 +146,18 @@ test("rapid Find reopening keeps input focus and navigation does not refocus the
   await expect(opener).not.toHaveAttribute("data-palette-restore", "called");
 });
 
-test("Games press feedback honors reduced motion", async ({ page }, info) => {
+test("Tonight press feedback honors reduced motion", async ({ page }, info) => {
   const reduced = info.project.name === "phone-reduced";
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(reduced);
-  const previous = page.getByRole("button", { name: "Previous day", exact: true });
-  await expect(previous).toBeEnabled();
-  await previous.scrollIntoViewIfNeeded();
-  const box = await previous.boundingBox();
+  const back = page.getByRole("link", { name: "Back to today", exact: true });
+  await back.scrollIntoViewIfNeeded();
+  const box = await back.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
   await page.mouse.down();
-  await expect.poll(() => previous.evaluate(el => getComputedStyle(el).transform)).toBe(reduced ? "none" : "matrix(0.97, 0, 0, 0.97, 0, 0)");
-  if (reduced) expect(await previous.evaluate(el => getComputedStyle(el).transitionDuration)).toBe("0s");
+  await expect.poll(() => back.evaluate(el => getComputedStyle(el).transform)).toBe(reduced ? "none" : "matrix(0.97, 0, 0, 0.97, 0, 0)");
+  // The site-wide reduced-motion rule sets 0.01ms, which reads back as 1e-05s: no visible motion.
+  if (reduced) expect(parseFloat(await back.evaluate(el => getComputedStyle(el).transitionDuration))).toBeLessThan(0.001);
   await page.mouse.up();
 });
 

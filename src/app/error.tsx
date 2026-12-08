@@ -30,7 +30,7 @@ export default function Error({
         <button type="button" className="fc-btn" onClick={reset}>
           Try again
         </button>
-        <Link className="fc-btn" href="/games">
+        <Link className="fc-btn" href="/">
           Tonight&apos;s games
         </Link>
       </div>

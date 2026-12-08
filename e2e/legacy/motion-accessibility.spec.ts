@@ -62,25 +62,6 @@ for (const width of [390, 1440]) {
         }
       });
 
-      test("Games arrows and date chips share reduced-motion-safe press feedback", async ({ page }) => {
-        await page.goto("/games?season=2025-26&date=2026-04-12");
-        const previous = page.getByRole("button", { name: "Previous day", exact: true });
-        const next = page.getByRole("button", { name: "Next day", exact: true });
-        await expect(previous).toBeEnabled({ timeout: 60_000 });
-        await pressFeedback(previous, reduced);
-        await expect(next).toBeEnabled();
-        await pressFeedback(next, reduced);
-        if (width >= 640) {
-          const chip = page.getByRole("group", { name: "Date", exact: true }).getByRole("button").first();
-          await pressFeedback(chip, reduced);
-          await expect(chip).toHaveAttribute("aria-current", "date");
-        }
-        const before = await page.getByTestId("selected-date-display").textContent();
-        await previous.focus();
-        await page.keyboard.press("Enter");
-        await expect(page.getByTestId("selected-date-display")).not.toHaveText(before!);
-      });
-
       test("Analysis drill preserves the gap range and uses the requested scroll behavior", async ({ page }) => {
         await page.goto("/analysis");
         await expect(page.getByLabel("Rest gap filter")).toBeVisible({ timeout: 60_000 });
@@ -101,21 +82,6 @@ for (const width of [390, 1440]) {
         await expect(page.locator("[data-scroll-behavior]")).toHaveAttribute("data-scroll-behavior", reduced ? "instant" : "smooth");
         await expect(page.locator("[data-scroll-behavior]")).toHaveAttribute("data-scroll-block", "start");
         await expect(page.getByLabel("Rest gap filter")).toBeInViewport();
-      });
-
-      test("Games fatigue fills have no width transition", async ({ page }) => {
-        await page.goto("/games?season=2025-26&date=2026-04-12");
-        const fills = page.locator('[aria-hidden="true"][style*="height: 4px"] > div');
-        await expect(fills.first()).toBeAttached({ timeout: 60_000 });
-        for (const fill of await fills.all()) {
-          expect(await fill.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
-          expect(await fill.evaluate((el) => el.style.width)).toMatch(/^\d+(\.\d+)?%$/);
-          expect(await fill.evaluate((el) => el.style.background)).toMatch(/var\(--term-(red|blue|neutral)\)/);
-        }
-        const record = page.getByRole("button", { name: /^Expand .* game details$/ }).first();
-        await record.focus();
-        await page.keyboard.press("Enter");
-        await expect(page.getByRole("button", { name: /^Collapse .* game details$/ }).first()).toHaveAttribute("aria-expanded", "true");
       });
 
       test("Schedule guide retains native disclosure and honors reduced motion", async ({ page }) => {

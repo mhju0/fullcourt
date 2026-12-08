@@ -8,8 +8,8 @@ Dependency versions live in `package.json` and `pnpm-lock.yaml`. The shared visu
 
 | Route | Main question and presentation |
 | --- | --- |
-| `/` | Rest and schedule findings, derived from existing data sources; dark front door, Games primary action |
-| `/games` | Matchup rest/schedule conditions in tip-off order; controls, a one-line slate summary, the matchups, then Edges Ahead, in the same order at every width |
+| `/` | Tonight (ADR 0017, D-169): the night in one line ("N clear rest gaps tonight with the rested team at home"), a card per called game with both teams' 10-day strips and the history line against home court, the other games as rows, the night picker with per-night counts ("—" when unmeasured, a dashed line when projected), and "Big gaps coming up"; any night by `?date=` |
+| `/game` | One game (`?id=&date=&team=`): who is more rested and why, both strips, what history says against home court with counts, each team's week in full and its last 5 results |
 | `/games/team` | One team's season (BY TEAM, D-99): season and team selects, four counts (team more rested, opponent more rested, even, 3+ rest edges), with a MEDIUM or LARGE marker beside a marked gap (not on a phone, as on the board), then G · DATE · TIME · OPPONENT · REST ADVANTAGE with the gap signed from the team's side; the next game is tinted and marked NEXT; TIME holds the result once final, or LIVE / PENDING by `gamePhase`; a phone shows date, opponent and gap, with the result under the date; a season still short of its NBA Cup games shows them as "NBA CUP GAME · TBD" rows (`cupPlaceholders`, `src/lib/nba-cup.ts`) numbered into the season; the columns take shares of the width from the small breakpoint up rather than OPPONENT taking the rest, and a row opens that game on the board, expanded (`/games?…&game=<id>#game-<id>`, the OPPONENT name is the link, a click elsewhere on the row follows it, a chevron ends the row except on a phone), so Back returns to the team (D-107) |
 | `/season` | Completed results against the season's venue baseline, six initial team records with remaining teams expandable, five largest completed rest gaps including losses |
 | `/schedule` | Relative schedule ranking and worth; breakdown (with its column guide inside) and travel/workload in disclosures; league fatigue by week for completed games |
@@ -26,7 +26,7 @@ Dependency versions live in `package.json` and `pnpm-lock.yaml`. The shared visu
 | `/behind-the-data/*` | Seven-topic overview; ten method articles with visible scope limits, compact topic/contents disclosures and expandable evidence |
 | `/behind-the-data/referees/archive` | Earlier referee research and its historical table |
 
-`/referees` redirects to `/officiating`; `/upcoming` redirects to `/games`. They remain for
+`/referees` redirects to `/officiating`; `/upcoming` and `/games` redirect to `/`. They remain for
 existing links. No active page uses the retired OTHER menu or onboarding dialog.
 
 ## Shell and navigation

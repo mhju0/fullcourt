@@ -119,41 +119,6 @@ test("Analysis keeps its heading and one live loading status while data is delay
   await expect(page.getByRole("status")).toHaveCount(0);
 });
 
-test("Games calendar fits 320px and refresh heading reflows with doubled computed text", async ({ page }, info) => {
-  await fixtures(page); await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto("/games?season=2024-25&date=2024-12-25");
-  await expect(page.getByRole("button", { name: /^Expand .* game details$/ })).toHaveCount(10);
-  const calendar = page.getByRole("button", { name: "Calendar", exact: true });
-  const calendarGeometry = await calendar.evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  await recordGeometry(info, "calendar-geometry", calendarGeometry);
-  expect.soft(calendarGeometry.scrollWidth).toBeLessThanOrEqual(calendarGeometry.clientWidth);
-  await page.screenshot({ path: info.outputPath("games-320.png"), fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 }); await doubledText(page);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  await recordGeometry(info, "doubled-text-geometry", { viewport: 390, overflow });
-  expect.soft(overflow).toBeLessThanOrEqual(1);
-  await page.screenshot({ path: info.outputPath("games-double-text.png"), fullPage: true });
-});
-
-test("Home reflows at 390px with doubled computed fonts (simulation, not native zoom)", async ({ page }, info) => {
-  await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Rest is a stat" })).toBeVisible();
-  // The credential-free build omits schedule rows. Exercise their real CSS with
-  // synthetic markup matching HomeContent's populated dl branch.
-  await page.evaluate(() => {
-    const rule = Array.from(document.styleSheets).flatMap(sheet => Array.from(sheet.cssRules))
-      .find(rule => "selectorText" in rule && /^\.[\w-]+_teams$/.test(String(rule.selectorText))) as CSSStyleRule;
-    const list = document.createElement("dl"); list.className = rule.selectorText.slice(1);
-    list.innerHTML = "<div><dt>Trail Blazers<small>Highest</small></dt><dd>+12 <span>net edge games</span></dd></div>";
-    document.querySelector('section[aria-label="Schedule and player findings"] article')!.append(list);
-  });
-  await doubledText(page);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  await recordGeometry(info, "doubled-text-geometry", { viewport: 390, overflow });
-  expect(overflow).toBeLessThanOrEqual(1);
-  await page.screenshot({ path: info.outputPath("home-double-text.png"), fullPage: true });
-});
-
 test("Analysis identity and one status survive delayed client scripts", async ({ page }) => {
   let release!: () => void; const gate = new Promise<void>(resolve => { release = resolve; });
   await fixtures(page);

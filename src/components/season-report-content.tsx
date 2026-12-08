@@ -309,7 +309,7 @@ export function SeasonReportContent() {
               <a
                 key={call.gameId}
                 data-testid="loudest-call-row"
-                href={`/games?season=${season}&date=${call.date}&game=${call.gameId}#game-${call.gameId}`}
+                href={`/?season=${season}&date=${call.date}&game=${call.gameId}#game-${call.gameId}`}
                 className="fc-call-row min-h-16 border-b border-[var(--term-border)] py-3 hover:bg-[var(--term-surface-2)]"
               >
                 <span className={`fc-call-date mono text-xs ${muted}`}>{call.date}</span>

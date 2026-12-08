@@ -16,7 +16,7 @@ export default function NotFound() {
       </p>
       <LostStrip note="Nothing at this address." />
       <div className="fc-ways">
-        <Link className="fc-btn" href="/games">
+        <Link className="fc-btn" href="/">
           Tonight&apos;s games
         </Link>
         <Link className="fc-btn" href="/games/team">

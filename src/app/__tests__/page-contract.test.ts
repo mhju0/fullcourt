@@ -92,12 +92,13 @@ function renders(file: string, pattern: RegExp, depth = 4, seen = new Set<string
  */
 const NO_PAGE_HEADER = new Map([
   ["/referees", "permanent redirect to /officiating"],
-  ["/", "the front door — a self-scoped editorial surface, exempt everywhere else too"],
+  ["/", "Tonight (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/game", "Game (ADR 0017): its answer line is the heading, on the 2.0 scale"],
 ]);
 
 /** Routes that are real pages but deliberately take no tab. */
 const NO_NAV_TAB = new Map([
-  ["/", "the front door: reached by the wordmark, and Tonight in the 2.0 redesign"],
+  ["/game", "one game, reached from a game on Tonight, a team's season or Find; the Tonight tab marks it"],
   ["/referees", "legacy redirect; Officiating owns the navigation entry"],
 ]);
 
@@ -118,7 +119,7 @@ describe("every page states what it is", () => {
     // gave a heading the same separation as two halves of one control panel.
     // Method articles use the approved compact 32px reading rhythm (D-64).
     // Games (both views) and Shooting keep a compact mobile entry and a 24px desktop gap (D-66).
-    const column = ["/shooting", "/games", "/games/team"].includes(route) ? /flex flex-col gap-[23] sm:gap-6/
+    const column = ["/shooting", "/games/team"].includes(route) ? /flex flex-col gap-[23] sm:gap-6/
       : route.startsWith("/behind-the-data/") ? /flex flex-col gap-(8|12)/ : /flex flex-col gap-12/;
     expect(renders(file, column), `${route} has no page column`).toBe(true);
   });
@@ -150,7 +151,7 @@ describe("every page is reachable and measured", () => {
     const manifest = readFileSync(join(ROOT, "e2e", "fixtures", "routes.ts"), "utf8");
     const listed = [...manifest.matchAll(/path: "(\/[a-z0-9/-]*)"/g)].map((m) => m[1]);
     for (const { route } of ROUTES) {
-      if (NO_NAV_TAB.has(route) && route !== "/") continue;
+      if (NO_NAV_TAB.has(route) && route !== "/game") continue;
       expect(listed, `${route} missing from e2e/fixtures/routes.ts`).toContain(route);
     }
   });

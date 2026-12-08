@@ -7,7 +7,7 @@ import { TRACK, TYPE } from "@/lib/terminal-styles"
 import { cn } from "@/lib/utils"
 
 const VIEWS = [
-  { href: "/games", label: "BY DATE" },
+  { href: "/", label: "BY DATE" },
   { href: "/games/team", label: "BY TEAM" },
 ] as const
 

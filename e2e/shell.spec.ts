@@ -35,7 +35,7 @@ test.describe("every page carries the shell", () => {
   for (const { from, to } of REDIRECTS) {
     test(`${from} lands on ${to}`, async ({ page }) => {
       await page.goto(from)
-      await expect(page).toHaveURL(new RegExp(`${to.replace(/\//g, "\\/")}(?:\\?|$)`))
+      await expect(page).toHaveURL(new RegExp(`^https?://[^/]+${to.replace(/\//g, "\\/")}(?:\\?|$)`))
     })
   }
 })
@@ -55,7 +55,7 @@ test.describe("tabs and the menu", () => {
   })
 
   test("a tab moves the current mark without reloading the page", async ({ page }) => {
-    await open(page, "/games")
+    await open(page, "/")
     await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true))
     await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "League" }).click()
     await expect(page).toHaveURL(/\/schedule(?:\?|$)/)
@@ -69,7 +69,7 @@ test.describe("tabs and the menu", () => {
   ] as const) {
     test(`at ${label} the menu replaces the tabs and closes after a pick`, async ({ page }) => {
       await page.setViewportSize({ width: setup.width, height: 800 })
-      await open(page, "/games")
+      await open(page, "/")
       if (setup.zoom) await page.addStyleTag({ content: "html{font-size:200% !important}" })
       await expect(page.getByRole("navigation", { name: "Main", exact: true })).toBeHidden()
       const summary = page.getByText("Menu", { exact: true })
@@ -84,13 +84,29 @@ test.describe("tabs and the menu", () => {
       await expect(page.locator(".fc-menu > summary")).toHaveAttribute("aria-label", "Menu, now on Studies")
     })
   }
+
+  test("the menu closes on Escape, focus back on its button, and on a press outside it", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await open(page, "/")
+    const summary = page.locator(".fc-menu > summary")
+    const menu = page.getByRole("navigation", { name: "Main menu" })
+    await summary.click()
+    await expect(menu).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(menu).toBeHidden()
+    await expect(summary).toBeFocused()
+    await summary.click()
+    await expect(menu).toBeVisible()
+    await page.locator("main h1").click()
+    await expect(menu).toBeHidden()
+  })
 })
 
 const find = (page: Page) => page.getByRole("dialog", { name: "Find a team, player or page" })
 
 test.describe("Find", () => {
   test("the button opens it, the start list shows pages, and Escape hands focus back", async ({ page }) => {
-    await open(page, "/games")
+    await open(page, "/")
     const button = page.getByRole("button", { name: "Find a team, player or page" })
     await button.click()
     const dialog = page.getByRole("dialog", { name: "Find a team, player or page" })
@@ -116,8 +132,20 @@ test.describe("Find", () => {
     }
   })
 
+  test("Enter that ends an IME composition does not pick a result", async ({ page }) => {
+    await open(page, "/schedule")
+    await page.keyboard.press("Control+k")
+    await page.keyboard.type("boston")
+    await expect(find(page).getByRole("option").first()).toContainText("Boston Celtics")
+    await find(page).getByRole("combobox").evaluate((input) => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, isComposing: true }))
+    })
+    await expect(page).toHaveURL(/\/schedule(?:\?|$)/)
+    await expect(find(page)).toBeVisible()
+  })
+
   test("a team opens from the keyboard", async ({ page }) => {
-    await open(page, "/games")
+    await open(page, "/")
     await page.keyboard.press("Control+k")
     await page.keyboard.type("boston")
     const first = find(page).getByRole("option").first()
@@ -129,7 +157,7 @@ test.describe("Find", () => {
   })
 
   test("arrow keys move the selection and Enter opens a page", async ({ page }) => {
-    await open(page, "/games")
+    await open(page, "/")
     await page.keyboard.press("Control+k")
     await page.keyboard.type("how it was built")
     await expect(find(page).getByRole("option")).toHaveCount(1)
@@ -142,7 +170,7 @@ test.describe("Find", () => {
   test("player names load on first use, keyed by id, and a click opens the player", async ({ page }) => {
     const requests: string[] = []
     page.on("request", (r) => requests.push(new URL(r.url()).pathname))
-    await open(page, "/games")
+    await open(page, "/")
     expect(requests).not.toContain("/data/player-search.json")
     await page.getByRole("button", { name: "Find a team, player or page" }).click()
     await page.keyboard.type("jokic")
@@ -156,7 +184,7 @@ test.describe("Find", () => {
   })
 
   test("says plainly when nothing matches", async ({ page }) => {
-    await open(page, "/games")
+    await open(page, "/")
     await page.keyboard.press("Control+k")
     await page.keyboard.type("zzzz-no-such-thing")
     await expect(page.getByText('Nothing matches "zzzz-no-such-thing".', { exact: false })).toBeVisible()
@@ -195,7 +223,7 @@ test.describe("the theme", () => {
 
 test.describe("the way in and the way back", () => {
   test("the first Tab lands on a skip link that moves focus into the page", async ({ page }) => {
-    await open(page, "/games")
+    await open(page, "/")
     await page.keyboard.press("Tab")
     const skip = page.getByRole("link", { name: "Skip to content" })
     await expect(skip).toBeFocused()
@@ -204,10 +232,10 @@ test.describe("the way in and the way back", () => {
     await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? "")).toBe("main")
   })
 
-  test("the wordmark goes to the front door", async ({ page }) => {
+  test("the wordmark goes to Tonight", async ({ page }) => {
     await open(page, "/schedule")
     await page.getByRole("link", { name: "FullCourt home" }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(?:\?|$)/)
   })
 
   test("a missing page answers 404 and leads back to tonight's games", async ({ page }) => {
@@ -216,6 +244,6 @@ test.describe("the way in and the way back", () => {
     await expect(page.locator("h1")).toHaveText("This page isn't on the schedule.")
     await expect(page).toHaveTitle(/Page not found/)
     await page.getByRole("link", { name: "Tonight's games" }).click()
-    await expect(page).toHaveURL(/\/games(?:\?|$)/)
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(?:\?|$)/)
   })
 })

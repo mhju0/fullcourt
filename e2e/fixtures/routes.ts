@@ -41,15 +41,7 @@ export interface Route {
 
 export const ROUTES: readonly Route[] = [
   { path: "/", tab: "Tonight" },
-  {
-    path: "/games",
-    tab: "Tonight",
-    known: {
-      "axe-light": "the upcoming-edge rows have a visible label that is not part of its accessible name (WCAG 2.5.3); Tonight (PR 5) replaces them",
-      "axe-dark": "the upcoming-edge rows have a visible label that is not part of its accessible name (WCAG 2.5.3), and the date strip's border text misses contrast on the interim dark aliases; Tonight (PR 5) replaces both",
-      "reflow-200": "the old season select is wider than 320 px at 200% text; the 2.0 season control replaces it in PR 5",
-    },
-  },
+  { path: "/game", tab: "Tonight" },
   {
     path: "/games/team",
     tab: "Teams",
@@ -162,7 +154,8 @@ export const ROUTES: readonly Route[] = [
 /** Routes that only redirect: walked by shell.spec for their landing tab, not by the page checks. */
 export const REDIRECTS: readonly { from: string; to: string }[] = [
   { from: "/referees", to: "/officiating" },
-  { from: "/upcoming", to: "/games" },
+  { from: "/upcoming", to: "/" },
+  { from: "/games", to: "/" },
 ]
 
 /** Is `check` a known failure on `route`? */

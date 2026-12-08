@@ -344,7 +344,8 @@ export function seasonCalendarDays(state: SlateState): GameDateCount[] {
     // NBA suspended play after March 11 and resumed July 30, 2020:
     // https://www.nba.com/news/nba-suspends-season-following-tonights-games
     const suspended = state.season === "2019-20" && date >= "2020-03-12" && date < "2020-07-30";
-    if (!suspended || counts.has(date)) result.push({ date, gameCount: state.observedCounts[date] ?? counts.get(date) ?? 0, clearHomeRested: indexed.get(date)?.clearHomeRested ?? 0, measuredGames: indexed.get(date)?.measuredGames ?? 0 });
+    const day = indexed.get(date);
+    if (!suspended || counts.has(date)) result.push({ date, gameCount: state.observedCounts[date] ?? counts.get(date) ?? 0, clearHomeRested: day?.clearHomeRested ?? 0, measuredGames: day?.measuredGames ?? 0, ...(day?.projected ? { projected: true } : {}) });
   }
   return result;
 }
