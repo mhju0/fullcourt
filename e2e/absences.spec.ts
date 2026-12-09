@@ -24,6 +24,7 @@ test("the Studies tile opens Absences, which is not a tab", async ({ page }) => 
   await expect(page.locator(".fc-hero .fc-big")).toContainText(`−${AVAILABILITY_EFFECTS.bestPlayerOut.points.toFixed(1)}`)
   await expect(page.getByText("Not a live injury feed.", { exact: false }).first()).toBeVisible()
   await expect(page.getByText(/not a forecast for any one team/)).toBeVisible()
+  await expect(page.getByText("Much of the margin remains unexplained.", { exact: false })).toBeVisible()
   expect(await sidewaysOverflow(page)).toBe(0)
 })
 

@@ -42,7 +42,7 @@ PostgreSQL column** (with the Drizzle field name in parentheses where they diffe
   committed `0000` initial migration** and no `meta/` snapshot folder).
 - **Three shipped modules have no table here at all, by design.** Schedule Disparity is
   read-only over `games` + `fatigue_scores`; Player Shooting by Rest is served from the committed
-  `public/data/player-rest.json`; and Availability Cost ships as generated constants in
+  `public/data/player-rest.json`; and Absences (`/availability`) ships as generated constants in
   `src/lib/availability-facts.ts`, pinned by a test against `ml/availability_facts.json`. None
   of the three needs a migration, and a table would wrongly imply their figures are queried —
   and could change — per request. See [ARCHITECTURE.md](ARCHITECTURE.md) for each data flow.

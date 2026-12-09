@@ -10,6 +10,7 @@ import { effectRows, effectScale, seasonEnds, signedPoints, SMALL_SAMPLE_TEAM_GA
 import {
   AVAILABILITY_EFFECTS,
   AVAILABILITY_FREQUENCY,
+  AVAILABILITY_NOISE,
   AVAILABILITY_SAMPLE,
   AVAILABILITY_SCHEDULE_HOLDS_UP,
 } from "@/lib/availability-facts"
@@ -154,6 +155,7 @@ export function AbsencesScreen({ seasons }: { seasons: readonly AbsenceSeason[] 
             </tbody>
           </table>
         </div>
+        <p>Much of the margin remains unexplained. Final margins vary by about {f1(AVAILABILITY_NOISE.marginStdDev)} points from game to game; with team strength, the schedule and absences all counted, the typical miss is still {f1(AVAILABILITY_NOISE.rmseWithAbsence)} points, against {f1(AVAILABILITY_NOISE.rmseScheduleOnly)} without absences.</p>
         <p className="fc-caveat">{CAVEAT} Absences the data could not see, and changes in minutes, can still matter. It is not a live injury feed: it ends with <span className="fc-nb">{smp.lastSeason}</span>.</p>
       </section>
 
