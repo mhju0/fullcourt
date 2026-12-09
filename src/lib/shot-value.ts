@@ -56,7 +56,8 @@ export function zoneOf(cell: Pick<ShotQualityCell, "cellX" | "cellY" | "zoneBasi
 }
 
 export interface SvCell { cellX: number; cellY: number; x: number; y: number; zone: ZoneKey; fga: number; zoneEfg: number | null; locEfg: number | null }
-export interface ZoneFigures { fga: number; zone: number | null; loc: number | null; diff: number | null }
+/** Each rate with the attempts behind it: in a partial season the location model covers fewer squares than the zone average. */
+export interface ZoneFigures { fga: number; zone: number | null; loc: number | null; diff: number | null; zoneN: number; locN: number; diffN: number }
 export interface SeasonMap {
   label: string
   status: SeasonStatus
@@ -73,19 +74,17 @@ export interface SeasonMap {
 const sum = <T,>(a: readonly T[], f: (t: T) => number) => a.reduce((t, c) => t + f(c), 0)
 
 /** Attempt-weighted mean of `pick` over the squares that have it. */
-function weighted(cells: readonly SvCell[], pick: (c: SvCell) => number | null): number | null {
+function weightedN(cells: readonly SvCell[], pick: (c: SvCell) => number | null): { v: number | null; n: number } {
   let w = 0, t = 0
   for (const c of cells) { const v = pick(c); if (v !== null) { w += c.fga; t += c.fga * v } }
-  return w ? t / w : null
+  return { v: w ? t / w : null, n: w }
 }
+const weighted = (cells: readonly SvCell[], pick: (c: SvCell) => number | null) => weightedN(cells, pick).v
 
 function figures(cells: readonly SvCell[]): ZoneFigures {
-  return {
-    fga: sum(cells, (c) => c.fga),
-    zone: weighted(cells, (c) => c.zoneEfg),
-    loc: weighted(cells, (c) => c.locEfg),
-    diff: weighted(cells, (c) => (c.locEfg !== null && c.zoneEfg !== null ? c.locEfg - c.zoneEfg : null)),
-  }
+  const zone = weightedN(cells, (c) => c.zoneEfg), loc = weightedN(cells, (c) => c.locEfg)
+  const diff = weightedN(cells, (c) => (c.locEfg !== null && c.zoneEfg !== null ? c.locEfg - c.zoneEfg : null))
+  return { fga: sum(cells, (c) => c.fga), zone: zone.v, loc: loc.v, diff: diff.v, zoneN: zone.n, locN: loc.n, diffN: diff.n }
 }
 
 /**
@@ -149,6 +148,7 @@ export function headline(A: SeasonMap, model: MapModel, latest: string | null): 
   const n = `${num(A.total)} attempts from ${a}, in one-foot squares.`
   if (model === "zone") {
     const ranked = ZONES.filter((z) => A.zones[z.key].zone !== null).sort((p, q) => A.zones[q.key].zone! - A.zones[p.key].zone!)
+    if (!ranked.length) return [`${a} has no zone average, so its zones cannot be ranked.`, n]
     const top = ranked[0], low = ranked[ranked.length - 1]
     return [`${cap(PHRASE[top.key])} are worth the most: about ${points(A.zones[top.key].zone!)} points a shot.`, `${cap(PHRASE[low.key])} are worth the least, about ${points(A.zones[low.key].zone!)}. ${n}`]
   }

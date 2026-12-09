@@ -116,9 +116,9 @@ function ZoneTable({ s }: { s: SeasonMap }) {
     <tr key={name}>
       <th scope="row">{name}{where ? <small>{where}</small> : null}</th>
       <td>{num(x.fga)}</td>
-      <td><Rate v={x.diff} n={x.fga} f={pp} /></td>
-      <td><Rate v={x.zone} n={x.fga} f={pct} /></td>
-      <td><Rate v={x.loc} n={x.fga} f={pct} /></td>
+      <td><Rate v={x.diff} n={x.diffN} f={pp} /></td>
+      <td><Rate v={x.zone} n={x.zoneN} f={pct} /></td>
+      <td><Rate v={x.loc} n={x.locN} f={pct} /></td>
     </tr>
   )
   return (

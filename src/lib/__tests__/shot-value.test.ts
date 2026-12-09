@@ -50,6 +50,7 @@ describe("a season's map", () => {
     const partial = seasonMap("2014-15", full.map((c, i) => (i === 1 ? { ...c, gbm: null } : c)), "2026-27")
     expect(partial.status).toBe("partial")
     expect(partial.zones.rim.loc).toBeCloseTo(0.66, 9)
+    expect(partial.zones.rim).toMatchObject({ fga: 105, zoneN: 105, locN: 100, diffN: 100 })
   })
 })
 
@@ -88,7 +89,7 @@ describe("scales and formats", () => {
     expect(quantile([3, 1, 2], 0.5)).toBe(2)
     const s = scales([seasonMap("2024-25", full, "2026-27")])
     expect(s.lo).toBeLessThan(s.hi)
-    expect(s.divD).toBeGreaterThanOrEqual(0.02)
+    expect(s.divD).toBeGreaterThanOrEqual(0.03)
     expect(s.divD).toBeLessThanOrEqual(0.15)
   })
 
