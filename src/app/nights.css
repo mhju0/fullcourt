@@ -639,7 +639,7 @@ table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-we
 .fc-hl { position: absolute; left: -0.25rem; z-index: 1; width: max-content; padding: 0 0.125rem; background: var(--bg); font: 700 0.8125rem/1.25 var(--mono); color: var(--ink); }
 .fc-hl.fc-r { left: auto; right: -0.25rem; text-align: right; }
 .fc-hl small { display: block; font-size: 0.6875rem; font-weight: 400; color: var(--ink-2); }
-.fc-hc-ends { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.75rem; font: 0.6875rem/1.3 var(--mono); color: var(--ink-2); }
+.fc-hc-ends { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 1.125rem; font: 0.6875rem/1.3 var(--mono); color: var(--ink-2); }
 .fc-hc-ends span:nth-child(2) { flex: 1 1 0; min-width: 0; text-align: center; }
 .fc-hist-tbl .fc-v { display: block; font-variant-numeric: tabular-nums; }
 .fc-hist-tbl .fc-s { display: block; font: 0.75rem/1.3 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
