@@ -156,7 +156,7 @@ Other HTTP errors and data/coverage validation failures do not trigger a retry.
 | Playoff series model (stopped, D-175) | `fetch_playoffs.py`, `fetch_play_in.py` → `ml/build_series_dataset.py`, `compute_series_features.py`, `train_series_model.py`, `predict_series.py` | Series/prediction tables and `/api/playoffs`. Not run any more (owner decision O5): no workflow ever scheduled it, so stopping it means not running these by hand. Stored series, predictions and published revisions stay as [ADR 0012](adr/0012-playoff-data-revisions-preserve-model-history.md) requires; the site no longer shows picks |
 | Previous-round workload | `ml/compute_prior_grind.py`, `playoff_rest_report.py` | Published playoff facts |
 | Shot Value | `collect_shot_data.py` → `aggregate_shot_grid.py` → `sq4_train_shot_value.py` / `sq4b_train_gbm.py` → `sq5_write_surface.py` | Manual-schema shot tables and `/api/shot-quality` |
-| Historical referee studies | `fetch_officials.ts`, `fetch_playoff_officials.ts`, `analyze_officials_splits.ts`, `ml/referee_*.py`, `build_referee_legends.py` | Committed exports, rendered at `/behind-the-data/referees/archive` |
+| Historical referee studies | `fetch_officials.ts`, `fetch_playoff_officials.ts`, `analyze_officials_splits.ts`, `ml/referee_*.py`, `build_referee_legends.py` | Committed exports, rendered at `/behind-the-data/referees#archive` |
 | Officiating | `ml/collect_l2m_season.py` → `publish_officiating.py`; historical PDF/JSON archive normalization described in [operations](OFFICIATING.md) | Compact season index and content-addressed public report JSON |
 
 Paths without a prefix in the producer column are under `scripts/`. Do not run all these tools

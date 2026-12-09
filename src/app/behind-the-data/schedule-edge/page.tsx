@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { BehindTheDataShell } from "@/components/behind-the-data-shell";
 import {
@@ -8,14 +9,11 @@ import {
   Section,
   ValueGrid,
 } from "@/components/behind-the-data-parts";
-import { DataTable } from "@/components/ui/data-table";
-import benchmark from "@/data/win-total-benchmark.json";
 import {
   BIG_EDGE_FATIGUE_THRESHOLD,
   REST_DAYS_CAP,
 } from "@/lib/schedule-disparity";
 import { NEUTRAL_REST_ADVANTAGE_THRESHOLD } from "@/lib/rest-advantage-evidence";
-import { TYPE } from "@/lib/terminal-styles";
 import { signedNumber } from "@/lib/signed-number";
 import {
   HOME_COURT_SPAN_PP,
@@ -29,11 +27,6 @@ export const metadata: Metadata = {
   description:
     "How a season's schedule is scored for and against each team: net edge games, what one edge is worth in wins, the two thresholds, the rest-day cap, and the market check that came back null.",
 };
-
-/** Percent with one decimal from an over count — 47.9% styling, tabular in the table. */
-function pct(overs: number, n: number): string {
-  return `${((overs / n) * 100).toFixed(1)}%`;
-}
 
 export default function ScheduleEdgeMethodPage() {
   return (
@@ -132,50 +125,8 @@ lift  = (group win % − venue win %)
 
       {/* Moved here whole from the foot of /schedule on 2026-08-24 (ADR 0009); the page keeps
           a one-paragraph sentry with the r. Both render the same committed benchmark JSON. */}
-      <Section label="THE MARKET CHECK" title="Preseason win totals: no consistent relationship" disclosure>
-        <Prose>
-          Did teams with friendlier schedules beat their preseason win-total lines? Across{" "}
-          {benchmark.seasonsCovered} seasons of archived lines, not consistently:
-        </Prose>
-        <DataTable
-          wrapperClassName="overflow-x-auto"
-          width="numeric"
-          rows={benchmark.buckets}
-          rowKey={(b) => b.label}
-          columns={[
-            { label: "Net edge", unit: "games", cell: (b) => b.label },
-            {
-              label: "Went over",
-              unit: "% · overs / teams",
-              numeric: true,
-              // The rate first, the team-seasons it rests on beneath it (D-143).
-              cell: (b) => (
-                <>
-                  <span style={{ fontWeight: 700 }}>{pct(b.overs, b.n)}</span>
-                  <br />
-                  <span style={{ fontSize: TYPE.micro, color: "var(--term-text-muted)", whiteSpace: "nowrap" }}>
-                    {b.overs}&nbsp;/&nbsp;{b.n}
-                  </span>
-                </>
-              ),
-            },
-          ]}
-        />
-        <Prose>
-          The correlation between net edge games and finishing over the line is
-          r&nbsp;=&nbsp;{signedNumber(benchmark.correlation.r, 4)} across{" "}
-          {benchmark.correlation.n} team-seasons. The archive does not show a consistent
-          relationship between net edge and beating the line. That does not prove the market
-          prices the schedule fully, or rule out every betting strategy.
-        </Prose>
-        <Note>
-          Lines from the {benchmark.source}, {benchmark.firstSeason} through{" "}
-          {benchmark.lastSeason}. The 1998-99 lockout had no lines. 2019-20 is skipped because
-          it stopped at 63 to 67 games, so no win total could resolve. {benchmark.pushes} pushes
-          are left out. Overs hit {pct(benchmark.overall.overs, benchmark.overall.n)} overall.
-          Before anything was computed, the archive&rsquo;s win counts matched this site&rsquo;s
-          records for all {benchmark.teamSeasons} team-seasons.
-        </Note>
+      <Section label="THE MARKET CHECK" title="The preseason win-total check">
+        <Prose>The archived win totals did not show a consistent relationship with net schedule edge. <Link className="fc-textlink" href="/behind-the-data#the-market-check">Read the win-total check</Link></Prose>
       </Section>
 
       <Section label="THE THRESHOLDS" title="Thresholds and rest-day limits" disclosure>

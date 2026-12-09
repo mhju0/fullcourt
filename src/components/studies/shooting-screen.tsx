@@ -274,7 +274,10 @@ function ListPage({ index, players, params, update }: {
         </section>
       ) : null}
 
-      <p className="fc-link-row"><Link className="fc-textlink" href="/studies">Back to all studies</Link></p>
+      <p className="fc-link-row">
+        <Link className="fc-textlink" href="/studies">Back to all studies</Link>
+        <Link className="fc-textlink" href="/behind-the-data/player-shooting">How shooting by rest is measured</Link>
+      </p>
     </div>
   )
 }
@@ -417,7 +420,10 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
         <p className="fc-caveat">{CAVEAT} A season where a player shot better with rest is not a season rest made the player better.</p>
       </section>
 
-      <p className="fc-link-row">{back}<Link className="fc-textlink" href="/studies">All studies</Link></p>
+      <p className="fc-link-row">
+        {back}<Link className="fc-textlink" href="/studies">All studies</Link>
+        <Link className="fc-textlink" href="/behind-the-data/player-shooting">How shooting by rest is measured</Link>
+      </p>
     </div>
   )
 }

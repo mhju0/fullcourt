@@ -60,13 +60,13 @@ export interface ShellLink {
   label: string;
 }
 
-/** The footer's pages. About and privacy become one page, and How it was built joins About, in PR 13. */
+/** Footer links to reference pages and the sections of About. */
 export const FOOTER_LINKS: readonly ShellLink[] = [
   { href: "/behind-the-data", label: "How it's measured" },
   { href: "/data-status", label: "Data status" },
   { href: "/about", label: "About" },
-  { href: "/how-it-was-built", label: "How it was built" },
-  { href: "/privacy", label: "Privacy" },
+  { href: "/about#how-it-was-built", label: "How it was built" },
+  { href: "/about#privacy", label: "Privacy" },
 ];
 
 export interface FindPage extends ShellLink {
@@ -89,8 +89,8 @@ export const FIND_PAGES: readonly FindPage[] = [
   { href: "/behind-the-data", label: "How it's measured", keywords: "methods methodology behind the data articles" },
   { href: "/data-status", label: "Data status", keywords: "freshness coverage updated" },
   { href: "/about", label: "About", keywords: "who built contact" },
-  { href: "/how-it-was-built", label: "How it was built", keywords: "build story engineering" },
-  { href: "/privacy", label: "Privacy", keywords: "analytics visit records data" },
+  { href: "/about#how-it-was-built", label: "How it was built", keywords: "build story engineering" },
+  { href: "/about#privacy", label: "Privacy", keywords: "analytics visit records data" },
 ];
 
 /** The screens that show figures. Each is documented by a How it's measured article. */

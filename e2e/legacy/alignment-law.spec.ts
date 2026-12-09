@@ -118,19 +118,3 @@ test.describe("A table's cells sit on one inset, edges included", () => {
  * `width="numeric"` DataTable, and the regression this pins (`w-full` beside the cap) is a
  * property of the shared table module, visible on any numeric table.
  */
-test("a few-column numeric table sizes to its content, not to the cap", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/behind-the-data/referees/archive", { waitUntil: "networkidle" });
-
-  const others = page
-    .locator("section", { hasText: "OTHER PLAYERS WITH THE SAME OFFICIAL" })
-    .locator("table.fc-table")
-    .first();
-  await expect(others).toBeVisible({ timeout: 15_000 });
-
-  const box = await others.boundingBox();
-  expect(box).not.toBeNull();
-  // The shared cap is 760. Landing at the cap means `w-full` came back; landing well below
-  // it means the columns are sized by their content.
-  expect(box!.width, `the numeric table is ${box!.width}px wide`).toBeLessThan(700);
-});

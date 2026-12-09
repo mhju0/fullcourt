@@ -20,7 +20,7 @@ export const BEHIND_THE_DATA_SECTIONS = [
   {
     href: "/behind-the-data",
     label: "OVERVIEW",
-    title: "Behind the data",
+    title: "How it’s measured",
     surfaceHrefs: [],
   },
   {
@@ -39,9 +39,9 @@ export const BEHIND_THE_DATA_SECTIONS = [
     surfaceHrefs: ["/league"],
   },
   {
-    href: "/behind-the-data/playoff-predictions",
-    label: "PLAYOFF REST",
-    title: "Playoff Rest",
+    href: "/behind-the-data/playoffs",
+    label: "PLAYOFFS",
+    title: "Playoffs",
     surfaceHrefs: ["/playoffs"],
   },
   {
@@ -58,8 +58,8 @@ export const BEHIND_THE_DATA_SECTIONS = [
   },
   {
     href: "/behind-the-data/availability",
-    label: "AVAILABILITY COST",
-    title: "Availability cost",
+    label: "ABSENCES",
+    title: "Absences",
     surfaceHrefs: ["/availability"],
   },
   {

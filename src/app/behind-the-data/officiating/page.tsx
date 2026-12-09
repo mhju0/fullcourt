@@ -18,7 +18,7 @@ export default function OfficiatingMethodPage() {
       <Prose>Since 2017–18, the NBA publishes a report for every game within three points at any time in the last two minutes of the fourth quarter or overtime. Each report grades the calls, and the important non-calls, in that stretch. FullCourt shows regular-season reports only.</Prose>
       <Prose>Reports began on March 2, 2015, so 2014–15 is a partial season. Before 2017–18, a game qualified if it was within five points at the two-minute mark. The NBA has also changed how it presents calls over time, which limits comparisons across eras.</Prose>
       <Prose>We check that every report in the NBA&apos;s archive or season index was collected. We do not check whether that index lists every eligible game.</Prose>
-      <Prose><a className="underline" href="https://official.nba.com/nba-last-two-minute-reports-frequently-asked-questions/">NBA report criteria and definitions ↗</a></Prose>
+      <Prose><a className="fc-textlink" href="https://official.nba.com/nba-last-two-minute-reports-frequently-asked-questions/">NBA report criteria and definitions ↗</a></Prose>
     </Section>
     <Section label="COUNTS AND COMPARISONS" title="What the verdicts mean">
       <DataTable wrapperClassName="reference-definitions" rows={VERDICTS} rowKey={(row) => row.code} columns={[
@@ -34,11 +34,11 @@ errors per game   = all errors
       <Prose>An error is an INC or an IC. Ungraded entries stay visible and are not counted as correct. Old labels &ldquo;Undetectable&rdquo;, &ldquo;NCI&rdquo; and &ldquo;NCC&rdquo; are kept separately and left out of error counts; we do not guess what NCI or NCC meant.</Prose>
       <details className="fc-disclosure"><summary>Limits of these comparisons</summary>
         <Prose>A game with no identified errors is not proof of perfect officiating. A reviewed decision may already reflect replay or a successful challenge. The headline measures the mix of errors, not how accurate the whistle was.</Prose>
-        <Prose>The season strip plots each value on a labeled 50–100% scale. Each season covers different games and different amounts of overtime. These comparisons cannot show a change in referee intent, consistency or whole-game accuracy.</Prose>
+        <Prose>The season strip plots the share of missed calls out of all identified errors. Each season covers different games and different amounts of overtime. These comparisons cannot show a change in referee intent, consistency or whole-game accuracy.</Prose>
       </details>
     </Section>
     <Section label="BROWSING AND SOURCES" title="Filters, quotations and source links" disclosure>
-      <Prose>Team and call-type filters change the game browser only. Chip counts are league-wide errors for the selected season. Picking an error type hides games with no errors; filtering by team alone keeps them.</Prose>
+      <Prose>The team filter changes the game list. The season totals and team table cover all reviewed games in that season. The call-type chart covers the latest completed season. A team’s error counts include calls for either side.</Prose>
       <Prose>Call categories keep the NBA&apos;s distinctions, with spacing cleaned up and a few labels shortened. Quoted verdicts keep the NBA&apos;s wording, without its HTML formatting.</Prose>
       <Prose>Early reports are PDFs. Their text keeps the NBA&apos;s wording, with line breaks removed. Each report records the original PDF link and hash. Video links inside PDFs have not been checked; the source PDF stays available.</Prose>
       <Prose>Crew names come from verified assignment data. Missing assignments are marked unavailable. Knowing the crew does not tell you which official made a call.</Prose>
@@ -57,7 +57,7 @@ errors per game   = all errors
     </Section>
     <Section label="RESEARCH ARCHIVE" title="Earlier referee research" disclosure>
       <Prose>The foul-pattern table, timing comparisons and official-player studies use different samples from the Last Two Minute reports.</Prose>
-      <Link className="reference-button" href="/behind-the-data/referees/archive">Open referee research archive →</Link>
+      <Link className="reference-button" href="/behind-the-data/referees#archive">Open referee research archive →</Link>
     </Section>
   </BehindTheDataShell>;
 }

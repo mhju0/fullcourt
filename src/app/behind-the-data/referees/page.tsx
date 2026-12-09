@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { RefereeArchive } from "@/components/methods/referee-archive";
 import {
   Formula,
   LimitList,
@@ -62,7 +62,7 @@ export default function RefereeMethodPage() {
       title="Archived referee methods"
       description="How foul patterns are compared across officials' games: season adjustments, sample bars, and tests against random assignment. Calls are credited to the whole crew."
     >
-      <Link href="/behind-the-data/referees/archive" className="reference-button w-fit">Open the archived foul-pattern table →</Link>
+      <RefereeArchive />
       <Section label="THE UNIT IS A CREW'S GAME" title="What an official's row represents">
         <Prose>Three officials work each game, but the play-by-play does not say who made a call. So every foul is credited to the whole crew.</Prose>
         <Formula>{`each game counts for all 3 officials
@@ -119,10 +119,7 @@ shown  official has ${MIN_GAMES}+ games`}
         />
         <Note>
           About one cell in twenty clears |z| ≥ {NOTABLE_Z} by chance alone. That is roughly{" "}
-          {CHANCE_TYPE_CELLS} of the {TYPE_CELLS} cells in this table, so a bold cell does not
-          prove an individual tendency, and the page does not lead with a name. Muted cells stay
-          visible. A table of only the striking cells would hand the reader a pattern picked
-          for them.
+          {CHANCE_TYPE_CELLS} of the {TYPE_CELLS} cells in the original comparison, so a bold cell does not prove an individual tendency. The published archive preserves the full comparison.
         </Note>
       </Section>
 
@@ -143,15 +140,13 @@ shown  official has ${MIN_GAMES}+ games`}
           So since 2026-08-24, each official is scored on their{" "}
           <strong>latest {driftData.windowGames} games</strong>. Every row has the same sample
           and the same bar. That bar is harder to clear at {driftData.windowGames} games: the
-          table bolds {WINDOW_BOLD_CELLS} cells, where career totals bolded{" "}
+          original comparison bolded {WINDOW_BOLD_CELLS} cells, where career totals bolded{" "}
           {CAREER_BOLD_CELLS}. The career figures are in the same published file.
         </Prose>
         <Note>
           The same pre-registration tested a season-by-season split. It cleared its bars (
           {driftData.seasonSplit.sharePct}% of official-season cells beyond |z| ≥ {NOTABLE_Z};{" "}
-          {driftData.seasonSplit.signAgreementPct}% sign agreement within an official). It is
-          left out of the table only because a season axis would make it far larger. The
-          published file keeps those results.
+          {driftData.seasonSplit.signAgreementPct}% sign agreement within an official). The published file keeps those results.
         </Note>
       </Section>
 

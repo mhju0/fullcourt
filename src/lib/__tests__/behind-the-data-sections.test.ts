@@ -22,7 +22,7 @@ describe("methodologyHrefFor", () => {
 
   it("answers for each single-surface section", () => {
     expect(methodologyHrefFor("/league")).toBe("/behind-the-data/schedule-edge");
-    expect(methodologyHrefFor("/playoffs")).toBe("/behind-the-data/playoff-predictions");
+    expect(methodologyHrefFor("/playoffs")).toBe("/behind-the-data/playoffs");
     expect(methodologyHrefFor("/shooting")).toBe("/behind-the-data/player-shooting");
     expect(methodologyHrefFor("/shot-value")).toBe("/behind-the-data/shot-value");
     expect(methodologyHrefFor("/availability")).toBe("/behind-the-data/availability");

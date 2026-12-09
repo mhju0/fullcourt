@@ -27,7 +27,7 @@ test.describe("every page carries the shell", () => {
       await expect(footer.getByRole("link", { name: "How it's measured" })).toHaveAttribute("href", "/behind-the-data")
       await expect(footer.getByRole("link", { name: "Data status" })).toHaveAttribute("href", "/data-status")
       await expect(footer.getByRole("link", { name: "About", exact: true })).toHaveAttribute("href", "/about")
-      await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy")
+      await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/about#privacy")
       await expect(page.locator("footer").getByText("FullCourt is an independent project.")).toBeVisible()
     })
   }
@@ -163,7 +163,7 @@ test.describe("Find", () => {
     await expect(find(page).getByRole("option")).toHaveCount(1)
     await page.keyboard.press("ArrowDown")
     await page.keyboard.press("Enter")
-    await expect(page).toHaveURL(/\/how-it-was-built$/)
+    await expect(page).toHaveURL(/\/about#how-it-was-built$/)
     await expect(page.locator("h1")).toBeVisible()
   })
 

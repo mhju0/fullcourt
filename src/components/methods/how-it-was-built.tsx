@@ -1,14 +1,7 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { PageHeader } from "@/components/page-header";
-import { ReadingRail } from "@/components/reading-rail";
 import styles from "@/components/reading.module.css";
 
-export const metadata: Metadata = {
-  title: "How FullCourt was built",
-  description: "From NBA schedules to inspectable findings: data pipelines, delivery choices, verification and limitations.",
-};
 const repo = "https://github.com/mhju0/fullcourt/blob/main";
 
 const SECTIONS: { id: string; label: string; title?: string }[] = [
@@ -72,40 +65,34 @@ function Chapter({ index, children }: { index: number; children: ReactNode }) {
   const { id, label, title } = SECTIONS[index];
   return <section id={id} className={styles.chapter} aria-labelledby={`${id}-title`}>
     <div className={styles.heading}>
-      <span className={`mono ${styles.number}`} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-      <h2 id={`${id}-title`}>{title ?? label}</h2>
+      <h3 id={`${id}-title`}>{title ?? label}</h3>
     </div>
     {children}
   </section>;
 }
 
-export default function HowItWasBuiltPage() {
-  return <div className="flex flex-col gap-12">
-    <PageHeader eyebrow="ENGINEERING WALKTHROUGH" title="How FullCourt was built" description="A public NBA research application by Michael Ju. Follow one finding from source data to a working interface." />
-    <div className={`${styles.layout} ${styles.withRail}`}>
-      <ReadingRail sections={SECTIONS} />
-      <div className={styles.chapters}>
+export function HowItWasBuilt() {
+  return <section id="how-it-was-built" className="fc-method-chapter" aria-labelledby="built-title">
+    <h2 id="built-title">How FullCourt was built</h2>
+    <p>A public NBA research application by Michael Ju. Follow one finding from source data to a working interface.</p>
+    <div className={styles.chapters}>
         <Chapter index={0}>
           <p className={styles.lead}>“They looked tired” is easy to say after a loss. Checking that idea requires schedules, results and a fair comparison group.</p>
           <p className={styles.text}>FullCourt brings those records together so a fan can inspect the conditions and see how much the historical pattern actually supports.</p>
           <p className={styles.note}><strong className="mono">Scope</strong>This is a research application. Its comparisons do not isolate what rest caused, and its fatigue score is not a complete forecast of a winner.</p>
-          <div className={styles.actions}><Link className="build-action" href="/">Inspect a game</Link><Link className="build-action" href="/about">About the project</Link><a className="build-action" href="https://github.com/mhju0/fullcourt">Source repository ↗</a></div>
+          <div className={styles.actions}><Link className="build-action" href="/">Inspect a game</Link><a className="build-action" href="#about-purpose">About the project</a><a className="build-action" href="https://github.com/mhju0/fullcourt">Source repository ↗</a></div>
         </Chapter>
         <Chapter index={1}>
           <ol className={styles.grid3}>
-            {flow.map((step, index) => <li key={step.title} className={`${styles.card} ${styles.step}`}>
-              <span className={`mono ${styles.chip}`} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <div><h3>{step.title}</h3><p>{step.text}</p></div>
+            {flow.map((step) => <li key={step.title} className={styles.card}>
+              <div><h4>{step.title}</h4><p>{step.text}</p></div>
             </li>)}
           </ol>
           <Link href="/behind-the-data/data-and-limits" className={styles.link}>Sources and coverage →</Link>
         </Chapter>
         <Chapter index={2}>
-          {decisions.map((d, index) => <article className={`${styles.card} ${styles.decision}`} key={d.title}>
-            <div className={styles.decisionHead}>
-              <span className={`mono ${styles.chip}`} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <h3>{d.title}</h3>
-            </div>
+          {decisions.map((d) => <article className={`${styles.card} ${styles.decision}`} key={d.title}>
+            <h4>{d.title}</h4>
             <dl className={styles.parts}>
               <dt className="mono">Problem</dt><dd>{d.problem}</dd>
               <dt className="mono">Built</dt><dd>{d.implementation}</dd>
@@ -116,7 +103,7 @@ export default function HowItWasBuiltPage() {
         </Chapter>
         <Chapter index={3}>
           <ul className={styles.grid3}>
-            {checks.map((check) => <li key={check.title} className={styles.card}><h3>{check.title}</h3><p>{check.text}</p></li>)}
+            {checks.map((check) => <li key={check.title} className={styles.card}><h4>{check.title}</h4><p>{check.text}</p></li>)}
           </ul>
           <p className={styles.note}><strong className="mono">Not enough alone</strong>Passing automated tests is only part of verification: visible claims still need to match the source records.</p>
           <a className={styles.link} href={`${repo}/docs/TESTING_AND_CICD.md`}>Verification workflow ↗</a>
@@ -136,7 +123,6 @@ export default function HowItWasBuiltPage() {
           <p className={styles.note}><strong className="mono">Next check</strong>Observation: can a first-time visitor find a game, interpret a comparison and locate its source without help?</p>
           <Link className={styles.link} href="/behind-the-data">Read the evidence and limits →</Link>
         </Chapter>
-      </div>
     </div>
-  </div>;
+  </section>;
 }

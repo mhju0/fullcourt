@@ -1,6 +1,5 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import Link from "next/link";
-import { PageHeader } from "@/components/page-header";
 import { BEHIND_THE_DATA_SECTIONS, RELATED_SURFACE_LABELS } from "@/lib/behind-the-data-sections";
 import { ReferenceDetails } from "@/components/reference-details";
 import { sectionId } from "@/components/behind-the-data-parts";
@@ -9,7 +8,7 @@ import "./reference.css";
 const LIMITS: Record<string, string> = {
   "rest-advantage": "Rested and tired teams also differ in home court and team strength. These win rates do not isolate rest, and they do not predict a single game.",
   "schedule-edge": "Worth prices the schedule with historical rates. It is not the number of wins a team actually gained.",
-  "playoff-predictions": "The model gives better probabilities, but not clearly better picks. It does not see injuries or in-series changes.",
+  playoffs: "Previous series length can reflect team strength as well as rest. The results do not separate the two.",
   "player-shooting": "A positive split means better shooting with more rest. Opponents, shot choice and why games were missed can also move it.",
   "shot-value": "Every shot from the same cell in the same season gets the same value, whoever shot it and however it was guarded.",
   availability: "Absences are known only after a game. Nothing here says who plays tonight, and the separate absence effects must not be added together.",
@@ -19,7 +18,7 @@ const LIMITS: Record<string, string> = {
   "data-and-limits": "Coverage differs by field and season. A missing input is not evidence that no overtime, travel or other event happened.",
 };
 
-export function BehindTheDataShell({ eyebrow, title, description, topic, children }: {
+export function BehindTheDataShell({ title, description, topic, children }: {
   eyebrow: string;
   title: string;
   description: ReactNode;
@@ -31,9 +30,14 @@ export function BehindTheDataShell({ eyebrow, title, description, topic, childre
     if (!isValidElement<{ label?: string; title?: string }>(child) || !child.props.label) return [];
     return [{ id: sectionId(child.props.label), title: child.props.title ?? child.props.label }];
   });
-  return <div className="reference-page flex flex-col gap-8">
+  return <article className="fc-night fc-method reference-page">
+    <div className="fc-lede">
+      <h1>{title}</h1>
+      <p className="fc-sub">{description}</p>
+    </div>
+    <p className="fc-caveat">{LIMITS[topic]}</p>
     <div className="reference-navigation flex flex-wrap items-center justify-between gap-4">
-      <Link className="reference-button" href="/behind-the-data">← All methods</Link>
+      <Link className="reference-button" href="/behind-the-data">How it’s measured</Link>
       <details className="reference-topics">
         <summary>Change topic: {current?.title ?? title}</summary>
         <nav aria-label="Reference sections">
@@ -41,17 +45,15 @@ export function BehindTheDataShell({ eyebrow, title, description, topic, childre
         </nav>
       </details>
     </div>
-    <PageHeader eyebrow={eyebrow} title={title} description={description} />
-    <p className="reference-limit"><strong>Keep in mind</strong>{" "}{LIMITS[topic]}</p>
     <details className="reference-contents">
       <summary>On this page</summary>
       <nav aria-label="On this page">{contents.map((item) => <a key={item.id} href={`/behind-the-data/${topic}#${item.id}`}>{item.title}</a>)}</nav>
       <ReferenceDetails scope={topic} />
     </details>
-    <div id="reference-body" className="flex flex-col gap-4">{children}</div>
+    <div id="reference-body" className="fc-method-body">{children}</div>
     <nav className="reference-related" aria-label="Related pages">
       {current?.surfaceHrefs.map((href) => <Link key={href} href={href}>{RELATED_SURFACE_LABELS[href]} →</Link>)}
-      {topic !== "data-and-limits" && <Link href="/behind-the-data/data-and-limits">Data sources and coverage →</Link>}
+      {topic !== "data-and-limits" && <Link href="/behind-the-data/data-and-limits">Data sources and coverage</Link>}
     </nav>
-  </div>;
+  </article>;
 }

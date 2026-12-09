@@ -100,6 +100,19 @@ const NO_PAGE_HEADER = new Map([
   ["/shooting", "Shooting by rest (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/shot-value", "Shot value (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/playoffs", "Playoffs (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/about", "About and privacy (ADR 0017): purpose first, followed by the walkthrough and notice"],
+  ["/data-status", "Data status (ADR 0017): the published coverage and freshness list"],
+  ["/behind-the-data", "How it’s measured (ADR 0017): the main finding, article list and sources"],
+  ["/behind-the-data/rest-advantage", "Methods (ADR 0017): Rest advantage lede"],
+  ["/behind-the-data/schedule-edge", "Methods (ADR 0017): Schedule edge lede"],
+  ["/behind-the-data/time-zones", "Methods (ADR 0017): Time zones lede"],
+  ["/behind-the-data/player-shooting", "Methods (ADR 0017): Player shooting lede"],
+  ["/behind-the-data/shot-value", "Methods (ADR 0017): Shot value lede"],
+  ["/behind-the-data/availability", "Methods (ADR 0017): Absences lede"],
+  ["/behind-the-data/playoffs", "Methods (ADR 0017): Playoffs lede"],
+  ["/behind-the-data/officiating", "Methods (ADR 0017): Officiating lede"],
+  ["/behind-the-data/referees", "Methods (ADR 0017): Referee archive lede"],
+  ["/behind-the-data/data-and-limits", "Methods (ADR 0017): Data and limits lede"],
   ["/officiating", "Close-game reviews (ADR 0017): season and game answer lines"],
   ["/availability", "Absences (ADR 0017): its answer line is the heading, on the 2.0 scale"],
 ]);
@@ -133,7 +146,7 @@ describe("every page states what it is", () => {
 
 describe("every page is reachable and measured", () => {
   // The tabs and Find together reach every page (ADR 0017).
-  const NAV = [...SHELL_TABS.map((t) => t.href), ...FIND_PAGES.map((p) => p.href)];
+  const NAV = [...SHELL_TABS.map((t) => t.href), ...FIND_PAGES.map((p) => p.href.split("#")[0])];
 
   it.each(ROUTES)("$route is in the nav or exempt with a reason", ({ route }) => {
     if (route.startsWith("/behind-the-data/")) return; // reached from the section's own index
