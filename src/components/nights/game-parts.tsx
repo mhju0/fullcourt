@@ -148,25 +148,33 @@ export function GameRow({ game, now, target }: { game: GameResponse; now: number
 }
 
 /** The bars that read a rate against its baseline: zero-based, every bar with its count. */
-export function OfBars({ rows }: { rows: { rate: HistoryRate; tone: "rest" | "ink" | "base" }[] }) {
-  const base = rows.find((r) => r.tone === "base")
+export function OfBars({ rows, unit = "games", reference }: {
+  rows: { rate: HistoryRate; tone: "rest" | "ink" | "base" }[]
+  /** What the counts count. */
+  unit?: string
+  /** A baseline that is not one of the bars; without it, the "base" row is the dashed line. */
+  reference?: { pct: number; legend: string }
+}) {
+  const baseRow = rows.find((r) => r.tone === "base")
+  const refPct = reference ? reference.pct : baseRow?.rate.pct
+  const legend = reference ? reference.legend : baseRow ? `${baseRow.rate.label.toLowerCase()} wins ${of100(baseRow.rate.pct)} of 100` : null
   return (
     <>
-      <div className="fc-bars" role="img" aria-label={rows.map((r) => `${r.rate.label}: ${of100(r.rate.pct)} of 100, ${r.rate.n.toLocaleString("en-US")} games`).join(". ")}>
+      <div className="fc-bars" role="img" aria-label={rows.map((r) => `${r.rate.label}: ${of100(r.rate.pct)} of 100, ${r.rate.n.toLocaleString("en-US")} ${unit}`).join(". ")}>
         {rows.map((r) => (
           <div className="fc-bar-row" key={r.rate.label}>
             <span className="fc-lab">{r.rate.label}</span>
             <span className="fc-val" data-fc-rate="" data-fc-n={r.rate.n}>
-              {of100(r.rate.pct)} of 100 <span className="fc-n">{r.rate.n.toLocaleString("en-US")} games</span>
+              {of100(r.rate.pct)} of 100 <span className="fc-n">{r.rate.n.toLocaleString("en-US")} {unit}</span>
             </span>
             <div className="fc-track">
               <div className={`fc-fill${r.tone === "rest" ? "" : ` fc-${r.tone}`}`} style={{ width: `${r.rate.pct}%` }} />
-              {base ? <div className="fc-ref" style={{ left: `${base.rate.pct}%` }} /> : null}
+              {refPct !== undefined ? <div className="fc-ref" style={{ left: `${refPct}%` }} /> : null}
             </div>
           </div>
         ))}
       </div>
-      {base ? <p className="fc-reflegend"><i aria-hidden="true" />Dashed line: {base.rate.label.toLowerCase()} wins {of100(base.rate.pct)} of 100. Bars start at 0.</p> : null}
+      {legend ? <p className="fc-reflegend"><i aria-hidden="true" />Dashed line: {legend}. Bars start at 0.</p> : null}
     </>
   )
 }

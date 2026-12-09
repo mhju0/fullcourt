@@ -48,16 +48,7 @@ export const ROUTES: readonly Route[] = [
   { path: "/studies", tab: "Studies" },
   { path: "/shooting", tab: "Studies" },
   { path: "/shot-value", tab: "Studies" },
-  {
-    path: "/playoffs",
-    tab: "Studies",
-    known: {
-      "no-forecast-words": "the bracket still shows series picks (\"Model pick:\"); PR 11 removes them (change 2)",
-      "axe-light": "the series buttons have a visible label that is not part of its accessible name (WCAG 2.5.3); PR 11 rebuilds the bracket",
-      "axe-dark": "the series buttons have a visible label that is not part of its accessible name (WCAG 2.5.3); PR 11 rebuilds the bracket",
-      "reflow-200": "the old season select is wider than 320 px at 200% text; the 2.0 season control replaces it in PR 11",
-    },
-  },
+  { path: "/playoffs", tab: "Studies" },
   { path: "/availability", tab: "Studies" },
   {
     path: "/officiating",

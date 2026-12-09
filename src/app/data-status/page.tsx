@@ -156,7 +156,7 @@ export default async function DataStatusPage() {
           refresh="Not recorded."
         />
         <StatusCard
-          title="Playoff Rest"
+          title="Playoffs"
           href="/playoffs"
           coverage={playoffSeason ? `Brackets through ${playoffSeason}` : "Unavailable"}
           through={playoffSeason ?? "Unknown"}
@@ -177,7 +177,7 @@ export default async function DataStatusPage() {
           refresh={`Published observations generated ${formatEasternTimestamp(playerPayload.generated) ?? "Not recorded"}. Latest check: ${playerPayload.refresh?.status ?? "bundled"}.`}
         />
         <StatusCard
-          title="Availability Cost"
+          title="Absences"
           href="/availability"
           coverage={`${AVAILABILITY_SAMPLE.games.toLocaleString()} games from ${AVAILABILITY_SAMPLE.firstSeason} to ${AVAILABILITY_SAMPLE.lastSeason}`}
           through={AVAILABILITY_SAMPLE.lastSeason}

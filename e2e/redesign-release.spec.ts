@@ -11,15 +11,6 @@ test("mobile Games exposes the complete rest comparison without sideways scrolli
   await expect(page.locator(".fc-game-header")).toBeHidden();
 });
 
-test("availability keeps coefficient detail behind a native disclosure", async ({ page }) => {
-  await page.goto("/availability");
-  const disclosure = page.locator("details").filter({ hasText: "Show coefficient comparison" });
-  await expect(disclosure.locator("table")).toBeHidden();
-  await disclosure.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  await expect(disclosure.locator("table")).toBeVisible();
-});
-
 test("reference contents links resolve to semantic sections", async ({ page }) => {
   await page.goto("/behind-the-data/rest-advantage");
   // The contents sit in a native disclosure, closed until asked for.

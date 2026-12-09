@@ -48,7 +48,7 @@ score updates and do not replace `DATABASE_URL`.
 
 ## Read paths
 
-Database-backed APIs cover Games, Model Results, Playoff Rest, Schedule Edge, Season Report,
+Database-backed APIs cover Games, Model Results, playoff series (no page reads it since D-175), Schedule Edge, Season Report,
 and Shot Value. Season Report and Schedule Edge can share season data while giving each finding
 one presentation home. Read the exact endpoint contracts in [API](API.md).
 

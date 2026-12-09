@@ -30,22 +30,3 @@ for (const width of [390, 1280]) {
     await expect(selector).toHaveValue("2026-27");
   });
 }
-
-test("playoffs follows its own latest publication without the regular-season gate", async ({ page }) => {
-  let readinessReads = 0;
-  await page.route("**/api/season-readiness?*", route => {
-    readinessReads++;
-    return route.fulfill({ status: 503, json: { data: null, error: "Unavailable" } });
-  });
-  await page.route("**/api/playoffs*", route => {
-    const season = new URL(route.request().url()).searchParams.get("season") ?? "2024-25";
-    return route.fulfill({ json: { data: { season, latestPublishedSeason: "2024-25", rounds: [] }, error: null } });
-  });
-  await page.goto("/playoffs");
-  await expect(page.locator("#playoffs-season")).toHaveValue("2024-25");
-  await page.locator("#playoffs-season").selectOption("2026-27");
-  await expect(page.locator("#playoffs-season")).toHaveValue("2026-27");
-  await expect(page.getByTestId("season-data-guide")).toContainText("2026-27");
-  await expect(page.getByTestId("season-data-guide")).toContainText("have not been published");
-  expect(readinessReads).toBe(0);
-});
