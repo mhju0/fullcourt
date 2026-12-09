@@ -2702,3 +2702,23 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 - 기존 주소 14개를 Next.js의 임시 리다이렉트로 통일했다. 이전 쿼리의 빈 값과 중복 키를 보존하며, `/season`, `/home-court`, About 및 심판 방법의 링크는 해당 절로 간다.
 - Games 보드와 이전 탐색을 대상으로 한 검사는 현재 화면의 검사로 대체했다. 날짜와 게임 이동은 Tonight, 오래된 요청 폐기와 날짜 재시도는 슬레이트 상태 머신, 일정 밀도와 고도는 Game API, 드문 심판 유형 링크는 Officiating, 포인터 피드백은 공통 탐색에서 다시 확인한다. 방법 표는 첫 열과 마지막 열의 안쪽 여백이 가운데 열과 같은지 검사한다. Officiating 팀 필터는 Show를 누르면 적용되므로 이전 즉시 적용 검사는 새 폼 검사로 대체했다. PWA 설치 시작 주소는 Tonight이다. League의 시즌 성적 대기 상태는 보조 기술에 상태 메시지로 제공한다.
 - 구현자 선택, 오너 확인 필요 (builder's choice, owner to confirm). 릴리스 스모크는 합성 데이터로 Tonight·Game·Find의 키보드 및 모션 동작을 검사하고, 별도로 전체 공개 화면의 응답과 주요 제목, 이전 주소의 HTTP 동작을 검사한다. 데스크톱과 모션을 줄인 휴대폰에서 수행한다.
+
+
+## D-179 — FullCourt 2.0.0 릴리스 후보 (2026-12-10, PR 15)
+
+- `redesign/v2`를 대상으로 2.0.0 후보를 준비한다. ADR 0017에 맞춰 프런트엔드와 새 화면 작업 지침을 갱신했다. 메인 병합, 태그, GitHub 릴리스는 오너가 프리뷰를 확인하고 승인한 뒤 진행한다.
+- 구현자 선택, 오너 확인 필요 (builder's choice, owner to confirm). README는 2025-11-03 Tonight의 완료 경기와 홈에서 더 쉰 팀의 세 경기 카드를 보여준다. 캡처는 로컬 후보가 실제 공개 데이터로 렌더링한 화면이다.
+
+## D-180 — 2.0.0 릴리스 판정: 구현자 선택 확정 (2026-12-10, PR 15)
+
+- 오너가 최종 검토와 진행 여부를 위임했다(2026-12-10). 아래는 D-172~D-179의 "owner to confirm" 항목에 대한 판정이다. 근거는 ADR 0017, O1~O10, 제품 원칙(픽·확률 없음, 홈 기준선, "—", 비율마다 개수)이다.
+- D-172 History: 모두 채택. 판정 최소 500경기는 `THIN_SAMPLE_GAMES`(200)보다 보수적이고, 248경기 원정 행을 "Clearly more"로 말하지 않게 한다. 제목과 정적 행의 서버 렌더, 옛 홈 5시즌 차트·선택 상자 생략도 채택한다(시즌별 표가 같은 수치를 경기 수와 함께 보인다).
+- D-173 Studies·Shooting: 모두 채택. higher/lower 표기, 표본 지도 대신 안내, 검토 50경기 이상이면 진행 중 시즌도 쓰는 Officiating 타일, 시리즈 가중 기준선, `/shooting?player=<id>` 주소.
+- D-174 Shot value: 모두 채택. 구역 평균 차이를 답에 쓰고(칸 하나 31.7점은 소음), 색 척도 90번째 백분위(3~15점), 20개 이상 골밑 칸, 34피트 지도 범위(표·합계는 전체 시도). 공개 수치 −9.3pp는 그대로 둔다.
+- D-175 Playoffs·Absences: 모두 채택. `/api/playoffs`는 화면이 읽지 않지만 v1부터 공개된 저장 예측을 계속 돌려준다. API 제거는 공개 인터페이스 변경이라 2.0에 넣지 않고 후속 결정으로 남긴다(ROADMAP 후보). 저장소 밖 시리즈 모델 확인(읽기 전용, 2026-12-10): Supabase에 pg_cron 확장이 설치돼 있지 않다(`installed_version` 없음). Vercel cron은 `/api/cron/update`뿐이고 시리즈 코드를 부르지 않는다. GitHub 예약 워크플로(daily-update, season-publications, maintenance-health)에도 없다. 이 Mac의 crontab은 비어 있고 LaunchAgent는 백업뿐이다. 확인하지 못한 범위: Supabase Edge Function 일정, 다른 저장소나 클라우드 루틴. 2.0 화면은 시리즈 예측을 읽지 않으므로 릴리스를 막지 않는다.
+- D-176 Officiating: 채택. 최신 종료 시즌의 콜 유형, 오류 10건 이상일 때 비율, 50경기 미만 시즌은 옅은 막대, 목록 50건.
+- D-177 Methods: 채택. 심판 보관소는 관측치와 우연 기대치 표(이름별 순위 없음), Data status는 실제 공개 시점과 커버리지.
+- D-178 스모크 범위와 D-179 README 캡처(2025-11-03 Tonight): 채택.
+- 2026-27 ESPN 공개 행의 LeBron James `PHI`(18경기), Giannis Antetokounmpo `MIA`(20경기)는 ESPN 선수 API의 현재 팀과 같다. 출처 그대로 둔다. 프로즈 간격 검사의 `76ers` 예외는 정확히 그 단어만 허용하므로 유지한다.
+- Methods 320px: 표준 200% 루트 글꼴 확대는 통과했다. 모든 요소의 계산 글꼴을 두 배로 만드는 별도 캡처(텍스트 전용 확대에 가까운, WCAG 1.4.4보다 엄격한 조건)에서 `sportsoddshistory.com`이 21px 넘쳤다. `Note`에 `overflow-wrap: anywhere`를 더해 고쳤다.
+- 릴리스 후보에 `main`의 #298(Next 16.5.1, Sentry 11.23, Playwright 1.65.2)을 병합했다. lockfile은 main의 해석에서 redesign이 지운 `cmdk`만 빠진다. 검증은 이 병합 후보에서 다시 했다.

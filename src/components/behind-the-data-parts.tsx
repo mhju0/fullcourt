@@ -86,6 +86,9 @@ export function Note({ children }: { children: React.ReactNode }) {
         fontSize: TYPE.body,
         color: "var(--term-text-muted)",
         lineHeight: LEAD.body,
+        // Source names such as "sportsoddshistory.com" are one long word; at 320px with
+        // enlarged text they would push the page sideways.
+        overflowWrap: "anywhere",
         background: GOLD_TINT,
         borderLeft: "2px solid rgba(161, 98, 7, 0.5)",
         borderRadius: "0 var(--term-radius) var(--term-radius) 0",

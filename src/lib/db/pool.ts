@@ -21,7 +21,8 @@ export function dbPoolConfig(url: string, env: Record<string, string | undefined
 export function createDbPool(config: PoolConfig): Pool {
   const pool = new Pool(config);
   // pg removes failed idle clients itself; an unhandled error would crash the worker.
-  pool.on("error", () => console.error("Database pool discarded an idle connection"));
+  // A warning, not an error: a database restart closes idle sockets and no request fails.
+  pool.on("error", () => console.warn("Database pool discarded an idle connection"));
   return pool;
 }
 
