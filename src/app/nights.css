@@ -930,3 +930,38 @@ table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-we
   .fc-shotvalue .fc-stbl thead th { font-size: 0.6875rem; }
   .fc-shotvalue .fc-stbl th:first-child { white-space: normal; }
 }
+
+/* Close-game reviews: split season strip, reviewed games and NBA assessments. */
+.fc-review-strip { max-width: 36rem; margin: 0.875rem 0 0; }
+.fc-review-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.5rem; }
+.fc-review-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fc-review-axis, .fc-review-ends { display: flex; justify-content: space-between; gap: 0.25rem; color: var(--ink-2); font: 0.75rem/1.4 var(--mono); }
+.fc-review-axis { flex-direction: column; line-height: 1; }
+.fc-review-ring { fill: none; stroke: var(--ink-2); stroke-dasharray: 2 2; }
+.fc-review-thin .w-ink { fill-opacity: 0.45; }
+.fc-night .fc-review-rule { grid-column: 2; margin-bottom: 0.25rem; font-size: 0.75rem; color: var(--ink-2); }
+.fc-review-values { grid-column: 2; display: grid; text-align: center; color: var(--ink-2); font: 0.6875rem/1.4 var(--mono); }
+.fc-review-ends { grid-column: 2; flex-wrap: wrap; }
+.fc-officiating .fc-review-plot .w-hollow { fill: var(--sunk); }
+.fc-night.fc-officiating h3 { margin-top: 1.25rem; }
+.fc-officiating :is(#games, #game-reviews, #plays, #review-list, li[id]) { scroll-margin-top: 6rem; }
+.fc-officiating .fc-hb-axis span:first-child { transform: none; }
+.fc-officiating .fc-hb-axis span:last-child { transform: translateX(-100%); }
+.fc-officiating .fc-stbl .fc-textlink { min-height: 2.75rem; min-width: 2.75rem; }
+.fc-review-games, .fc-review-plays { margin: 0.75rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); max-width: 62rem; }
+.fc-review-games li, .fc-review-plays li { border-bottom: 1px solid var(--rule); }
+.fc-review-games a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.125rem 1rem; min-height: 3rem; padding: 0.5rem 0.25rem; text-decoration: none; }
+.fc-review-games a:focus-visible { outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .fc-review-games a:hover { background: var(--surface); } }
+.fc-review-games small { display: block; }
+.fc-review-games small, .fc-review-tally, .fc-review-time { color: var(--ink-2); font: 0.8125rem/1.4 var(--mono); }
+.fc-review-plays > li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.75rem 0.25rem 0.75rem 0.75rem; }
+.fc-review-plays .fc-review-error { box-shadow: inset 3px 0 0 var(--ink); }
+.fc-review-what, .fc-review-grade { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.5rem; font-weight: 600; }
+.fc-review-grade { color: var(--ink-2); font-size: 0.8125rem; align-items: center; }
+.fc-review-grade i { width: 0.5rem; height: 0.6875rem; border-radius: 1px; }
+.fc-review-plays blockquote { margin: 0.25rem 0 0; overflow-wrap: anywhere; max-width: 62ch; }
+@media (max-width: 30rem) {
+  .fc-review-plays > li { grid-template-columns: minmax(0, 1fr); }
+  .fc-review-values { font-size: min(0.6875rem, 2.4vw); }
+}
