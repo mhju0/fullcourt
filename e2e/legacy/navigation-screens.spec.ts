@@ -41,6 +41,6 @@ test("Studies reaches Shot Value and stays the current tab", async ({ page }) =>
   const studies = page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Studies", exact: true });
   await studies.click();
   await page.locator("main").getByRole("link", { name: /Where are shots worth the most\?/ }).click();
-  await expect(page).toHaveURL(/\/shot-quality$/);
+  await expect(page).toHaveURL(/\/shot-value$/);
   await expect(studies).toHaveAttribute("aria-current", "page");
 });

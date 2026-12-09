@@ -24,7 +24,7 @@ describe("methodologyHrefFor", () => {
     expect(methodologyHrefFor("/league")).toBe("/behind-the-data/schedule-edge");
     expect(methodologyHrefFor("/playoffs")).toBe("/behind-the-data/playoff-predictions");
     expect(methodologyHrefFor("/shooting")).toBe("/behind-the-data/player-shooting");
-    expect(methodologyHrefFor("/shot-quality")).toBe("/behind-the-data/shot-value");
+    expect(methodologyHrefFor("/shot-value")).toBe("/behind-the-data/shot-value");
     expect(methodologyHrefFor("/availability")).toBe("/behind-the-data/availability");
     expect(methodologyHrefFor("/officiating")).toBe("/behind-the-data/officiating");
   });

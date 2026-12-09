@@ -47,13 +47,7 @@ export const ROUTES: readonly Route[] = [
   { path: "/history", tab: "History" },
   { path: "/studies", tab: "Studies" },
   { path: "/shooting", tab: "Studies" },
-  {
-    path: "/shot-quality",
-    tab: "Studies",
-    known: {
-      "reflow-200": "the old season select is wider than 320 px at 200% text; the 2.0 season control replaces it in PR 10",
-    },
-  },
+  { path: "/shot-value", tab: "Studies" },
   {
     path: "/playoffs",
     tab: "Studies",
@@ -113,6 +107,7 @@ export const REDIRECTS: readonly { from: string; to: string }[] = [
   { from: "/analysis", to: "/history" },
   { from: "/home-court", to: "/history" },
   { from: "/explore", to: "/studies" },
+  { from: "/shot-quality", to: "/shot-value" },
 ]
 
 /** Is `check` a known failure on `route`? */

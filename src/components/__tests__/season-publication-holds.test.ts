@@ -2,9 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ShootingScreen } from "@/components/studies/shooting-screen";
-import { ShotQualityContent } from "@/components/shot-quality-content";
 import type { PlayerRestPayload } from "@/lib/player-rest";
-import type { ShotQualityResponse } from "@/types";
 
 const state = vi.hoisted(() => ({
   search: "", ready: false, failure: false,
@@ -28,18 +26,6 @@ const playerPayload: PlayerRestPayload = {
 };
 function renderPlayer() { return renderToStaticMarkup(createElement(ShootingScreen)); }
 const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
-function shotResponse(season: string, previousPublishedSeason: string | null = "2024-25"): ShotQualityResponse {
-  return {
-    season, latestPublishedSeason: "2026-27", previousPublishedSeason,
-    activeModel: "gbm-v1", cells: [{
-      cellX: 0, cellY: 1, zoneBasic: "Restricted Area", zoneRange: "Less Than 8 ft.", zoneArea: "Center(C)",
-      fga: 100, fgm: 60, fg3a: 0, fg3m: 0,
-      gbm: { pMake: 0.6, expectedEfg: 0.6, xpps: 1.2 },
-      baseline: { pMake: 0.6, expectedEfg: 0.6, xpps: 1.2 },
-    }], meta: { cellCount: 1, totalFga: 100 },
-  };
-}
-function renderShot() { return renderToStaticMarkup(createElement(ShotQualityContent)); }
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -93,33 +79,5 @@ describe("observed player publications on Shooting by rest", () => {
     const html = renderPlayer();
     expect(html).toContain("Some season data could not be refreshed. Showing the last verified figures.");
     expect(html).toContain('data-testid="player-row"');
-  });
-});
-
-describe("actual shot-value publications", () => {
-  it("shows current observations without a GP-readiness hold or a prior-season request", () => {
-    state.data["/api/shot-quality?season=2026-27"] = shotResponse("2026-27");
-    state.data["/api/shot-quality?season=2024-25"] = shotResponse("2024-25");
-    const html = renderShot();
-    expect(state.reads).not.toContain("/api/shot-quality?season=2024-25");
-    expect(state.reads).not.toContain("/api/shot-quality?season=2025-26");
-    expect(html).toContain('value="2026-27" selected=""');
-    expect(html).not.toContain("Showing the previous published surface");
-    expect(html).toContain('data-shot-anchor="two-court"');
-    expect(html).not.toContain("NO SHOT DATA FOR THIS SEASON");
-  });
-
-  it.each([false, true])("shows raw current attempts while models await publication even if old readiness fails (%s)", (failure) => {
-    state.failure = failure;
-    const payload = shotResponse("2026-27");
-    state.data["/api/shot-quality?season=2026-27"] = { ...payload, cells: payload.cells.map((cell) => ({ ...cell, fga: 1, fgm: 0, gbm: null, baseline: null })), meta: { cellCount: 1, totalFga: 1 } };
-    const html = renderShot();
-    expect(state.reads.filter((key) => key.includes("?season="))).toEqual(["/api/shot-quality?season=2026-27"]);
-    expect(html).toContain("Actual shot attempts");
-    expect(html).toContain("Model estimates are awaiting publication");
-    expect(html).toContain('value="2026-27" selected=""');
-    expect(html).not.toContain("View published results");
-    expect(html).not.toContain("Earlier published surfaces remain available");
-    expect(html).not.toContain("NO SHOT DATA FOR THIS SEASON");
   });
 });

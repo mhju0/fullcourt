@@ -84,7 +84,7 @@ function AbsencesTile({ facts }: { facts: StudiesFacts["absences"] }) {
 
 function ShotValueTile() {
   return (
-    <Tile id="shot-value" href="/shot-quality" tint="t4" q="Where are shots worth the most?" big="The shot map"
+    <Tile id="shot-value" href="/shot-value" tint="t4" q="Where are shots worth the most?" big="The shot map"
       one="Every spot on the floor and what a shot there has been worth, from both models, season by season."
       n="Shot locations and points per shot" />
   )

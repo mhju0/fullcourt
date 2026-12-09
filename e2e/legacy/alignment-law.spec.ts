@@ -32,7 +32,6 @@ import { test, expect } from "@playwright/test";
 const ROUTES = [
   "/games",
   "/playoffs",
-  "/shot-quality",
   "/availability",
   "/behind-the-data",
   "/behind-the-data/rest-advantage",

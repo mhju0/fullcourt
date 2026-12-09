@@ -166,7 +166,7 @@ test.describe("Prose spacing", () => {
     "/history",
     "/playoffs",
     "/shooting",
-    "/shot-quality",
+    "/shot-value",
   ];
 
   for (const route of ROUTES) {

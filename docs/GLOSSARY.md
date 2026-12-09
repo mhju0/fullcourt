@@ -93,7 +93,7 @@ Interior pages use `PageHeader`: eyebrow, plain title, concise description, then
 | History | `/history` (`/analysis`, `/home-court` redirect) | Does rest matter? |
 | Playoff Rest | `/playoffs` | Playoff Rest |
 | Player Shooting | `/shooting` | Player Shooting by Rest |
-| Shot Value | `/shot-quality` | Expected Shot Value |
+| Shot value | `/shot-value` (`/shot-quality` redirects) | Expected Shot Value |
 | Availability Cost | `/availability` | Availability Cost |
 | Officiating | `/officiating` | Officiating |
 | Explore | `/explore` | Explore |

@@ -98,6 +98,7 @@ const NO_PAGE_HEADER = new Map([
   ["/history", "Does rest matter? (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/studies", "More studies (ADR 0017): its question tiles carry the page, on the 2.0 scale"],
   ["/shooting", "Shooting by rest (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/shot-value", "Shot value (ADR 0017): its answer line is the heading, on the 2.0 scale"],
 ]);
 
 /** Routes that are real pages but deliberately take no tab. */
