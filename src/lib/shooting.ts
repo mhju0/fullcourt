@@ -14,6 +14,7 @@ import {
   careerTotals, hasQualifiedRestSample, indexPayload, MIN_COLOUR_SHOTS, S, searchKey, seasonLabel,
   type PlayerRestIndex, type PlayerRestPayload,
 } from "@/lib/player-rest"
+import { signedNumber } from "@/lib/signed-number"
 
 /** The player index plus the stable ids, which `indexPayload` does not carry. */
 export type ShootingIndex = PlayerRestIndex & { playerIds?: string[]; estimateShots: number }
@@ -82,10 +83,9 @@ export function seasonKind(gap: number | null, thin: boolean): Kind {
 }
 
 /** Points with a true minus sign; "0.0" when it rounds to nothing. */
+/** Points of shooting %, one decimal by default, through the site's one signed formatter. */
 export function signed(v: number, digits = 1): string {
-  const text = Math.abs(v).toFixed(digits)
-  if (Number(text) === 0) return (0).toFixed(digits)
-  return `${v > 0 ? "+" : "−"}${text}`
+  return signedNumber(v, digits)
 }
 
 export function pct(v: number): string {

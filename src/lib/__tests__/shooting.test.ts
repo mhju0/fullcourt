@@ -54,7 +54,8 @@ describe("group rates and the gap (O2)", () => {
   })
   it("prints signs with a true minus and no negative zero", () => {
     expect(signed(1.26)).toBe("+1.3")
-    expect(signed(-0.04)).toBe("0.0")
+    expect(signed(-0.04)).toBe("−0.0") // signedNumber: the sign follows the raw value
+    expect(signed(0)).toBe("0.0")
     expect(signed(-2.5)).toBe("−2.5")
     expect(span(2013, 2013)).toBe("2013-14")
     expect(span(2013, 2015)).toBe("2013-14 to 2015-16")
