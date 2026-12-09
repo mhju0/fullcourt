@@ -47,6 +47,8 @@ function payload(overrides: Partial<ScheduleDisparityResponse> = {}): ScheduleDi
         bigUnfavorableGames: 2,
         backToBackEdge: 3,
         threeInFourEdge: 2,
+        strip: "",
+        stripNext: -1,
       },
     ],
     league: {

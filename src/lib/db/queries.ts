@@ -1729,6 +1729,7 @@ export async function getRegularSeasonScheduleForDisparity(
       contextOnly: !r.published,
       status: String(r.status),
       neutralSite: Boolean(r.neutralSite),
+      cupPending: withheld,
       homeTeamId: Number(r.homeTeamId),
       awayTeamId: Number(r.awayTeamId),
       homeFatigueScore: withheld || r.homeFatigueScore === null ? null : String(r.homeFatigueScore),

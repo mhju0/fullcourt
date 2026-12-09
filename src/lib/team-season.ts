@@ -1,7 +1,7 @@
 import type { GapRangeKey } from "@/lib/rest-advantage-evidence"
 import type { RestEdgeSize } from "@/lib/rest-edge"
 import { isHeldGame } from "@/lib/game-status"
-import { restReading, SIZE_WORDS, type AnswerKind } from "@/lib/night-answer"
+import { restReading, SIZE_WORDS, type AnswerKind, type RestReading } from "@/lib/night-answer"
 import { buildTeamCalendar, type CalendarDay } from "@/lib/team-calendar"
 import type { AnalysisResponse, TeamInfo, TeamScheduleGame } from "@/types"
 
@@ -28,16 +28,20 @@ export interface TeamGame extends TeamScheduleGame {
   role: "rest" | "tired" | null
 }
 
+/** One game's mark on a season strip, from one team's side. Team and League both draw from this. */
+export type SideMark = Pick<TeamGame, "kind" | "size" | "call" | "sign" | "role">
+
+export function sideMark(reading: RestReading, isHome: boolean): SideMark {
+  // The pair stays home-relative at a neutral site too, where the nominal host is "home".
+  const own = isHome ? "home" : "away"
+  const sign = reading.kind === "home" || reading.kind === "away" ? (reading.kind === own ? 1 : -1) : reading.kind === "even" ? 0 : null
+  // A marked gap is always the rested team at home (restEdgeSize), so the home side owns it.
+  const role = reading.call ? (isHome ? "rest" : "tired") : null
+  return { ...reading, sign, role }
+}
+
 export function teamGames(games: readonly TeamScheduleGame[]): TeamGame[] {
-  return games.map((g) => {
-    const reading = restReading(g.restAdvantage, g.neutralCity, Boolean(g.cupSchedulePending))
-    // The pair stays home-relative at a neutral site too, where the nominal host is "home".
-    const own = g.isHome ? "home" : "away"
-    const sign = reading.kind === "home" || reading.kind === "away" ? (reading.kind === own ? 1 : -1) : reading.kind === "even" ? 0 : null
-    // A marked gap is always the rested team at home (restEdgeSize), so the home side owns it.
-    const role = reading.call ? (g.isHome ? "rest" : "tired") : null
-    return { ...g, ...reading, sign, role }
-  })
+  return games.map((g) => ({ ...g, ...sideMark(restReading(g.restAdvantage, g.neutralCity, Boolean(g.cupSchedulePending)), g.isHome) }))
 }
 
 /** Has the team still to play it: scheduled or live, today or later. A postponed game is not next. */

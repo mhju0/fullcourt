@@ -543,8 +543,8 @@
    only its far edge: the pinned column sliding over the rest already marks the near one. */
 .fc-scroll-cue { overflow-x: auto; }
 .fc-scroll-cue[data-more-end] { mask-image: linear-gradient(to left, transparent, #000 40px); }
-.fc-scroll-cue[data-more-start]:not(.fc-detail-table, .fc-schedule-breakdown, [data-pinned]) { mask-image: linear-gradient(to right, transparent, #000 40px); }
-.fc-scroll-cue[data-more-start][data-more-end]:not(.fc-detail-table, .fc-schedule-breakdown, [data-pinned]) {
+.fc-scroll-cue[data-more-start]:not(.fc-detail-table, [data-pinned]) { mask-image: linear-gradient(to right, transparent, #000 40px); }
+.fc-scroll-cue[data-more-start][data-more-end]:not(.fc-detail-table, [data-pinned]) {
   mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
 }
 /* The fade would take the focus ring with it, and a keyboard reader is about to scroll anyway. */
@@ -556,8 +556,7 @@
 }
 .fc-scroll-hint { display: none; margin-top: 8px; font-size: 12px; color: var(--term-text-muted); }
 .fc-scroll-cue[data-overflow] + .fc-scroll-hint { display: block; }
-.fc-detail-table :is(th, td):first-child,
-.fc-schedule-breakdown :is(th, td):nth-child(2) {
+.fc-detail-table :is(th, td):first-child {
   position: sticky;
   left: 0;
   z-index: 1;

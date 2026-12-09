@@ -122,6 +122,8 @@ export interface DisparityGameRow {
   contextOnly?: boolean;
   /** Omitted legacy fixtures retain designated home court. Database reads always set this. */
   neutralSite?: boolean;
+  /** The Cup schedule is not set, so both scores are withheld (already null); League's strip shows CUP. */
+  cupPending?: boolean;
   date: string; // "YYYY-MM-DD"
   status: string;
   homeTeamId: number;

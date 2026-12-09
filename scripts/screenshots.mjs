@@ -16,7 +16,7 @@ const pages = [
   { file: "officiating", route: "/officiating", anchor: 'section[aria-labelledby="review-title"] summary >> nth=2' },
   { file: "games-mobile-375", route: "/games?season=2024-25&date=2024-12-02", anchor: '.fc-game-row >> nth=0', width: 375, height: 812 },
   { file: "shooting-mobile-402", route: "/shooting?year=2025", anchor: '[data-testid="player-row"] >> nth=4', scrollTo: "#pr-season", width: 402, height: 874 },
-  { file: "schedule-mobile-402", route: "/schedule", anchor: 'ol a[aria-label^="View "] >> nth=0', width: 402, height: 874 },
+  { file: "schedule-mobile-402", route: "/league", anchor: 'ol.fc-terrain a >> nth=0', width: 402, height: 874 },
 ];
 const requested = process.argv.slice(2);
 if (requested.some(name => !pages.some(page => page.file === name))) {

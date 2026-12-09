@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
 
+import { decodeStrip, encodeMark } from "@/lib/league-strip"
 import { teamCity } from "@/lib/night-answer"
+import type { CalendarDay } from "@/lib/team-calendar"
 import {
-  finalWords, gameWords, nextGameIndex, opponentCode, recordByRest, scheduleRank, teamGames, venueBaselines,
+  finalWords, gameWords, nextGameIndex, opponentCode, recordByRest, restFacts, scheduleRank, teamGames, venueBaselines,
 } from "@/lib/team-season"
 import type { AnalysisResponse, RestAdvantage, TeamScheduleGame } from "@/types"
 
@@ -134,5 +136,47 @@ describe("schedule rank", () => {
   })
   it("is null for an unmeasured team, not a zero", () => {
     expect(scheduleRank(teams, "UTA")).toBeNull()
+  })
+})
+
+describe("restFacts: the schedule facts beside a game", () => {
+  const day = (over: Partial<CalendarDay>): CalendarDay => ({
+    date: "2026-11-05", game: game({ date: "2026-11-05" }), pending: false, daysOff: 2, backToBack: false, fourInSix: false, ...over,
+  })
+  it("states days off, singular and plural", () => {
+    expect(restFacts(day({ daysOff: 1 }))).toBe("1 day off")
+    expect(restFacts(day({ daysOff: 3 }))).toBe("3 days off")
+  })
+  it("says back-to-back instead of zero days off", () => {
+    expect(restFacts(day({ daysOff: 0, backToBack: true }))).toBe("back-to-back")
+  })
+  it("adds the fourth game in six nights", () => {
+    expect(restFacts(day({ daysOff: 0, backToBack: true, fourInSix: true }))).toBe("back-to-back, 4th game in 6 nights")
+    expect(restFacts(day({ daysOff: 1, fourInSix: true }))).toBe("1 day off, 4th game in 6 nights")
+  })
+  it("names the season opener", () => {
+    expect(restFacts(day({ daysOff: null }))).toBe("first game of the season")
+  })
+  it("states nothing on an off day, a pending Cup date or a held game", () => {
+    expect(restFacts(undefined)).toBe("")
+    expect(restFacts(day({ game: null }))).toBe("")
+    expect(restFacts(day({ pending: true }))).toBe("")
+    expect(restFacts(day({ game: game({ status: "postponed" }) }))).toBe("")
+  })
+})
+
+describe("sideMark: Team and League mark a game the same way", () => {
+  it("round-trips every mark through League's strip encoding", () => {
+    const games = teamGames([
+      game({ isHome: true, ra: home(4) }), game({ isHome: false, ra: home(6) }), game({ isHome: true, ra: home(1) }),
+      game({ isHome: false, ra: away(6) }), game({ isHome: true, ra: away(2) }), game({ isHome: true, ra: { differential: 0.2, advantageTeam: "neutral" } }),
+      game({ isHome: true, ra: null }), game({ isHome: true, ra: home(6), cupSchedulePending: true }),
+      game({ isHome: true, neutralCity: "Las Vegas", ra: home(6) }),
+    ])
+    const strip = games.map((g) => encodeMark(g)).join("")
+    expect(strip).toBe("BZacx=.uc")
+    decodeStrip(strip).forEach((m, i) => {
+      expect({ sign: m.sign, size: m.size, role: m.role, call: m.call }).toEqual({ sign: games[i].sign, size: games[i].size, role: games[i].role, call: games[i].call })
+    })
   })
 })

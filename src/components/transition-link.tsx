@@ -24,7 +24,7 @@ export function TransitionLink({
   const selectedSeason = new URLSearchParams(search).get("season");
   const href =
     typeof baseHref === "string" &&
-    ["/games", "/season", "/schedule"].includes(baseHref) &&
+    ["/games", "/league"].includes(baseHref) &&
     selectedSeason
       ? `${baseHref}?season=${encodeURIComponent(selectedSeason)}`
       : baseHref;

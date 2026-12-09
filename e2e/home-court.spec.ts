@@ -75,7 +75,7 @@ test('study excludes an ongoing season from endpoint summaries and exposes exact
   await expect(latest.nth(2)).toHaveText('—');
   await expect(table).not.toContainText('No eligible games');
   await expect(page.getByTestId('home-court-dash-note')).toBeVisible();
-  await expect(table.getByRole('link', { name: '2024-25', exact: true })).toHaveAttribute('href', '/season?season=2024-25');
+  await expect(table.getByRole('link', { name: '2024-25', exact: true })).toHaveAttribute('href', '/league?season=2024-25#so-far');
 });
 
 for (const games of [1, 99, 100]) {
@@ -90,20 +90,17 @@ for (const games of [1, 99, 100]) {
   });
 }
 
-test('season report shows its home baseline without historical API or rested-home games', async ({ page }) => {
+test('League\'s season so far shows its home baseline without historical API or rested-home games', async ({ page }) => {
   const report = { ...buildSeasonReport('2025-26', []), basis: 'played', scheduledGames: 1230,
     completedGames: 10, latestFinalDate: '2025-10-24', seasonComplete: false,
     homeRate: { games: 10, homeWins: 7, winPct: 70 } };
   await page.route('**/api/season-report?*', route => route.fulfill({ json: { data: report, error: null } }));
   await page.route('**/api/analysis*', route => route.fulfill({ status: 503, json: { data: null, error: 'Unavailable' } }));
-  await page.goto('/season?season=2025-26');
-  const result = page.getByRole('region', { name: 'Home court and rest' });
-  await expect(result).toContainText('70.0%');
-  await expect(result).toContainText('7 wins / 10 eligible games');
-  await expect(result).toContainText('SEASON TO DATE');
-  await expect(result.getByText('No eligible games', { exact: true })).toHaveCount(1);
-  await expect(result.getByText('Unavailable', { exact: true })).toHaveCount(1);
-  await expect(result.getByRole('link', { name: 'See home-court history' })).toHaveAttribute('href', '/home-court');
+  await page.goto('/league?season=2025-26');
+  const result = page.locator('section#so-far');
+  await expect(result).toContainText('Any home team won 70 of 100 (7 of 10)', { timeout: 60_000 });
+  await expect(result).toContainText('No home team has had more rest yet.');
+  await expect(result.locator('[data-fc-rate]')).toHaveCount(1);
 });
 
 test('study handles stale response shape without rendering a false zero', async ({ page }) => {

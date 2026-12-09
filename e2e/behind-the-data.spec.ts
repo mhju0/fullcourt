@@ -34,8 +34,8 @@ test.describe("Behind the Data", () => {
   test("each product page links into the section that explains it", async ({ page }) => {
     // The reference is most wanted at the moment a number is doubted, which is on the
     // product page — so the door is there too, not only in the nav.
-    await page.goto("/schedule");
-    await page.getByRole("link", { name: /How this is calculated/ }).click();
+    await page.goto("/league");
+    await page.getByRole("link", { name: "How a schedule is measured" }).click();
     await expect(page).toHaveURL(/\/behind-the-data\/schedule-edge$/);
   });
 
@@ -162,8 +162,7 @@ test.describe("Prose spacing", () => {
     // "/" is the front door (the marketing page, formerly /about); "/games" is the board.
     "/",
     "/games",
-    "/season",
-    "/schedule",
+    "/league",
     "/analysis",
     "/playoffs",
     "/shooting",

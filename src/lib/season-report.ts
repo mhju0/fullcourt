@@ -220,6 +220,8 @@ export interface SeasonReportDay {
   date: string;
   games: number;
   avgFatigue: number;
+  /** Teams playing the second night of a back-to-back in those games: League's crowded days. */
+  backToBacks: number;
 }
 
 export interface SeasonReport {
@@ -412,7 +414,7 @@ export function buildSeasonReport(
   const teams = new Map<number, TeamAccumulator>();
   const calls: SeasonReportCall[] = [];
   const buckets = new Map<number, { games: number; fatigueSum: number }>();
-  const dayBuckets = new Map<string, { games: number; fatigueSum: number }>();
+  const dayBuckets = new Map<string, { games: number; fatigueSum: number; backToBacks: number }>();
   // Rows arrive date-ascending from the query, so the first completed game dates the calendar.
   let firstDate: string | null = null;
   let latestFinalDate: string | null = null;
@@ -464,9 +466,10 @@ export function buildSeasonReport(
       bucket.games++;
       bucket.fatigueSum += fatigue;
       buckets.set(week, bucket);
-      const day = dayBuckets.get(row.date) ?? { games: 0, fatigueSum: 0 };
+      const day = dayBuckets.get(row.date) ?? { games: 0, fatigueSum: 0, backToBacks: 0 };
       day.games++;
       day.fatigueSum += fatigue;
+      day.backToBacks += Number(row.home.isBackToBack) + Number(row.away.isBackToBack);
       dayBuckets.set(row.date, day);
     }
 
@@ -603,10 +606,11 @@ export function buildSeasonReport(
     weeks,
     days: [...dayBuckets.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, { games, fatigueSum }]) => ({
+      .map(([date, { games, fatigueSum, backToBacks }]) => ({
         date,
         games,
         avgFatigue: Math.round((fatigueSum / (games * 2)) * 100) / 100,
+        backToBacks,
       })),
   };
 }

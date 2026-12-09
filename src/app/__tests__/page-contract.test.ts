@@ -95,6 +95,7 @@ const NO_PAGE_HEADER = new Map([
   ["/", "Tonight (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/game", "Game (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/teams", "Team (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/league", "League (ADR 0017): its answer line is the heading, on the 2.0 scale"],
 ]);
 
 /** Routes that are real pages but deliberately take no tab. */
