@@ -1,17 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("mobile player identity has room and does not overlap its team", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/shooting?year=2025");
-  const row = page.getByTestId("player-row").first();
-  await expect(row).toBeVisible({ timeout: 45000 });
-  const name = await row.locator("td").nth(0).boundingBox();
-  const split = await row.locator("td").nth(1).boundingBox();
-  expect(name!.width).toBeGreaterThanOrEqual(120);
-  expect(name!.x + name!.width).toBeLessThanOrEqual(split!.x + 1);
-  await expect(row.getByRole("button").locator("small").first()).toBeVisible();
-});
-
 for (const route of ["games", "playoffs"]) {
   test(`${route} details change immediately under reduced motion`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

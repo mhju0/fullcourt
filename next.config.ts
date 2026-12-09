@@ -64,6 +64,8 @@ const nextConfig: NextConfig = {
       // Does rest matter? (ADR 0017). Any query rides along; home court is a section of it.
       { source: "/analysis", destination: "/history", permanent: false },
       { source: "/home-court", destination: "/history#home-court", permanent: false },
+      // More studies (ADR 0017, D-173).
+      { source: "/explore", destination: "/studies", permanent: false },
     ];
   },
   async headers() {

@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
-import { MethodLink } from "@/components/method-link";
-import { PageHeader } from "@/components/page-header";
-import { PlayerRestContentLazy } from "@/components/player-rest-lazy";
+import { Suspense } from "react";
+
+import { ShootingScreen } from "@/components/studies/shooting-screen";
 
 export const metadata: Metadata = {
-  title: "Player Shooting by Rest",
-  description: "Compare an NBA player’s shooting with and without rest, across seasons, with sample sizes and uncertainty shown.",
+  title: "Shooting by rest",
+  description: "Every NBA player's shooting with 2+ days off against no rest since 1996-97, with each figure's shot count, and one page per player.",
 };
 
+/** Shooting by rest (ADR 0017, change 9; D-167, D-173): the list, and `?player=<id>` for one player. */
 export default function ShootingPage() {
   return (
-    <div className="flex flex-col gap-3 sm:gap-6">
-      <header className="page-intro"><PageHeader
-        eyebrow="PLAYERS · eFG% BY REST"
-        title="Player Shooting by Rest"
-        description="Compare shooting with and without rest."
-      />
-      <MethodLink surfaceHref="/shooting" /></header>
-
-      <PlayerRestContentLazy />
-    </div>
+    <Suspense fallback={<div className="fc-night fc-shooting" aria-busy="true"><div className="fc-lede"><h1>Shooting by rest</h1></div></div>}>
+      <ShootingScreen />
+    </Suspense>
   );
 }

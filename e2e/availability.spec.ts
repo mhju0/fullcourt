@@ -66,7 +66,7 @@ test.describe("Availability Cost page", () => {
     await nav.getByRole("link", { name: "Studies", exact: true }).click();
     // A real link inside the menu, not a click-handler — asserted by role, so a regression to
     // a button that navigates fails here rather than silently losing middle-click and crawling.
-    const item = page.locator("main").getByRole("link", { name: /Availability Cost/ });
+    const item = page.locator("main").getByRole("link", { name: /How big is a missing star\?/ });
     await expect(item).toBeVisible();
     await item.click();
     await expect(page).toHaveURL(/\/availability$/);

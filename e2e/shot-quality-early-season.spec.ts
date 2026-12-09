@@ -41,8 +41,8 @@ test("Explore opens the current shot season and its existing guide without refre
     requests.push(url.pathname + url.search);
     return route.fulfill({ json: { data: url.searchParams.get("season") === "2026-27" ? empty : { ...raw, season: "2025-26" }, error: null } });
   });
-  await page.goto("/explore");
-  await page.getByRole("link", { name: /Expected Shot Value/ }).click();
+  await page.goto("/studies");
+  await page.getByRole("link", { name: /Where are shots worth the most/ }).click();
   await expect(page).toHaveURL(/\/shot-quality$/);
   await expect(page.locator("#shot-quality-season")).toHaveValue("2026-27");
   await expect(page.getByTestId("season-data-guide")).toBeVisible();
