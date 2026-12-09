@@ -1,28 +1,14 @@
 import type { Metadata } from "next";
-import { MethodLink } from "@/components/method-link";
-import { PageHeader } from "@/components/page-header";
-import { PlayoffRestArgument } from "@/components/playoff-rest-sections";
-import { PlayoffsContentLazy } from "@/components/playoffs-lazy";
+
+import { PlayoffsScreen } from "@/components/studies/playoffs-screen";
+import { playoffStudy } from "@/lib/playoff-study";
 
 export const metadata: Metadata = {
-  title: "Playoff Rest",
-  description: "Compare prior-round workload with NBA playoff series results, and explore probabilities from a model using team records and playoff history.",
+  title: "Playoffs",
+  description: "How NBA home-court teams did in playoff series, by how long each side's previous series ran, from round 2 on. History only.",
 };
 
+/** Playoffs (ADR 0017, change 2; D-175): the finding, without the bracket's series picks. */
 export default function PlayoffsPage() {
-  return (
-    <div className="flex flex-col gap-12">
-      <header className="page-intro"><PageHeader
-        eyebrow="PRIOR-ROUND GRIND · SERIES WIN RATE"
-        title="Playoff Rest"
-        description="Compare prior-round workload and series results, then explore probabilities from a model using team records and playoff history."
-      />
-      <MethodLink surfaceHref="/playoffs" /></header>
-
-      {/* Finding first, bracket second. These are siblings on purpose: showing the bracket
-          first is a swap of these two lines, not a rewrite of either. */}
-      <PlayoffRestArgument />
-      <PlayoffsContentLazy />
-    </div>
-  );
+  return <PlayoffsScreen study={playoffStudy()} />;
 }

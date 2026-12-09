@@ -16,8 +16,8 @@ Dependency versions live in `package.json` and `pnpm-lock.yaml`. The shared visu
 | `/history` | Does rest matter? (ADR 0017, D-172): the answer in one line, then 100 home games with a big gap as dots against any home team, the plain-verdict ladder (the rested team at home gap by gap against any home team from the live backtest; rested visitors as their own hollow group and by era from `ml/rest_split_facts.json`), home court season by season from 0 with the season so far hollow, and the exact figures. 95% intervals sit behind "How sure is each row?" and "Show the likely ranges" |
 | `/shooting` | Shooting by rest: career list against luck with URL filters, and one page per player at `?player=<id>` (D-167, D-173); "—" under 20 shots, better/worse only past twice the stored error |
 | `/shot-value` | Shot value (ADR 0017, D-174): where shots came from and what each spot is worth. The answer in one line, then one half court in one-foot squares (size is attempts, color is value) for the zone average, the location model or their difference; a second season side by side on one color scale (one at a time on a phone, A/B); zone chips with a readout; the same figures as a zone table with counts and "—" where no model covers a season. `?model=&a=&b=`; `/shot-quality` redirects here and its `season`, `mode` and `model` still read |
-| `/availability` | Missing-player associations, trends, and expandable coefficient comparison |
-| `/playoffs` | Previous-round workload and the separate series model |
+| `/availability` | Absences (ADR 0017, D-175): a missing best player in points of final margin, next to home court and the schedule on one axis from 0, each signed by the way it moves the margin; how often it happens with its counts; one mark per season with unmeasured seasons kept as gaps, and each season's share with its team-games behind a disclosure; schedule effects with and without absences. A finished study, not a live injury feed |
+| `/playoffs` | Playoffs (ADR 0017, change 2; D-175): rounds 2 on, how home-court teams did by how long each side's last series ran, every rate against the series-weighted baseline with its series count; the four combinations, days off before Game 1, and the close-matchup check. History only: no bracket, picks, chances or right-or-wrong marks, and no season control (old `?season=` links land on the study) |
 | `/officiating` | Selected NBA L2M findings and games-first report browser; source verdicts, clean games, shareable filters |
 | `/about` | Product purpose, author and engineering walkthrough entry |
 | `/how-it-was-built` | Problem, data flow, implementation tradeoffs, verification and limits |
@@ -255,7 +255,7 @@ unavailable. Wilson intervals and exact weighted eFG moments replace assumptions
 on a hidden sample floor. See [publication policy](EARLY_SEASON_PUBLICATION.md).
 
 Static/pipeline-driven studies retain their latest published coverage. Schedule Edge is
-available as a provisional outlook before results. Availability Cost remains a retrospective.
+available as a provisional outlook before results. Absences remains a retrospective.
 Expected Shot Value opens on the current display season, showing the existing missing-data
 guide rather than automatically selecting the latest historical grid. Explicit season and map
 selections remain shareable. Technical publication failures belong on Data Status, while the

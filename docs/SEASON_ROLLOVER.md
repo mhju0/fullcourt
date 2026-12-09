@@ -15,7 +15,7 @@ selection wins. Other pages validate season support and show a fallback when nec
 a long-running server keep the previous list. Deploy once on or after October 1 (ET), then check
 that the new season appears in the season selector and on `/behind-the-data/data-and-limits`.
 
-Playoff Rest defaults to its latest usable publication. The Expected Shot Value page opens on
+Playoffs is one study across seasons and has no season control (D-175). The Expected Shot Value page opens on
 the current display season and explains missing data instead of automatically selecting a past
 season; its API still resolves the latest usable publication when no season is supplied.
 Explicit season selections remain shareable. An unpublished selected season explains the missing

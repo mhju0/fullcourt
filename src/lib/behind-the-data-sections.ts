@@ -108,9 +108,9 @@ export const RELATED_SURFACE_LABELS = {
   "/history": "See whether rest mattered",
   "/": "See tonight's games",
   "/league": "See every team's schedule",
-  "/playoffs": "View Playoff Rest",
+  "/playoffs": "View Playoffs",
   "/shooting": "Compare Player Shooting by Rest",
-  "/availability": "View Availability Cost",
+  "/availability": "View Absences",
   "/shot-value": "View Shot value",
   "/officiating": "Browse Officiating",
 } satisfies Record<DocumentedSurfaceHref, string>;

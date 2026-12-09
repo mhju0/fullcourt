@@ -91,10 +91,10 @@ Interior pages use `PageHeader`: eyebrow, plain title, concise description, then
 | Season Report | `/season` | Season Report |
 | Schedule Edge | `/schedule` | Schedule Edge |
 | History | `/history` (`/analysis`, `/home-court` redirect) | Does rest matter? |
-| Playoff Rest | `/playoffs` | Playoff Rest |
+| Playoffs | `/playoffs` | Playoffs |
 | Player Shooting | `/shooting` | Player Shooting by Rest |
 | Shot value | `/shot-value` (`/shot-quality` redirects) | Expected Shot Value |
-| Availability Cost | `/availability` | Availability Cost |
+| Absences | `/availability` | Absences |
 | Officiating | `/officiating` | Officiating |
 | Explore | `/explore` | Explore |
 | Behind the Data | `/behind-the-data` | Behind the data |

@@ -81,17 +81,24 @@ export function SeasonStrip({ items, min, max, ticks, fmt, now, label, axisNote 
   )
 }
 
-/** The strip's key, naming only the marks it draws. `flat` names the middle mark: "Level" or "About the same". */
-export function StripKey({ up, down, flat, items, latest = true }: { up: string; down: string; flat: string; items: readonly StripItem[]; latest?: boolean }) {
+/**
+ * The strip's key, naming only the marks it draws. `flat` names the middle mark: "Level" or
+ * "About the same". A strip of plain dots names them with `dot` and leaves out the arrows.
+ */
+export function StripKey({ up, down, flat, dot, thin = "Small sample (under 50 shots in a group)", items, latest = true, latestLabel = "Latest season" }: {
+  up?: string; down?: string; flat?: string; dot?: string; thin?: string
+  items: readonly StripItem[]; latest?: boolean; latestLabel?: string
+}) {
   const has = (k: StripItem["kind"]) => items.some((i) => i.kind === k)
   return (
     <ul className="fc-skey" aria-label="Key">
-      <li><svg viewBox="0 0 16 16" aria-hidden="true"><path className="k-up" d="M8 2 14 13H2z" /></svg>{up}</li>
-      <li><svg viewBox="0 0 16 16" aria-hidden="true"><path className="k-down" d="M2 3h12L8 14z" /></svg>{down}</li>
-      <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle className="k-flat" cx="8" cy="8" r="3.5" /></svg>{flat}</li>
-      {has("thin") ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle className="k-thin" cx="8" cy="8" r="4" /></svg>Small sample (under 50 shots in a group)</li> : null}
+      {dot ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle className="k-dot" cx="8" cy="8" r="3.5" /></svg>{dot}</li> : null}
+      {up ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><path className="k-up" d="M8 2 14 13H2z" /></svg>{up}</li> : null}
+      {down ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><path className="k-down" d="M2 3h12L8 14z" /></svg>{down}</li> : null}
+      {flat ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle className="k-flat" cx="8" cy="8" r="3.5" /></svg>{flat}</li> : null}
+      {has("thin") ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle className="k-thin" cx="8" cy="8" r="4" /></svg>{thin}</li> : null}
       {has("none") ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><path className="k-none" d="M8 3v10" /></svg>Not measured</li> : null}
-      {latest ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle className="k-ring" cx="8" cy="8" r="6" /></svg>Latest season</li> : null}
+      {latest ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle className="k-ring" cx="8" cy="8" r="6" /></svg>{latestLabel}</li> : null}
     </ul>
   )
 }
