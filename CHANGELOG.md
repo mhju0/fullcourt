@@ -1,5 +1,12 @@
 # Release history
 
+## 2.0.0 — 2026-12-10
+
+- Tonight opens with the number of clear home rest gaps. Open a matchup to see each team's last ten days and the past results against home court. Teams, League and History use the same strip language across games and seasons.
+- All screens share five tabs, Find and device-aware light and dark themes. Dates, teams, players, seasons and reports can be opened from shared links. Legacy page addresses carry their queries to the new screens.
+- Studies brings together shooting by rest, shot value, completed playoff series, absences and NBA close-game reviews. Shot value compares two seasons. Officiating links to the underlying play assessments. The Playoffs study shows completed series results.
+- How it's measured brings the source articles, win-total check and referee archive together. Data status reports coverage and refreshes, and About contains the engineering walkthrough and privacy notice.
+
 ## 1.7.1 — 2026-12-03
 
 - The footer no longer jumps on phones while a page loads: the main area is at least one screen tall, so the footer starts below the fold (CLS on /officiating at 375px goes from 0.30 to 0, /shooting from 0.06 to 0, Games · By Team from 0.19 to 0).

@@ -1,13 +1,11 @@
 {
   "games": {
-    "source": "https://fullcourt.fyi",
-    "route": "/games?season=2024-25&date=2024-12-02",
-    "url": "https://fullcourt.fyi/games?season=2024-25&date=2024-12-02",
-    "deploymentSha": "8419bb8f8a62f06206255119f802103a1288cc68",
-    "deploymentId": "dpl_DxhVk7bmFU6YapGjtCxmRuMAPJQi",
+    "source": "http://localhost:3218",
+    "route": "/?date=2025-11-03",
+    "url": "http://localhost:3218/?date=2025-11-03",
     "width": 1280,
-    "height": 1153,
-    "capturedAt": "2026-10-27T12:13:05.126Z",
+    "height": 704,
+    "capturedAt": "2026-12-09T17:21:11.733Z",
     "browser": "Chromium",
     "physicalDevice": false,
     "pageScrollWidth": 1280

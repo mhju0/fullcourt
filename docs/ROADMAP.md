@@ -3,13 +3,13 @@
 Current commitments, updated in place. Completed work belongs in Git/release records and
 rationale in [Decisions](DECISIONS.md), not another running implementation log.
 
-## Season strip redesign — 2.0.0, planned
+## Season strip redesign — 2.0.0 candidate
 
-The owner approved the final prototype on 2026-12-07 ([D-166](DECISIONS.md),
-[ADR 0017](adr/0017-the-season-strip-redesign-replaces-earlier-ui-rules.md)). The
-[build plan](redesign/PR_PLAN.md) lists the prerequisites and 15 PRs on an integration branch,
-and the [removal list](redesign/REMOVALS.md) waits for the owner's confirmation row by row.
-Nothing starts until the owner says go.
+The owner approved the Season strip prototype on 2026-12-07 ([D-166](DECISIONS.md),
+[ADR 0017](adr/0017-the-season-strip-redesign-replaces-earlier-ui-rules.md)). The screen ports,
+methods, redirects and smoke suite are integrated on `redesign/v2`. The remaining step in the
+[build plan](redesign/PR_PLAN.md) is the owner's preview and production go. Publication follows
+the production merge, the immutable tag and the GitHub release.
 
 ## Historical recalculation — released in v1.0.3
 

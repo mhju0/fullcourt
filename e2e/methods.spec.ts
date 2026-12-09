@@ -225,7 +225,7 @@ test.describe("Prose spacing", () => {
       const offenders = (text.match(/[A-Za-z0-9.,)]+/g) ?? [])
         .filter((w) => /[a-z.,)][A-Z][a-z]{2,}|\d[a-z]{3,}/.test(w))
         // Legitimately unspaced: proper nouns and metric names the prose uses inline.
-        .filter((w) => !/^(NBA|FullCourt|GBM|UTC|eFG|xeFG|ESPN|hoopR|McBride|GitHub|TypeScript)$/.test(w.replace(/^[.,)]+|[.,)]+$/g, "")));
+        .filter((w) => !/^(NBA|FullCourt|GBM|UTC|eFG|xeFG|ESPN|hoopR|McBride|GitHub|TypeScript|76ers)$/.test(w.replace(/^[.,)]+|[.,)]+$/g, "")));
 
       expect(offenders, `run-together text: ${offenders.join(", ")}`).toEqual([]);
     });

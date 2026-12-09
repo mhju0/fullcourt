@@ -254,7 +254,7 @@ export function DataTable<Row, K extends string = string>({
               // The padding stays on the `th`, and the button carries none. Moving it in here
               // would have given the button a bigger hit area, but it also makes the cell
               // itself measure `padding: 0` — which is the two-rail alignment law broken, and
-              // `e2e/alignment-law.spec.ts` catches it. The cell owns the inset; the button
+              // `e2e/layout.spec.ts` catches it. The cell owns the inset; the button
               // owns the interaction.
               padding: 0,
               margin: 0,

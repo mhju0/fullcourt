@@ -11,7 +11,7 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(base).hostname) && (!d
 }
 const out = fileURLToPath(new URL("../docs/screenshots/", import.meta.url));
 const pages = [
-  { file: "games", route: "/games?season=2024-25&date=2024-12-02", anchor: '.fc-game-row >> nth=3' },
+  { file: "games", route: "/?date=2025-11-03", anchor: "article.fc-card >> nth=2" },
   { file: "shooting", route: "/shooting?year=2025", anchor: '[data-testid="player-row"] >> nth=14' },
   { file: "officiating", route: "/officiating", anchor: 'section[aria-labelledby="review-title"] summary >> nth=2' },
   { file: "games-mobile-375", route: "/games?season=2024-25&date=2024-12-02", anchor: '.fc-game-row >> nth=0', width: 375, height: 812 },

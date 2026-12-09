@@ -1,8 +1,10 @@
 # Product screenshots
 
-Shooting, Shooting at 402px and Officiating were retaken from production on 2026-11-05; see the refresh below.
+The README's Tonight image was captured on 2026-12-10 from the local FullCourt 2.0
+candidate at `/?date=2025-11-03`. It shows three real historical matchups and ends after the
+first row of cards. The manifest records the capture and viewport. No fixtures were substituted.
 
-Captured on 2026-10-27 from https://fullcourt.fyi after the v1.3.2 production alias was
+The archive began on 2026-10-27 with captures from https://fullcourt.fyi after the v1.3.2 production alias was
 verified at commit `8419bb8f8a62f06206255119f802103a1288cc68`, Ready deployment
 `dpl_DxhVk7bmFU6YapGjtCxmRuMAPJQi`. [manifest.json](manifest.json) records each URL,
 viewport, timestamp and page width. These are real rendered pages with live APIs, without
@@ -13,7 +15,7 @@ docs-only change over `8419bb8f`); the phone view starts at the season picker.
 
 | Image | View |
 | --- | --- |
-| [games.png](games.png) | Desktop historical Games, 2024-12-02 |
+| [games.png](games.png) | Desktop Tonight, 2025-11-03, from the 2.0 candidate |
 | [shooting.png](shooting.png) | Desktop Shooting, 2025-26 season |
 | [officiating.png](officiating.png) | Desktop Officiating overview and reviews |
 | [games-mobile-375.png](games-mobile-375.png) | Games at 375 × 812 CSS pixels |
@@ -28,13 +30,20 @@ difference beside each player, and early schedule ranking. They use Chromium at 
 scale 1 with reduced motion.
 The generator waits for populated content and loaded fonts, and rejects page-wide horizontal
 overflow. Desktop images end after a representative content row; phone images retain the
-viewport and bottom navigation. Physical iPhone/Safari/VoiceOver behavior is unverified.
+viewport and bottom navigation from that release. These captures use Chromium emulation.
 
 ## Reproduce
 
-Run from the repository root with Playwright Chromium installed. Verify the production alias
-and exact deployed commit before filling the identity fields; the generator records supplied
-values and does not query Vercel itself.
+Run from the repository root with Playwright Chromium installed. Capture the 2.0 README view
+from a populated app with:
+
+```sh
+SCREENSHOT_BASE_URL=http://localhost:3218 node scripts/screenshots.mjs games
+```
+
+The other images record earlier layouts. To reproduce those captures, use their original app
+revision, base URL and viewport recorded in the manifest. Verify the production alias and exact
+deployed commit before supplying deployment identity. The generator records the supplied values.
 
 ```sh
 SCREENSHOT_BASE_URL=https://fullcourt.fyi \
@@ -62,5 +71,4 @@ generator from https://fullcourt.fyi at v1.3.11, commit
 `cf217e17ab192d55fc232a39aa5cc334731b6574`, Ready deployment `dpl_HRc1SrLcgxc1PPdZfLLc8HE7Jbd7`.
 The Shooting table now shows the renamed "eFG% Difference with Rest" column. Officiating shows
 2026-27 data through November 2, 2026. This replaces the 2026-10-30 local Officiating capture
-as the README image; `games.png`, `games-mobile-375.png` and `schedule-mobile-402.png` keep their
-2026-10-27 records.
+as the README image at that release. The Games and Schedule mobile images keep their 2026-10-27 records.

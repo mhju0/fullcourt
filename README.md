@@ -6,9 +6,9 @@ NBA rest and schedule analysis, player shooting splits, and source-linked offici
 
 Compare schedule load before a matchup, inspect historical rest results, or explore shooting, shot location, player availability and NBA Last Two Minute reports. No account is needed; selected views can be shared by URL.
 
-<img src="docs/screenshots/games.png" width="900" alt="Historical Games board with matchup schedule loads and rest edges">
+<img src="docs/screenshots/games.png" width="900" alt="Tonight showing three historical matchups and the teams’ ten-day rest strips">
 
-Screenshots show historical data. [Capture details](docs/screenshots/README.md).
+The screenshot shows the November 3, 2025 slate. [Capture details](docs/screenshots/README.md).
 
 ## Engineering decisions
 
