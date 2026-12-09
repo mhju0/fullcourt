@@ -112,13 +112,13 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
           <Headline game={game} answer={answer} past={past} />
         </h1>
       </div>
-      <p className="fc-metarow">
+      <div className="fc-metarow">
         <span>{matchupWords(game)}{game.neutralCity ? `, in ${game.neutralCity}` : ""}</span>
         <span>{shortDate(game.date)}{!past && phase === "upcoming" && game.tipOffEt ? `, ${game.tipOffEt}` : ""}</span>
         {projected ? <span className="fc-tag">Projected from the schedule</span> : null}
         {phase !== "upcoming" ? <span><WhenText game={game} now={now} /></span> : null}
         <HowThisWorks />
-      </p>
+      </div>
       <div className="fc-two">
         <div>
           <div className="fc-panel">

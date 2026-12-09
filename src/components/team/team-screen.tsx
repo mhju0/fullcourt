@@ -470,11 +470,11 @@ export function TeamScreen() {
     body = (
       <>
         <div className="fc-lede"><h1>{h1}</h1></div>
-        <p className="fc-metarow">
+        <div className="fc-metarow">
           <span>{team.city} {team.name}{next ? `, ${dayLabel(next.date)}${next.tipOffEt ? `, ${next.tipOffEt.replace(/ (AM|PM) ET$/, " $1 ET")}` : ""}` : `, ${season}`}</span>
           {next?.projectedFatigue && next.sign !== null ? <span className="fc-tag">Projected from the schedule</span> : null}
           <HowThisWorks />
-        </p>
+        </div>
         {schedule.error ? (
           <p role="status" className="fc-callout">
             Could not refresh this season. Showing the last one fetched.{" "}
