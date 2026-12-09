@@ -82,7 +82,6 @@ export function seasonKind(gap: number | null, thin: boolean): Kind {
   return gap > 0 ? "up" : gap < 0 ? "down" : "flat"
 }
 
-/** Points with a true minus sign; "0.0" when it rounds to nothing. */
 /** Points of shooting %, one decimal by default, through the site's one signed formatter. */
 export function signed(v: number, digits = 1): string {
   return signedNumber(v, digits)
