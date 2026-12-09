@@ -100,6 +100,7 @@ const NO_PAGE_HEADER = new Map([
   ["/shooting", "Shooting by rest (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/shot-value", "Shot value (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/playoffs", "Playoffs (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/officiating", "Close-game reviews (ADR 0017): season and game answer lines"],
   ["/availability", "Absences (ADR 0017): its answer line is the heading, on the 2.0 scale"],
 ]);
 

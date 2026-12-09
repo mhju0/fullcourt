@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { OfficiatingContent } from "@/components/officiating-content";
+import { OfficiatingStudy } from "@/components/studies/officiating-study";
 import { HistoryScreen } from "@/components/history/history-screen";
 import { buildSeasonReport, type SeasonReportRow } from "@/lib/season-report";
 import type { ReviewSeasonSummary } from "@/lib/officiating";
@@ -14,6 +14,7 @@ vi.mock("@/lib/nba-season", async (original) => ({
   ...await original<typeof import("@/lib/nba-season")>(),
   defaultNbaSeason: () => "2026-27",
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/useSeasonUrl", () => ({
   useSeasonUrl: () => ({ season: new URLSearchParams(state.search).get("season") ?? "2026-27", explicit: state.search.includes("season="), setSeason: vi.fn() }),
   usePageQuery: () => ({ params: new URLSearchParams(state.search), update: vi.fn() }),
@@ -42,37 +43,44 @@ beforeEach(() => {
   state.data = { "/api/season-report-publication": { seasons: ["2024-25", "2026-27"] }, [reportKey("2026-27")]: report() };
 });
 
+function officiating(seasons: ReviewSeasonSummary[]) {
+  return renderToStaticMarkup(createElement(OfficiatingStudy, {
+    seasons, currentSeason: "2026-27", requested: "", game: "", team: "", category: "",
+    page: "", errorsOnly: false, checkedAt: null, refreshFailed: false,
+  }));
+}
+
 describe("early officiating publication", () => {
-  it("shows one current review immediately, labels the selected population, and keeps the trend historical", () => {
-    const html = renderToStaticMarkup(createElement(OfficiatingContent, { seasons: [summary("2025-26", { missed: 3, gameCount: 10 }), summary("2026-27")] }));
+  it("shows one current review immediately with the review population and refresh time", () => {
+    const html = officiating([summary("2025-26", { missed: 12, gameCount: 10 }), summary("2026-27")]);
     expect(html).toContain('value="2026-27" selected=""');
     expect(html).toContain("Season to date");
-    expect(html).toContain("1 identified errors, 1 reviewed games");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("the league reviewed 1 game and found 1 missed call and 0 wrong whistles");
     expect(html.replaceAll("\u00a0", " ")).toContain("Oct 21, 2026, 8:00 AM ET");
-    expect(html).toContain("not whole-game officiating accuracy");
-    expect(html).toContain("0.30");
-    expect(html).not.toContain("1.00");
+    expect(html).toContain("only the close endings the NBA chose to review");
+    expect(html).toContain("1.20");
     expect(state.reads).toContain("/api/officiating/2026-27");
   });
-  it("shows a clean review without claiming zero percent accuracy or missed-call share", () => {
-    const html = renderToStaticMarkup(createElement(OfficiatingContent, { seasons: [summary("2026-27", { missed: 0 })] }));
-    expect(html).toContain("No identified errors in these reports");
-    expect(html).toContain("0 identified errors, 1 reviewed games");
-    expect(html).not.toContain("0.0%");
+  it("reports no errors without claiming zero missed-call share", () => {
+    const html = officiating([summary("2026-27", { missed: 0 })]);
+    expect(html).toContain("0 missed calls and 0 wrong whistles");
+    expect(html).not.toContain('data-fc-n="0"');
+    expect(html).toContain("Not measured");
   });
   it("requests the same publication as the summary counts", () => {
-    renderToStaticMarkup(createElement(OfficiatingContent, { seasons: [summary("2026-27", { publicationHash: "abc123" })] }));
+    officiating([summary("2026-27", { publicationHash: "abc123" })]);
     expect(state.reads).toContain("/api/officiating/2026-27?publication=abc123");
   });
-  it("draws the season-to-date bar hollow with its reviewed-game count", () => {
-    const html = renderToStaticMarkup(createElement(OfficiatingContent, { seasons: [summary("2025-26", { missed: 3, gameCount: 10 }), summary("2026-27", { gameCount: 3 })] }));
-    expect(html.match(/data-partial="true"/g)).toHaveLength(1);
-    expect(html).toContain("3 games to date");
+  it("marks a measured current-season column as season to date and prints the game count", () => {
+    const html = officiating([summary("2025-26", { missed: 30, gameCount: 60 }), summary("2026-27", { gameCount: 3, missed: 11 })]);
+    expect(html.match(/class="fc-review-thin"/g)).toHaveLength(1);
+    expect(html).toContain("3 games reviewed");
   });
-  it("supports a completely unpublished archive with an honest guide", () => {
-    const html = renderToStaticMarkup(createElement(OfficiatingContent, { seasons: [] }));
-    expect(html).toContain("Awaiting results");
-    expect(html).not.toContain("Season finding");
+  it("offers a season chooser when the archive is unpublished, without fetching an unpublished season", () => {
+    const html = officiating([]);
+    expect(html).toContain("No close-game reviews are out yet this season");
+    expect(html).toContain("Choose a season and team");
+    expect(state.reads).not.toContain("/api/officiating/2026-27");
   });
 });
 

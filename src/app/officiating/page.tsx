@@ -1,25 +1,36 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { OfficiatingContent } from "@/components/officiating-content";
-import { summarizeSeasons, type ReviewSeason } from "@/lib/officiating";
+
+import { OfficiatingStudy } from "@/components/studies/officiating-study";
 import { loadOfficiatingPublication } from "@/lib/officiating-publication-server";
-import { formatEasternTimestamp } from "@/lib/nba-season";
+import { defaultNbaSeason, formatEasternTimestamp } from "@/lib/nba-season";
+import { summarizeSeasons } from "@/lib/officiating";
+
 export const metadata: Metadata = {
-  title: "Officiating",
-  description:
-    "Explore missed calls and incorrect whistles in the NBA’s Last Two Minute reports, by season, team, and game.",
+  title: "Close-game reviews",
+  description: "Explore missed calls and wrong whistles in the NBA’s Last Two Minute reports, by season, team, and game.",
 };
 export const revalidate = 60;
-export default async function OfficiatingPage() {
-  const { seasons, publication } = await loadOfficiatingPublication();
-  const checkedAt = formatEasternTimestamp(publication.checkedAt);
+
+type Query = Record<string, string | string[] | undefined>;
+
+export default async function OfficiatingPage({ searchParams }: { searchParams?: Promise<Query> } = {}) {
+  const [{ seasons, publication }, query] = await Promise.all([loadOfficiatingPublication(), searchParams]);
+  const param = (key: string) => {
+    const value = query?.[key];
+    return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
+  };
   return (
-    <Suspense fallback={<p role="status">Loading officiating reports…</p>}>
-      <div>
-        {publication.status === "failed" && <p role="status">The latest refresh could not be confirmed. Showing the last published reports with their original dates.</p>}
-        {checkedAt && <p className="text-xs text-[var(--term-text-muted)]">Latest daily update check {checkedAt}.</p>}
-        <OfficiatingContent seasons={summarizeSeasons(seasons as ReviewSeason[])} />
-      </div>
-    </Suspense>
+    <OfficiatingStudy
+      seasons={summarizeSeasons(seasons)}
+      currentSeason={defaultNbaSeason()}
+      requested={param("season")}
+      game={param("game")}
+      team={param("team").toUpperCase()}
+      category={param("type")}
+      page={param("n")}
+      errorsOnly={param("plays") === "errors"}
+      checkedAt={formatEasternTimestamp(publication.checkedAt)}
+      refreshFailed={publication.status === "failed"}
+    />
   );
 }

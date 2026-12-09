@@ -50,13 +50,7 @@ export const ROUTES: readonly Route[] = [
   { path: "/shot-value", tab: "Studies" },
   { path: "/playoffs", tab: "Studies" },
   { path: "/availability", tab: "Studies" },
-  {
-    path: "/officiating",
-    tab: "Studies",
-    known: {
-      "axe-dark": "the bar captions' blue misses contrast on the interim dark aliases; Officiating (PR 12) restyles them",
-    },
-  },
+  { path: "/officiating", tab: "Studies" },
   { path: "/behind-the-data", tab: null },
   { path: "/behind-the-data/rest-advantage", tab: null },
   { path: "/behind-the-data/schedule-edge", tab: null },

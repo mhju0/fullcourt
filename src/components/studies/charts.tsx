@@ -85,13 +85,15 @@ export function SeasonStrip({ items, min, max, ticks, fmt, now, label, axisNote 
  * The strip's key, naming only the marks it draws. `flat` names the middle mark: "Level" or
  * "About the same". A strip of plain dots names them with `dot` and leaves out the arrows.
  */
-export function StripKey({ up, down, flat, dot, thin = "Small sample (under 50 shots in a group)", items, latest = true, latestLabel = "Latest season" }: {
+export function StripKey({ up, down, flat, dot, split, thin = "Small sample (under 50 shots in a group)", items, latest = true, latestLabel = "Latest season" }: {
   up?: string; down?: string; flat?: string; dot?: string; thin?: string
+  split?: readonly [string, string];
   items: readonly StripItem[]; latest?: boolean; latestLabel?: string
 }) {
   const has = (k: StripItem["kind"]) => items.some((i) => i.kind === k)
   return (
     <ul className="fc-skey" aria-label="Key">
+      {split?.map((label, i) => <li key={label}><svg viewBox="0 0 16 16" aria-hidden="true"><rect className={i === 0 ? "w-ink" : "w-hollow"} x="3" y="2" width="10" height="12" rx="1.5" /></svg>{label}</li>)}
       {dot ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle className="k-dot" cx="8" cy="8" r="3.5" /></svg>{dot}</li> : null}
       {up ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><path className="k-up" d="M8 2 14 13H2z" /></svg>{up}</li> : null}
       {down ? <li><svg viewBox="0 0 16 16" aria-hidden="true"><path className="k-down" d="M2 3h12L8 14z" /></svg>{down}</li> : null}

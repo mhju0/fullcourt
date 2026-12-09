@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export type ReviewGrade = "IC" | "INC" | "CC" | "CNC" | "Undetectable" | "NCI" | "NCC" | "";
 export interface ReviewGame {
   detailUrl?: string;
@@ -36,14 +38,14 @@ export function summarizeSeasons(seasons: readonly ReviewSeason[]): ReviewSeason
   return seasons.map(({ games, ...summary }) => ({ ...summary, gameCount: games.length }));
 }
 export const GRADE_LABELS: Record<ReviewGrade, string> = {
-  INC: "Incorrect non-call",
-  IC: "Incorrect call",
+  INC: "Missed call",
+  IC: "Wrong whistle",
   CC: "Correct call",
   CNC: "Correct non-call",
   "": "Not graded",
-  NCC: "NCC (unclassified NBA assessment)",
-  NCI: "NCI (unclassified NBA assessment)",
-  Undetectable: "Undetectable (NBA assessment)",
+  NCC: "Old label, not counted",
+  NCI: "Old label, not counted",
+  Undetectable: "Could not be judged",
 };
 export function categoryLabel(category: string) {
   return (
@@ -71,10 +73,77 @@ export function filterReviews(
       (!category || (g.categories[category] ?? 0) > 0),
   );
 }
-export function reviewUrl(season: string, team = "", category = "", game = "") {
+export function reviewUrl(season: string, team = "", category = "", game = "", options: { n?: number; errors?: boolean; hash?: string } = {}) {
   const params = new URLSearchParams({ season });
   if (team) params.set("team", team);
   if (category) params.set("type", category);
   if (game) params.set("game", game);
-  return `/officiating?${params}`;
+  if (options.n && options.n > REVIEW_PAGE_SIZE) params.set("n", String(options.n));
+  if (options.errors) params.set("plays", "errors");
+  return `/officiating?${params}${options.hash ? `#${options.hash}` : ""}`;
+}
+
+export const REVIEW_PAGE_SIZE = 50;
+export const MIN_REVIEW_ERRORS = 10;
+export const MIN_REVIEW_GAMES = 50;
+export const PARTIAL_REVIEW_SEASON = "2014-15";
+export const REVIEW_RULE_SEASON = "2017-18";
+
+export function reviewGameSeason(id: string) {
+  if (!/^002\d{7}$/.test(id)) return null;
+  const start = Number(id.slice(3, 5));
+  return `20${id.slice(3, 5)}-${String((start + 1) % 100).padStart(2, "0")}`;
+}
+
+export function reviewPageSize(value: string) {
+  const size = Number(value);
+  if (!Number.isSafeInteger(size) || size <= 0) return REVIEW_PAGE_SIZE;
+  return Math.max(REVIEW_PAGE_SIZE, Math.min(2_000, Math.round(size / REVIEW_PAGE_SIZE) * REVIEW_PAGE_SIZE));
+}
+
+export function missedShare({ missed, wrong }: Pick<ReviewGame, "missed" | "wrong">) {
+  const errors = missed + wrong;
+  return errors >= MIN_REVIEW_ERRORS ? missed / errors * 100 : null;
+}
+
+export function reviewTeams(games: readonly ReviewGame[]) {
+  const teams = new Map<string, { code: string; name: string; games: number; missed: number; wrong: number }>();
+  for (const game of games) {
+    for (const [code, name] of [[game.home, game.homeName], [game.away, game.awayName]]) {
+      const row = teams.get(code) ?? { code, name, games: 0, missed: 0, wrong: 0 };
+      row.games++;
+      row.missed += game.missed;
+      row.wrong += game.wrong;
+      teams.set(code, row);
+    }
+  }
+  return [...teams.values()].sort((a, b) => a.code.localeCompare(b.code));
+}
+
+export function reviewTally(missed: number, wrong: number) {
+  return `${missed} missed call${missed === 1 ? "" : "s"} and ${wrong} wrong whistle${wrong === 1 ? "" : "s"}`;
+}
+
+export const isReviewError = (grade: ReviewGrade) => grade === "IC" || grade === "INC";
+
+const reportSchema = z.object({
+  id: z.string(),
+  sha256: z.string(),
+  crew: z.array(z.string()),
+  source: z.string().url(),
+  events: z.array(z.object({
+    id: z.string(),
+    period: z.string(),
+    clock: z.string().nullable(),
+    category: z.string(),
+    grade: z.enum(["IC", "INC", "CC", "CNC", "Undetectable", "NCI", "NCC", ""]),
+    verdict: z.string(),
+    video: z.string().url().nullable(),
+  })),
+});
+
+export async function fetchReviewReport(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Report unavailable");
+  return reportSchema.parse(await response.json());
 }

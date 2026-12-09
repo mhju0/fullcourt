@@ -39,7 +39,7 @@ const decisions = [
     problem: "A game slate, a historical player table and an NBA report do not need the same loading strategy.",
     implementation: "Database-backed views serve games and season comparisons. Shooting and other research views use generated artifacts. Officiating fetches each report’s detail when it is opened.",
     tradeoff: "Published research remains reproducible, with smaller initial report payloads. Refreshing it requires validation and deployment rather than an invisible live replacement.",
-    file: "src/components/officiating-report.tsx", link: "Read report loading",
+    file: "src/components/studies/officiating-games.tsx", link: "Read report loading",
   },
   {
     title: "Make the evidence travel with the link",

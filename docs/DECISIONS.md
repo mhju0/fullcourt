@@ -2680,3 +2680,11 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 - 옛 테스트의 행방: `playoffs.spec.ts`(새로 씀)와 `playoff-labels.spec.ts`는 새 `e2e/playoffs.spec.ts`로: 결과가 먼저, 네 칸의 시리즈 수, 기준선, 픽·확률·맞음/틀림·시즌 선택이 없음, 옛 링크. `availability.spec.ts`와 `availability-effect-signs.test.ts`는 `e2e/absences.spec.ts`와 `absences.test.ts`로: 머리 수치와 단서, 효과별 부호(홈코트만 +), 시즌마다 한 점과 시즌별 수치와 팀-경기 수, 방법 링크, 탭이 아닌 Studies 경로. 다른 스펙에서 지운 것: result-season-policy와 recruiter-polish의 Playoff Rest 시즌·복사 검사 셋, redesign-release의 Availability 계수 비교 공개, season-navigation의 `/playoffs` 시즌 선택. 옮기지 않은 것: 시즌 선택과 선택된 해의 읽기(정적 점과 "Every season's figure" 표로 대신), 계수 비교 표.
 - 지운 것: `playoffs-content.tsx`, `playoffs-lazy.tsx`, `playoff-rest-sections.tsx`, `playoff-grind-gap.tsx`, `availability-content.tsx`, `availability-trend.tsx`, `copy-finding-button.tsx`(REMOVALS, 이제 쓰는 곳 없음). 공용 부품을 넓혔다: `OfBars`에 단위(`series`)와 막대가 아닌 기준선, `StripKey`에 점 표시와 작은 표본 문구.
 - 빌더의 선택, 소유자 확인 필요: (1) 픽 없는 브래킷(시리즈 결과 목록)도 옮기지 않았다. 프로토타입과 ADR 0017 표에 없다. (2) `/api/playoffs`, `playoff-bracket.ts`, `playoff-seasons.ts`, `playoff-model-*`는 남겼다. 읽는 화면은 없지만 API는 저장된 예측을 여전히 돌려준다(공개 여부는 소유자 결정). 방법 글 `/behind-the-data/playoff-predictions`는 PR 13에서 바뀐다. (3) Absences의 효과 막대 값은 부호를 붙여 쓴다(−3.03 pts, +2.70 pts). 프로토타입은 크기만 썼지만 옛 화면의 부호 규칙과 테스트를 지킨다. (4) 시즌별 수치는 닫힌 "Every season's figure" 표에 팀-경기 수와 함께 둔다(작은 표본은 회색, 측정 안 됨은 "—"). (5) 1997-98(210 팀-경기)은 작은 표본으로 속이 빈 점이다. (6) 문구 "it picks no one"을 "it names no winners"로 바꿨다(금지어 검사를 피하려는 것이 아니라 "pick"이라는 말 자체를 화면에서 뺐다).
+
+## D-176 — 오피시에이팅 2.0 (2026-12-10, PR 12)
+
+- `/officiating`에서 NBA 라스트 투 미닛 보고서를 시즌, 팀, 경기별로 읽는다. 팀 표는 양쪽 팀에 경기와 오류를 각각 집계한다. 어떤 팀이 판정으로 이득을 봤는지는 이 수치로 알 수 없다.
+- 경기 화면에는 심판진, NBA 판정 등급과 근거, 제공된 영상을 싣는다. 개별 심판 수치는 이 화면에 싣지 않는다. 2017-18년 심사 기준 변경과 2014-15년 불완전한 표본을 표시한다.
+- 공개 자료와 보고서 조회는 기존 배포 해시와 원본 검증을 유지한다. 날짜가 있는 단일 경기 링크에서 시즌을 추론하고, 기존 `type` 쿼리는 목록 필터로 읽는다.
+- 구현자 선택, 오너 확인 필요 (builder's choice, owner to confirm). 콜 유형 막대는 최신 종료 시즌을 사용한다. 시즌과 팀 표의 비율은 오류가 10건 이상일 때 표시하며, 기간이 짧거나 검토 경기가 50건 미만인 시즌은 옅은 막대로 나타낸다. 공유는 주소로 하며 목록 페이지 크기는 50건이다.
+- 검증은 `officiating.spec.ts`로 옮겼다. 단일 페이지의 선택 상자 자체를 비교하던 이전 테스트를 제거했고, 심판 연구 보관소 검증은 PR 13에서 옮긴다.
