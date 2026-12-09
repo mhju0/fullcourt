@@ -95,7 +95,7 @@ test("Find shortcut returns focus and keyboard selection navigates", async ({ pa
   await expect(page.getByRole("dialog").getByRole("option")).toHaveCount(1);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/how-it-was-built$/);
+  await expect(page).toHaveURL(/\/about#how-it-was-built$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
 });
@@ -141,7 +141,7 @@ test("rapid Find reopening keeps input focus and navigation does not refocus the
     button.focus = options => { button.dataset.paletteRestore = "called"; focus(options); };
   });
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/how-it-was-built$/);
+  await expect(page).toHaveURL(/\/about#how-it-was-built$/);
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(opener).not.toHaveAttribute("data-palette-restore", "called");
 });

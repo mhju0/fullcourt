@@ -1,57 +1,54 @@
+.reference-page { max-width: 62rem; }
+.reference-page .fc-lede h1 { max-width: 34ch; }
+.reference-page .fc-caveat { margin-top: 1rem; max-width: 62ch; }
 .reference-button, .reference-related a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px;
-  border: 1px solid var(--term-hairline); border-radius: 8px; background: var(--term-surface);
-  color: var(--term-text); font-size: 15px;
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.25rem 0.5rem;
+  color: var(--ink); text-underline-offset: 0.2em; font-weight: 600; cursor: pointer;
 }
-.reference-button { cursor: pointer; }
-.reference-actions { padding: 8px 16px 16px; }
-.reference-finding.reference-button { align-items: flex-start; }
-.reference-topics { position: relative; width: min(100%, 440px); }
-/* The topic list opens over the page. In the flow it pushed the whole article down. */
+.reference-button { text-decoration: underline; }
+.reference-navigation { margin-top: 0.75rem; }
+.reference-actions { padding: 0.5rem 0; }
+.reference-topics { position: relative; width: min(100%, 27.5rem); }
 .reference-topics nav {
-  position: absolute; z-index: 20; top: calc(100% + 4px); right: -1px; left: -1px;
-  border: 1px solid var(--term-hairline); border-radius: 8px; background: var(--term-surface);
+  position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; left: 0;
+  border: 1px solid var(--rule); border-radius: 8px; background: var(--surface);
   box-shadow: 0 12px 32px rgba(22, 24, 29, 0.14);
 }
-.reference-topics summary, .reference-contents summary { min-height: 44px; padding: 12px 16px; cursor: pointer; font-size: 15px; }
-.reference-topics, .reference-contents { border: 1px solid var(--term-hairline); border-radius: 8px; background: var(--term-surface); }
-.reference-topics nav, .reference-contents nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 8px; border-top: 1px solid var(--term-border); }
-.reference-topics a, .reference-contents a { display: flex; align-items: center; min-height: 44px; padding: 8px; font-size: 15px; border-radius: 4px; }
-.reference-topics a[aria-current] { font-weight: 700; background: var(--term-surface-2); text-decoration: underline; text-underline-offset: 4px; }
-.reference-limit { max-width: 75ch; font-size: 15px; line-height: 1.55; color: var(--term-text-muted); }
-.reference-limit strong { display: block; margin-bottom: 4px; color: var(--term-text); }
-.reference-related { display: flex; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--term-border); padding-top: 24px; }
-.reference-section { min-width: 0; border: 1px solid var(--term-hairline); border-radius: 8px; background: var(--term-surface); }
-.reference-section h2 { font-size: 18px; line-height: 1.4; margin: 0; }
-.reference-section > header, .reference-section summary { padding: 16px 24px; }
-.reference-section summary { cursor: pointer; }
-.reference-section summary h2 { display: inline; }
-.reference-section .reference-section-body { display: flex; flex-direction: column; gap: 16px; padding: 8px 24px 24px; }
-.reference-descriptor { display: block; color: var(--term-text-muted); font-size: 12px; margin-top: 8px; }
-.reference-section summary::marker { color: var(--term-accent); }
+.reference-topics summary, .reference-contents summary { min-height: 2.75rem; padding: 0.75rem 0.5rem; cursor: pointer; }
+.reference-contents { margin-top: 0.5rem; max-width: 44rem; }
+.reference-topics, .reference-contents { border-top: 1px solid var(--rule); }
+.reference-topics nav, .reference-contents nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; padding: 0.5rem; }
+.reference-topics a, .reference-contents a { display: flex; align-items: center; min-height: 2.75rem; padding: 0.5rem; overflow-wrap: anywhere; }
+.reference-related { display: flex; flex-wrap: wrap; gap: 0 1rem; border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 0.75rem; }
+.reference-related a { padding-inline: 0; text-decoration: underline; }
+.reference-section { min-width: 0; margin-top: 2rem; }
+.reference-section h2 { font-size: 1.125rem; line-height: 1.4; }
+.reference-section > header { padding-bottom: 0.5rem; }
+.reference-section summary { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding-block: 0.375rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.reference-section summary::before { content: "+"; color: var(--ink-2); }
+.reference-section details[open] > summary::before { content: "−"; }
+.reference-section > details { border-top: 1px solid var(--rule); }
+.reference-section .reference-section-body { display: flex; flex-direction: column; gap: 0.75rem; padding-block: 0.375rem 0.75rem; }
+.reference-descriptor { color: var(--ink-2); font-size: 0.75rem; }
 .reference-definitions { overflow-x: auto; }
-.reference-definitions td { font-family: var(--font-geist), sans-serif; font-size: 15px; line-height: 1.55; }
-.reference-page :is(a, button, summary):focus-visible { outline: 3px solid var(--term-accent); outline-offset: 3px; }
+.reference-definitions td { font-family: var(--sans); font-size: 0.9375rem; line-height: 1.55; }
+.reference-page :is(a, button, summary, pre):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.reference-page :is(p, li) a { overflow-wrap: anywhere; }
 @media (hover: hover) and (pointer: fine) {
-  .reference-page :is(summary, .reference-button, .reference-related a):hover, .reference-topics a:hover, .reference-contents a:hover { background: var(--term-surface-2); }
+  .reference-page :is(summary, .reference-button, .reference-related a):hover, .reference-topics a:hover, .reference-contents a:hover { background: var(--sunk); }
 }
-@media (max-width: 639px) {
-  .reference-topics { width: 100%; }
+@media (max-width: 40rem) {
+  .reference-topics, .reference-contents { width: 100%; }
   .reference-topics nav, .reference-contents nav { grid-template-columns: 1fr; }
-  .reference-section > header, .reference-section summary { padding: 16px; }
-  .reference-section .reference-section-body { padding: 8px 16px 16px; }
 }
 @media print {
   .reference-navigation, .reference-actions, .reference-contents, .reference-related { display: none; }
-  .reference-section { border: 0; }
   .reference-section details::details-content { display: block; content-visibility: visible; }
   .reference-section details > * { display: block; }
   .reference-section .reference-section-body { overflow: visible; }
   .reference-section pre { white-space: pre-wrap; overflow: visible; }
 }
 
-.reference-coverage article { padding: 24px 0; border-bottom: 1px solid var(--term-border); }
-.reference-coverage h3 { font-size: 18px; line-height: 1.3; font-weight: 600; margin-bottom: 12px; }
-.reference-coverage dl { margin: 0; }
-.reference-coverage dt { font-family: var(--font-geist-mono), monospace; font-size: 12px; line-height: 1.5; color: var(--term-text-muted); margin-top: 12px; }
-.reference-coverage dd { margin: 3px 0 0; font-size: 15px; line-height: 1.55; }
+.reference-coverage article { padding-block: 0.75rem; border-bottom: 1px solid var(--rule); }
+.reference-coverage dt { color: var(--ink-2); margin-top: 0.5rem; font-weight: 600; }
+.reference-coverage dd { margin: 0; }

@@ -1,50 +1,107 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/page-header";
-import { StudyLink } from "@/components/study-link";
-import "@/components/reference.css";
+
+import { RefereeArchive } from "@/components/methods/referee-archive";
+import { WinTotalCheck } from "@/components/methods/win-total-check";
+import { BEHIND_THE_DATA_SECTIONS } from "@/lib/behind-the-data-sections";
+import { GAP_RANGES, NEUTRAL_REST_ADVANTAGE_THRESHOLD, gapRangeSpan } from "@/lib/rest-advantage-evidence";
 
 export const metadata: Metadata = {
-  title: "Behind the Data",
+  title: "How it’s measured",
   description: "How FullCourt's findings are calculated, where the data comes from, and what each analysis can tell you.",
 };
 
-const METHODS = [
-  { href: "/behind-the-data/rest-advantage", title: "Rest Advantage", category: "Rest and fatigue", question: "What goes into the fatigue score?", action: "Read rest methods" },
-  { href: "/behind-the-data/schedule-edge", title: "Schedule Edge", category: "Rest and fatigue", question: "How are favorable schedules compared?", action: "Read schedule methods" },
-  { href: "/behind-the-data/playoff-predictions", title: "Playoff Rest", category: "Rest and fatigue", question: "How does prior-round workload enter the model?", action: "Read playoff methods" },
-  { href: "/behind-the-data/player-shooting", title: "Player Shooting by Rest", category: "Rest and fatigue", question: "How are rest splits and uncertainty measured?", action: "Read shooting methods" },
-  { href: "/behind-the-data/availability", title: "Availability Cost", category: "Other studies", question: "How is a missing player's contribution estimated?", action: "Read availability methods" },
-  { href: "/behind-the-data/shot-value", title: "Expected Shot Value", category: "Other studies", question: "What is a shot from each location worth?", action: "Read shot-value methods" },
-  { href: "/behind-the-data/officiating", title: "Officiating", category: "Other studies", question: "What counts as an error in the NBA's reports?", action: "Read officiating methods" },
+const questions: Record<string, string> = {
+  "rest-advantage": "What goes into the fatigue score?",
+  "schedule-edge": "How are favorable schedules compared?",
+  "time-zones": "What did the time-zone tests find?",
+  "player-shooting": "How are rest splits and uncertainty measured?",
+  "shot-value": "What is a shot from each location worth?",
+  availability: "How is a missing player's contribution estimated?",
+  playoffs: "How are series compared by previous round length and days off?",
+  officiating: "What counts as an error in the NBA's reports?",
+  referees: "How are foul patterns compared across officials’ games?",
+  "data-and-limits": "Where does the data come from, and what is left out?",
+};
+const groups = [
+  { title: "Rest and schedule", topics: ["rest-advantage", "schedule-edge", "time-zones"] },
+  { title: "Studies", topics: ["player-shooting", "shot-value", "availability", "playoffs", "officiating"] },
+  { title: "Archive", topics: ["referees"] },
+  { title: "Sources", topics: ["data-and-limits"] },
 ];
-
-const NULL_RESULTS = [
-  { title: "Season win totals", href: "/behind-the-data/schedule-edge#the-market-check", finding: "Teams with friendlier schedules did not consistently beat their preseason win-total lines." },
-  { title: "Time zones", href: "/behind-the-data/time-zones", finding: "A time-zone shift between a team's home and the arena added no clear predictive value in the tested models." },
-  { title: "Referee folklore", href: "/behind-the-data/referees", finding: "The official-player records did not show bias. Across many pairs, the unusual ones were in line with chance." },
-  { title: "Playoff winner selection", href: "/behind-the-data/playoff-predictions#what-the-model-actually-wins-at", finding: "Picking winners was about as accurate as always taking the home-court team. The probabilities did improve." },
+const factors = [
+  ["Games in the last 30 days", "Games add load that fades with time off. Last night counts more than last week."],
+  ["Travel", "Distance is measured between arenas over the last seven days."],
+  ["A back-to-back", "Shorter turnarounds between tip-offs add more load."],
+  ["A crowded stretch", "Schedules denser than the usual pace add load."],
+  ["Altitude", "A visitor in Denver or Utah carries extra load. At a neutral site at altitude, both teams do."],
+  ["Road trip length", "Each road game in a row past the first two adds a little more."],
+  ["Time zones", "The time-zone term depends on the distance and direction from home and the games already played in that zone."],
+  ["Overtime", "Overtime in the last game adds load."],
+  ["A blowout discount", "Lopsided games count for less."],
+  ["A freshness bonus", "Extended time off reduces the load."],
 ];
 
 export default function BehindTheDataPage() {
-  return <div className="reference-page flex flex-col gap-12">
-    <PageHeader eyebrow="BEHIND THE DATA" title="Behind the Data" description="See how each finding is calculated, where the data comes from, and what it can tell you." />
-    <nav aria-label="Reference sections" id="sections">
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">{METHODS.map((item) => <li key={item.href}><StudyLink {...item} compact /></li>)}</ul>
-    </nav>
-    <section id="how-to-read-any-number-here" className="flex flex-col gap-4">
-      <p className="reference-limit">Read percentages with their sample sizes and comparison baseline. Where a study uses uncertainty styling, its legend explains the threshold. Each method explains its evaluation and limitations.</p>
-      <Link className="reference-button justify-between" href="/behind-the-data/data-and-limits">Data sources and season coverage <span aria-hidden="true">→</span></Link>
-    </section>
-    <section id="tests-without-a-confirmed-effect" className="flex flex-col gap-4">
-      <h2 className="text-[24px]">What the tests did not establish</h2>
-      <p className="reference-limit">These findings have limits too. A test that finds no clear effect does not prove the effect is exactly zero.</p>
-      <div data-testid="null-results" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {NULL_RESULTS.map((item) => <Link className="reference-finding reference-button flex-col gap-2" key={item.href} href={item.href}><span className="font-semibold">{item.title} <span aria-hidden="true">→</span></span><span className="text-[var(--term-text-muted)]">{item.finding}</span></Link>)}
+  return <div className="fc-night fc-study fc-method">
+    <div className="fc-lede">
+      <h1>How the rest reading is built.</h1>
+      <p className="fc-sub">See how each finding is calculated, where the data comes from, and what it can tell you.</p>
+    </div>
+    <figure className="fc-method-gap" aria-label="Rest gap in load points: under 0.5 about even, 0.5 to 3 a bit more rested, 3 to 5 clearly more rested, 5 or more much more rested">
+      <div aria-hidden="true"><i /><i /><i /><i /></div>
+      <figcaption>Rest gap, in load points. Zero means equal.</figcaption>
+    </figure>
+    <details className="fc-more">
+      <summary>On this page</summary>
+      <div>
+        <ul className="fc-method-list">
+          <li><a className="fc-textlink" href="#articles">The topic articles</a></li>
+          <li><a className="fc-textlink" href="#factors">What goes into a team’s load</a></li>
+          <li><a className="fc-textlink" href="#gap">From load to gap</a></li>
+          <li><a className="fc-textlink" href="#measured">Measured and projected</a></li>
+          <li><a className="fc-textlink" href="#how-to-read-any-number-here">How to read the figures</a></li>
+          <li><a className="fc-textlink" href="#the-market-check">The win-total check</a></li>
+          <li><a className="fc-textlink" href="#referees">The referee archive</a></li>
+        </ul>
       </div>
+    </details>
+    <section id="articles" aria-labelledby="method-articles">
+      <h2 id="method-articles">The topic articles</h2>
+      <nav aria-label="Reference sections">
+        {groups.map(({ title, topics }) => <div className="fc-method-group" key={title}>
+          <h3>{title}</h3>
+          <ul className="fc-method-list">{topics.map((topic) => {
+            const item = BEHIND_THE_DATA_SECTIONS.find(({ href }) => href === `/behind-the-data/${topic}`)!;
+            return <li key={topic}><Link className="fc-textlink" href={item.href}>{item.title}</Link><p>{questions[topic]}</p></li>;
+          })}</ul>
+        </div>)}
+      </nav>
     </section>
-    <nav className="reference-related" aria-label="Research archive">
-      <Link href="/behind-the-data/referees/archive">Referee research archive →</Link>
-    </nav>
+    <section id="factors" aria-labelledby="method-factors">
+      <h2 id="method-factors">What goes into a team’s load</h2>
+      <dl className="fc-method-factors">{factors.map(([label, description]) => <div key={label}><dt>{label}</dt><dd>{description}</dd></div>)}</dl>
+      <p className="fc-link-row"><Link className="fc-textlink" href="/behind-the-data/rest-advantage#the-terms">Read each term and its formula</Link></p>
+    </section>
+    <section id="gap" aria-labelledby="method-gap">
+      <h2 id="method-gap">From load to gap</h2>
+      <p>Rest advantage is the gap between the two teams’ fatigue scores.</p>
+      <dl className="fc-method-factors">
+        <div><dt>About even</dt><dd>Under {NEUTRAL_REST_ADVANTAGE_THRESHOLD}</dd></div>
+        {GAP_RANGES.map((range) => <div key={range.key}><dt>{{ small: "A bit more rested", medium: "Clearly more rested", large: "Much more rested" }[range.key]}</dt><dd>{gapRangeSpan(range)}</dd></div>)}
+      </dl>
+    </section>
+    <section id="measured" aria-labelledby="method-measured">
+      <h2 id="method-measured">Measured and projected</h2>
+      <p>Past games use the recorded schedule and results. Before a game, a rest reading uses the published schedule. It can change as games are played or rescheduled.</p>
+    </section>
+    <section id="how-to-read-any-number-here" aria-labelledby="method-limits">
+      <h2 id="method-limits">How to read the figures</h2>
+      <p>Historical comparisons can reflect both home court and team strength. FullCourt does not name a winner before a game.</p>
+      <p className="fc-caveat">Read percentages with their sample sizes and comparison baseline. Where a study uses uncertainty styling, its legend explains the threshold. Each method explains its evaluation and limitations.</p>
+      <p className="fc-link-row"><Link className="fc-textlink" href="/behind-the-data/data-and-limits">Data sources and season coverage</Link><Link className="fc-textlink" href="/data-status">Data status</Link></p>
+    </section>
+    <WinTotalCheck />
+    <RefereeArchive hub />
   </div>;
 }

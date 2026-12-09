@@ -51,7 +51,7 @@ Latest published season is the default; regular season is the only phase. The he
 
 Report files load only when opened. Failure preserves the game row and provides retry and the original NBA report. The errors-only view can expand to all assessments, including ungraded rows. Text is rendered as text after HTML decoding, never injected as markup. Video links follow the NBA report's own URL pattern, but the video endpoint returned 403 during verification; playback is not guaranteed. The UI labels them NBA video page.
 
-`/referees` redirects to `/officiating`. Earlier referee studies remain at `/behind-the-data/referees/archive`, reachable through the new methodology's compact archive link. Their historical samples and original tests are retained.
+`/referees` redirects to `/officiating`. Earlier referee studies remain at `/behind-the-data/referees#archive`, reachable through the new methodology's compact archive link. The archive pairs each aggregate count with its chance expectation. Historical samples are preserved.
 
 ## Verification
 

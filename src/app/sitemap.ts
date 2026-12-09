@@ -17,9 +17,7 @@ const SURFACES = [
   "/shot-value",
   "/officiating",
   "/about",
-  "/how-it-was-built",
   "/data-status",
-  "/privacy",
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

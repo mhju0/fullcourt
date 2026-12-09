@@ -99,7 +99,7 @@ export function PlayoffsScreen({ study }: { study: PlayoffStudy }) {
 
       <p className="fc-link-row">
         <Link className="fc-textlink" href="/studies">Back to all studies</Link>
-        <Link className="fc-textlink" href="/behind-the-data/playoff-predictions">How this was measured</Link>
+        <Link className="fc-textlink" href="/behind-the-data/playoffs">How this was measured</Link>
         <Link className="fc-textlink" href="/history">Does rest matter in the regular season?</Link>
       </p>
     </div>

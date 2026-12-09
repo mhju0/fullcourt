@@ -98,7 +98,7 @@ Officiating loads validated daily publications with `src/data/officiating.json` 
 fallback. Daily report expansions use the matching pinned `/api/officiating/report` publication;
 bundled reports retain their `/data/officiating/<season>/<report>.json` detail paths.
 These publications do not query the application database. `/referees` redirects to
-`/officiating`; the old analysis lives at `/behind-the-data/referees/archive`.
+`/officiating`; the old analysis lives at `/behind-the-data/referees#archive`.
 
 ## Operational endpoints
 

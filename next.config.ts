@@ -67,6 +67,10 @@ const nextConfig: NextConfig = {
       // More studies (ADR 0017, D-173).
       { source: "/explore", destination: "/studies", permanent: false },
       { source: "/shot-quality", destination: "/shot-value", permanent: false },
+      { source: "/how-it-was-built", destination: "/about#how-it-was-built", permanent: false },
+      { source: "/privacy", destination: "/about#privacy", permanent: false },
+      { source: "/behind-the-data/playoff-predictions", destination: "/behind-the-data/playoffs", permanent: false },
+      { source: "/behind-the-data/referees/archive", destination: "/behind-the-data/referees#archive", permanent: false },
     ];
   },
   async headers() {

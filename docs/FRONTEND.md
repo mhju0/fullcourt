@@ -20,10 +20,10 @@ Dependency versions live in `package.json` and `pnpm-lock.yaml`. The shared visu
 | `/playoffs` | Playoffs (ADR 0017, change 2; D-175): rounds 2 on, how home-court teams did by how long each side's last series ran, every rate against the series-weighted baseline with its series count; the four combinations, days off before Game 1, and the close-matchup check. History only: no bracket, picks, chances or right-or-wrong marks, and no season control (old `?season=` links land on the study) |
 | `/officiating` | NBA Last Two Minute reports by season, team and game, with crew, grades, source verdicts and video |
 | `/about` | Product purpose, author and engineering walkthrough entry |
-| `/how-it-was-built` | Problem, data flow, implementation tradeoffs, verification and limits |
-| `/privacy` | What a visit records, the four outside services that receive a request, the non-affiliation notice and the contact address |
+| `/about#how-it-was-built` | Problem, data flow, implementation tradeoffs, verification and limits |
+| `/about#privacy` | What a visit records, the four outside services that receive a request, the non-affiliation notice and the contact address |
 | `/behind-the-data/*` | Seven-topic overview; ten method articles with visible scope limits, compact topic/contents disclosures and expandable evidence |
-| `/behind-the-data/referees/archive` | Earlier referee research and its historical table |
+| `/behind-the-data/referees#archive` | Earlier referee research and its historical table |
 
 `/referees` redirects to `/officiating`; `/upcoming` and `/games` redirect to `/`; `/games/team` redirects to `/teams` with its `team` and `season`. `/schedule` redirects to `/league` and `/season` to `/league#so-far`, and `/analysis` to `/history` and `/home-court` to `/history#home-court`, all with their query. They remain for
 existing links. No active page uses the retired OTHER menu or onboarding dialog.

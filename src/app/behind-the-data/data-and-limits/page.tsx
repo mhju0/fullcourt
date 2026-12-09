@@ -23,13 +23,13 @@ const COVERAGE = [
     field: "Player box scores",
     from: AVAILABILITY_INPUT_COVERAGE.firstCacheSeason,
     source: "NBA / hoopR",
-    note: `Through ${AVAILABILITY_INPUT_COVERAGE.lastCacheSeason}. Shooting and Availability each filter this further, so source coverage is not the regression sample.`,
+    note: <>Through <span className="fc-nb">{AVAILABILITY_INPUT_COVERAGE.lastCacheSeason}.</span> Shooting and Absences each filter this further, so source coverage is not the regression sample.</>,
   },
   {
     field: "Last Two Minute reports",
     from: officiatingData.seasons[0].season,
     source: "NBA Official",
-    note: `Regular-season reports through ${officiatingData.seasons.at(-1)?.season}. They cover only selected close-game endings.`,
+    note: <>Regular-season reports through <span className="fc-nb">{officiatingData.seasons.at(-1)?.season}.</span> They cover only selected close-game endings.</>,
   },
   {
     field: "Schedules, scores, results",
@@ -104,7 +104,7 @@ export default function DataAndLimitsPage() {
           comparisons. Research fits can use other samples, and each says which.
         </Prose>
         <DataTable wrapperClassName="reference-definitions" rows={[
-          { games: "Playoffs", rule: "Left out of regular-season rest win rates. Playoff Rest models series separately." },
+          { games: "Playoffs", rule: "Left out of regular-season rest win rates. Playoffs studies completed series separately." },
           { games: "Orlando bubble", rule: "Left out. The part of 2019-20 before the suspension stays in." },
           { games: "2019-20 in Schedule Edge", rule: "Whole season left out of the rankings, because teams played unequal schedules." },
           { games: "Preseason", rule: "Left out. Rotations are not regular-season play." },
@@ -161,11 +161,10 @@ export default function DataAndLimitsPage() {
           something this site tried to have and does not. What follows is the opposite — inputs
           it could add and has decided against, because adding them would change what the site
           is. Filing them as gaps read as an apology for a choice. */}
-      <Section label="WHAT THIS SITE DOES NOT DO" title="What each model includes" disclosure>
+      <Section label="WHAT THIS SITE DOES NOT DO" title="What each analysis includes" disclosure>
         <Prose>
           The regular-season fatigue score uses the schedule only: no team strength, betting
-          lines or expected lineups. Playoff Rest is a separate series model that does use
-          team records. Availability cost uses team strength as a control and finds missing
+          lines or expected lineups. The Playoffs study uses team records for its comparison of similarly strong teams. Absences uses team strength as a control and finds missing
           players from completed games.
         </Prose>
         <Note>

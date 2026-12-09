@@ -6,7 +6,6 @@ vi.mock("@/lib/db", () => ({ db: { execute } }));
 vi.mock("@/lib/db/queries", () => ({
   getDataAsOf: vi.fn().mockResolvedValue({ finalGames: 47_143, latestFinalDate: "2026-04-12" }),
   getPublishedScheduleCoverage: vi.fn().mockResolvedValue({ games: 1, firstDate: "2026-10-20", lastDate: "2026-10-20" }),
-  getLatestPublishedPlayoffSeason: vi.fn().mockResolvedValue("2025-26"),
   getLatestPublishedShotQualitySeason: vi.fn().mockResolvedValue("2024-25"),
 }));
 vi.mock("@/lib/rest-advantage-evidence-server", () => ({
@@ -30,7 +29,7 @@ vi.mock("@/lib/daily-publication-server", () => ({
 
 import DataStatusPage from "@/app/data-status/page";
 import { getHistoricalEvidenceCoverage } from "@/lib/rest-advantage-evidence-server";
-import { getDataAsOf, getPublishedScheduleCoverage, getLatestPublishedPlayoffSeason, getLatestPublishedShotQualitySeason } from "@/lib/db/queries";
+import { getDataAsOf, getPublishedScheduleCoverage, getLatestPublishedShotQualitySeason } from "@/lib/db/queries";
 import { loadPlayerRestPublication } from "@/lib/player-rest-publication-server";
 
 beforeEach(() => { vi.clearAllMocks(); });
@@ -62,7 +61,7 @@ describe("Data Status rendered model coverage", () => {
     const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(getHistoricalEvidenceCoverage).mockRejectedValueOnce(new Error("database timeout"));
     const html = renderToStaticMarkup(await DataStatusPage());
-    expect(html).toContain("Unavailable");
+    expect(html).toContain("Not measured");
     expect(html).not.toContain("games with fatigue evidence");
     errorLog.mockRestore();
   });
@@ -87,7 +86,6 @@ describe("Data Status rendered model coverage", () => {
     const games = deferred<Awaited<ReturnType<typeof getDataAsOf>>>();
     const schedule = deferred<Awaited<ReturnType<typeof getPublishedScheduleCoverage>>>();
     const coverage = deferred<Awaited<ReturnType<typeof getHistoricalEvidenceCoverage>>>();
-    const playoffs = deferred<string | null>();
     const shots = deferred<string | null>();
     let active = 0, maxActive = 0;
     const order: string[] = [];
@@ -101,7 +99,6 @@ describe("Data Status rendered model coverage", () => {
     vi.mocked(getDataAsOf).mockImplementationOnce(() => track("games", games.promise));
     vi.mocked(getPublishedScheduleCoverage).mockImplementationOnce(() => track("schedule", schedule.promise));
     vi.mocked(getHistoricalEvidenceCoverage).mockImplementationOnce(() => track("analysis", coverage.promise));
-    vi.mocked(getLatestPublishedPlayoffSeason).mockImplementationOnce(() => track("playoffs", playoffs.promise));
     vi.mocked(getLatestPublishedShotQualitySeason).mockImplementationOnce(() => track("shots", shots.promise));
     const page = DataStatusPage();
     await vi.waitFor(() => expect(order).toEqual(["database"]));
@@ -113,9 +110,7 @@ describe("Data Status rendered model coverage", () => {
     schedule.resolve({ games: 3, firstDate: "2026-10-20", lastDate: "2026-10-30" });
     await vi.waitFor(() => expect(order).toEqual(["database", "games", "schedule", "analysis"]));
     coverage.resolve({ games: 2, latestEvidenceDate: "2026-10-28" });
-    await vi.waitFor(() => expect(order).toEqual(["database", "games", "schedule", "analysis", "playoffs"]));
-    playoffs.resolve("2025-26");
-    await vi.waitFor(() => expect(order).toEqual(["database", "games", "schedule", "analysis", "playoffs", "shots"]));
+    await vi.waitFor(() => expect(order).toEqual(["database", "games", "schedule", "analysis", "shots"]));
     shots.resolve("2024-25");
     await page;
     expect(maxActive).toBe(1);
@@ -126,30 +121,30 @@ describe("Data Status rendered model coverage", () => {
     { title: "Game results", read: getDataAsOf },
     { title: "Published schedules", read: getPublishedScheduleCoverage },
     { title: "Does rest matter?", read: getHistoricalEvidenceCoverage },
-    { title: "Playoffs", read: getLatestPublishedPlayoffSeason },
-    { title: "Expected Shot Value", read: getLatestPublishedShotQualitySeason },
-  ])("keeps a failed $title read isolated from the other database cards", async ({ title, read }) => {
+    { title: "Shot value", read: getLatestPublishedShotQualitySeason },
+  ])("keeps a failed $title read isolated from the other database rows", async ({ title, read }) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(read).mockRejectedValueOnce(new Error("database timeout"));
     const html = renderToStaticMarkup(await DataStatusPage());
-    const cards = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/g)!;
-    expect(cards.find(card => card.includes(title))).toContain("Unavailable");
-    for (const other of ["Game results", "Published schedules", "Does rest matter?", "Playoffs", "Expected Shot Value"].filter(value => value !== title)) {
-      expect(cards.find(card => card.includes(other))).not.toContain("Unavailable");
+    const rows = html.match(/<li class="fc-status-item">[\s\S]*?<\/li>/g)!;
+    expect(rows.find(row => row.includes(title))).toContain("Not measured");
+    for (const other of ["Game results", "Published schedules", "Does rest matter?", "Playoffs", "Shot value"].filter(value => value !== title)) {
+      expect(rows.find(row => row.includes(other))).not.toContain("Not measured");
     }
     expect(getLatestPublishedShotQualitySeason).toHaveBeenCalledOnce();
   });
 
-  it("retains publication cards and skips dependent reads when the database probe fails", async () => {
+  it("retains publication rows and skips dependent reads when the database probe fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     execute.mockRejectedValueOnce(new Error("connection unavailable"));
     const html = renderToStaticMarkup(await DataStatusPage());
     expect(getDataAsOf).not.toHaveBeenCalled();
     expect(getPublishedScheduleCoverage).not.toHaveBeenCalled();
     expect(getHistoricalEvidenceCoverage).not.toHaveBeenCalled();
-    expect(getLatestPublishedPlayoffSeason).not.toHaveBeenCalled();
     expect(getLatestPublishedShotQualitySeason).not.toHaveBeenCalled();
     expect(html).toContain("Jan 14, 2026, 10:17 PM ET");
     expect(html).toContain("Latest current-season check: failed");
+    expect(html).toContain("completed series from round 2 on");
+    expect(html).toContain("Fixed record.");
   });
 });

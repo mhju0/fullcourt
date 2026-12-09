@@ -58,27 +58,12 @@ export const ROUTES: readonly Route[] = [
   { path: "/behind-the-data/player-shooting", tab: null },
   { path: "/behind-the-data/shot-value", tab: null },
   { path: "/behind-the-data/availability", tab: null },
-  { path: "/behind-the-data/playoff-predictions", tab: null },
-  {
-    path: "/behind-the-data/officiating",
-    tab: null,
-    known: {
-      "targets": "an inline source link is 19 px tall; the reference pages are restyled in PR 13",
-    },
-  },
+  { path: "/behind-the-data/playoffs", tab: null },
+  { path: "/behind-the-data/officiating", tab: null },
   { path: "/behind-the-data/referees", tab: null },
-  {
-    path: "/behind-the-data/referees/archive",
-    tab: null,
-    known: {
-      "targets": "a filter checkbox is 13 px square; the reference pages are restyled in PR 13",
-    },
-  },
   { path: "/behind-the-data/data-and-limits", tab: null },
   { path: "/data-status", tab: null },
   { path: "/about", tab: null },
-  { path: "/how-it-was-built", tab: null },
-  { path: "/privacy", tab: null },
 ]
 
 /** Routes that only redirect: walked by shell.spec for their landing tab, not by the page checks. */
@@ -93,6 +78,10 @@ export const REDIRECTS: readonly { from: string; to: string }[] = [
   { from: "/home-court", to: "/history" },
   { from: "/explore", to: "/studies" },
   { from: "/shot-quality", to: "/shot-value" },
+  { from: "/how-it-was-built", to: "/about#how-it-was-built" },
+  { from: "/privacy", to: "/about#privacy" },
+  { from: "/behind-the-data/playoff-predictions", to: "/behind-the-data/playoffs" },
+  { from: "/behind-the-data/referees/archive", to: "/behind-the-data/referees#archive" },
 ]
 
 /** Is `check` a known failure on `route`? */
