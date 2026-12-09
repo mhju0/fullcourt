@@ -83,16 +83,22 @@ a fixture requires a reviewed identity/tip-time operation. See [game lifecycle](
 
 ## Page headers and navigation
 
-Each page opens with one heading that states the answer or identifies the task. Scales, sample sizes and limitations appear beside the comparison they explain. The shell has the same five tabs in both themes.
+Interior pages use `PageHeader`: eyebrow, plain title, concise description, then a method link where applicable. The eyebrow identifies subject and unit or scope. The description explains the comparison and any limitation needed to read it. Keep desktop descriptions within the tested two-line measure; let mobile text reflow. The front page uses its own hero.
 
-| Navigation | Route | What it answers |
+| Navigation label | Route | Page title |
 | --- | --- | --- |
-| Tonight | `/`, `/game` | Which home teams have a clear rest gap on the selected night, and what explains it? |
-| Teams | `/teams` | How does one team's season schedule unfold? |
-| League | `/league` | How does schedule load compare across teams this season? |
-| Does rest matter? (History on narrow screens) | `/history` | What happened historically, compared with the home baseline? |
-| Studies | `/studies` | What do shooting, shot value, playoffs, absences and officiating show? |
+| Games | `/games` | Games |
+| Season Report | `/season` | Season Report |
+| Schedule Edge | `/schedule` | Schedule Edge |
+| History | `/history` (`/analysis`, `/home-court` redirect) | Does rest matter? |
+| Playoffs | `/playoffs` | Playoffs |
+| Player Shooting | `/shooting` | Player Shooting by Rest |
+| Shot value | `/shot-value` (`/shot-quality` redirects) | Expected Shot Value |
+| Absences | `/availability` | Absences |
+| Officiating | `/officiating` | Officiating |
+| Explore | `/explore` | Explore |
+| Behind the Data | `/behind-the-data` | Behind the data |
 
-Find and the footer also reach How it's measured, Data status and About. The wordmark reaches Tonight. Historical referee research is in the methods archive.
+Games, Season Report, Schedule Edge, and Explore are the four primary destinations on desktop and mobile. Other analyses are reached through Explore. Behind the Data has a separate Reference landmark. The wordmark reaches `/`; `/about` contains the brand story. `/referees` redirects to Officiating; historical referee research remains in the methodology archive.
 
 FullCourt is the product; rest advantage is the metric. Internal module names such as Playoff Predictor, Shot Quality, and Schedule Disparity remain unchanged.
