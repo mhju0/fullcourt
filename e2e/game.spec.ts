@@ -70,7 +70,7 @@ test("a final game keeps its date in the back link and the team's season when it
   await page.goto("/game?id=20241225&date=2024-12-25&team=bos")
   await expect(h1(page)).toHaveText("Boston was clearly more rested.")
   await expect(page.getByRole("link", { name: "Back to Wed, Dec 25" })).toHaveAttribute("href", "/?date=2024-12-25")
-  await expect(page.getByRole("link", { name: "Back to Boston's season" })).toHaveAttribute("href", "/games/team?team=BOS")
+  await expect(page.getByRole("link", { name: "Back to Boston's season" })).toHaveAttribute("href", "/teams?team=BOS")
 })
 
 test("with no id it opens the night's first game in Tonight's order", async ({ page }) => {

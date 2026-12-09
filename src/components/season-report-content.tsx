@@ -2,7 +2,7 @@
 
 import useSWR from "swr";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { TeamLogo } from "@/components/matchup-parts";
+import { TeamLogo } from "@/components/team-logo";
 import { SeasonSelector } from "@/components/season-selector";
 import { useBacktest } from "@/hooks/useBacktest";
 import { useSeasonUrl } from "@/hooks/useSeasonUrl";

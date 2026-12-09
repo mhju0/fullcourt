@@ -346,7 +346,7 @@ export function ScheduleDisparityContent() {
                 </span>
                 <a
                   className="fc-text-link mono inline-flex min-h-11 items-center"
-                  href={`/games/team?season=${season}&team=${t.abbreviation}`}
+                  href={`/teams?season=${season}&team=${t.abbreviation}`}
                   aria-label={`View ${t.name} games in ${season}`}
                   style={{ fontSize: 12, fontWeight: 700 }}
                 >
@@ -457,7 +457,7 @@ export function ScheduleDisparityContent() {
                   cell: (t) => (
                     <a
                       className="fc-text-link inline-flex min-h-11 items-center gap-1"
-                      href={`/games/team?season=${season}&team=${t.abbreviation}`}
+                      href={`/teams?season=${season}&team=${t.abbreviation}`}
                       aria-label={`View ${t.name} games in ${season}`}
                     >
                       <span style={{ fontWeight: 700 }}>{t.abbreviation}</span>{" "}

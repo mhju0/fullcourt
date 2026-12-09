@@ -1,6 +1,6 @@
 import { GAP_RANGES, inGapRange, isCalledSide, type GapRangeKey } from "@/lib/rest-advantage-evidence"
 import { MEDIUM_REST_EDGE_THRESHOLD, restEdgeSize, type RestEdgeSize } from "@/lib/rest-edge"
-import type { AnalysisResponse, FatigueInfo, GameDateCount, GameResponse, TeamInfo } from "@/types"
+import type { AnalysisResponse, FatigueInfo, GameDateCount, GameResponse, RestAdvantage, TeamInfo } from "@/types"
 
 /**
  * The answer Tonight and Game give for one game, and the night in numbers (ADR 0017).
@@ -41,20 +41,32 @@ export function cupPending(game: Pick<GameResponse, "cupSchedulePending">): bool
   return Boolean(game.cupSchedulePending?.home || game.cupSchedulePending?.away)
 }
 
-export function gameAnswer(game: GameResponse): GameAnswer {
-  const ra = game.restAdvantage
-  const none = { size: null, call: null, rested: null, tired: null }
-  // A pending Cup schedule outranks any rest pair still on the row: that pair is from before the
-  // schedule moved, so it is not shown at all.
-  if (cupPending(game)) return { kind: "cup", ...none }
-  if (!ra) return { kind: "missing", ...none }
+/** The answer without the teams: who is more rested (home or away), by how much, and the mark. */
+export interface RestReading {
+  kind: AnswerKind
+  size: GapRangeKey | null
+  call: RestEdgeSize | null
+}
+
+/**
+ * The one reading every screen gives a game, from its home-relative rest pair. A pending Cup
+ * schedule outranks any rest pair still on the row: that pair is from before the schedule moved,
+ * so it is not shown at all (D-169).
+ */
+export function restReading(ra: RestAdvantage | null, neutralCity: string | null, cupSchedulePending: boolean): RestReading {
+  if (cupSchedulePending) return { kind: "cup", size: null, call: null }
+  if (!ra) return { kind: "missing", size: null, call: null }
   const size = gapSizeKey(ra.differential)
-  if (ra.advantageTeam === "neutral" || size === null) return { kind: "even", ...none }
-  const homeRested = ra.advantageTeam === "home"
+  if (ra.advantageTeam === "neutral" || size === null) return { kind: "even", size: null, call: null }
+  return { kind: ra.advantageTeam, size, call: restEdgeSize(ra, neutralCity) }
+}
+
+export function gameAnswer(game: GameResponse): GameAnswer {
+  const reading = restReading(game.restAdvantage, game.neutralCity, cupPending(game))
+  if (reading.kind !== "home" && reading.kind !== "away") return { ...reading, rested: null, tired: null }
+  const homeRested = reading.kind === "home"
   return {
-    kind: homeRested ? "home" : "away",
-    size,
-    call: restEdgeSize(ra, game.neutralCity),
+    ...reading,
     rested: homeRested ? game.homeTeam : game.awayTeam,
     tired: homeRested ? game.awayTeam : game.homeTeam,
   }
@@ -211,7 +223,7 @@ export const of100 = (pct: number) => Math.round(pct)
  * called side (the rested team at home, not at a neutral site) gets a rate by gap size; a rested
  * visitor is read against what any visitor wins. Null when the backtest has no figure for it.
  */
-export function historyLine(answer: GameAnswer, neutralCity: string | null, analysis: AnalysisResponse | undefined): HistoryLine | null {
+export function historyLine(answer: Pick<GameAnswer, "kind" | "size">, neutralCity: string | null, analysis: AnalysisResponse | undefined): HistoryLine | null {
   if (answer.kind !== "home" && answer.kind !== "away") return null
   if (neutralCity) return { kind: "neutral", text: "No home court, so history doesn't apply here.", quiet: true }
   if (!analysis) return null

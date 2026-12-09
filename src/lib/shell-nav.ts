@@ -18,7 +18,7 @@ export interface ShellTab {
 
 export const SHELL_TABS: readonly ShellTab[] = [
   { key: "tonight", href: "/", label: "Tonight", match: ["/", "/game"] },
-  { key: "teams", href: "/games/team", label: "Teams", match: ["/games/team"] },
+  { key: "teams", href: "/teams", label: "Teams", match: ["/teams"] },
   { key: "league", href: "/schedule", label: "League", match: ["/schedule", "/season"] },
   { key: "history", href: "/analysis", label: "Does rest matter?", shortLabel: "History", match: ["/analysis", "/home-court"] },
   {
@@ -39,7 +39,7 @@ export function tabHref(key: ShellTab["key"]): string {
   return SHELL_TABS.find((tab) => tab.key === key)!.href;
 }
 
-/** The tab a route belongs to. The longest matching prefix wins, so /games/team is Teams, not Tonight. */
+/** The tab a route belongs to. The longest matching prefix wins. */
 export function currentTab(pathname: string): ShellTab | undefined {
   let best: ShellTab | undefined;
   let bestLength = 0;
@@ -77,7 +77,7 @@ export interface FindPage extends ShellLink {
 /** Every page Find lists. These are also the site's product routes. */
 export const FIND_PAGES: readonly FindPage[] = [
   { href: "/", label: "Tonight", keywords: "games night slate schedule today tonight date picker" },
-  { href: "/games/team", label: "Teams", keywords: "team season calendar games by team" },
+  { href: "/teams", label: "Teams", keywords: "team season calendar games by team schedule" },
   { href: "/schedule", label: "League", keywords: "schedule edge friendliest toughest travel miles" },
   { href: "/season", label: "Season so far", keywords: "season report league so far" },
   { href: "/analysis", label: "Does rest matter?", keywords: "history evidence model results analysis" },
@@ -110,11 +110,11 @@ export const PRODUCT_ROUTES: readonly string[] = [
 ];
 
 /** The pages Find shows before anything is typed. */
-export const FIND_START_PAGES: readonly string[] = ["/", "/games/team", "/schedule", "/analysis", "/explore", "/shooting"];
+export const FIND_START_PAGES: readonly string[] = ["/", "/teams", "/schedule", "/analysis", "/explore", "/shooting"];
 
 /** A team's page. */
 export function teamHref(abbreviation: string): string {
-  return `/games/team?team=${encodeURIComponent(abbreviation)}`;
+  return `/teams?team=${encodeURIComponent(abbreviation)}`;
 }
 
 /**

@@ -94,6 +94,7 @@ const NO_PAGE_HEADER = new Map([
   ["/referees", "permanent redirect to /officiating"],
   ["/", "Tonight (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/game", "Game (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/teams", "Team (ADR 0017): its answer line is the heading, on the 2.0 scale"],
 ]);
 
 /** Routes that are real pages but deliberately take no tab. */
@@ -118,8 +119,8 @@ describe("every page states what it is", () => {
     // `gap-12` (SPACE.chapter) between chapters — heading, controls, results. A uniform gap-4
     // gave a heading the same separation as two halves of one control panel.
     // Method articles use the approved compact 32px reading rhythm (D-64).
-    // Games (both views) and Shooting keep a compact mobile entry and a 24px desktop gap (D-66).
-    const column = ["/shooting", "/games/team"].includes(route) ? /flex flex-col gap-[23] sm:gap-6/
+    // Shooting keeps a compact mobile entry and a 24px desktop gap (D-66).
+    const column = ["/shooting"].includes(route) ? /flex flex-col gap-[23] sm:gap-6/
       : route.startsWith("/behind-the-data/") ? /flex flex-col gap-(8|12)/ : /flex flex-col gap-12/;
     expect(renders(file, column), `${route} has no page column`).toBe(true);
   });

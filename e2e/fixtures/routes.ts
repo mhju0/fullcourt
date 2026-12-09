@@ -42,14 +42,7 @@ export interface Route {
 export const ROUTES: readonly Route[] = [
   { path: "/", tab: "Tonight" },
   { path: "/game", tab: "Tonight" },
-  {
-    path: "/games/team",
-    tab: "Teams",
-    known: {
-      "no-forecast-words": "its lede says the gap is \"not a win probability\"; the Team screen (PR 6) drops the phrase",
-      "reflow-200": "the old season select is wider than 320 px at 200% text; the 2.0 season control replaces it in PR 6",
-    },
-  },
+  { path: "/teams", tab: "Teams" },
   {
     path: "/schedule",
     tab: "League",
@@ -156,6 +149,7 @@ export const REDIRECTS: readonly { from: string; to: string }[] = [
   { from: "/referees", to: "/officiating" },
   { from: "/upcoming", to: "/" },
   { from: "/games", to: "/" },
+  { from: "/games/team", to: "/teams" },
 ]
 
 /** Is `check` a known failure on `route`? */

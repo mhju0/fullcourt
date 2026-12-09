@@ -10,7 +10,7 @@ Dependency versions live in `package.json` and `pnpm-lock.yaml`. The shared visu
 | --- | --- |
 | `/` | Tonight (ADR 0017, D-169): the night in one line ("N clear rest gaps tonight with the rested team at home"), a card per called game with both teams' 10-day strips and the history line against home court, the other games as rows, the night picker with per-night counts ("—" when unmeasured, a dashed line when projected), and "Big gaps coming up"; any night by `?date=` |
 | `/game` | One game (`?id=&date=&team=`): who is more rested and why, both strips, what history says against home court with counts, each team's week in full and its last 5 results |
-| `/games/team` | One team's season (BY TEAM, D-99): season and team selects, four counts (team more rested, opponent more rested, even, 3+ rest edges), with a MEDIUM or LARGE marker beside a marked gap (not on a phone, as on the board), then G · DATE · TIME · OPPONENT · REST ADVANTAGE with the gap signed from the team's side; the next game is tinted and marked NEXT; TIME holds the result once final, or LIVE / PENDING by `gamePhase`; a phone shows date, opponent and gap, with the result under the date; a season still short of its NBA Cup games shows them as "NBA CUP GAME · TBD" rows (`cupPlaceholders`, `src/lib/nba-cup.ts`) numbered into the season; the columns take shares of the width from the small breakpoint up rather than OPPONENT taking the rest, and a row opens that game on the board, expanded (`/games?…&game=<id>#game-<id>`, the OPPONENT name is the link, a click elsewhere on the row follows it, a chevron ends the row except on a phone), so Back returns to the team (D-107) |
+| `/teams` | Team (ADR 0017, D-170): one team's season from its side. The next game in one line (the called team in the accent), then the whole season on one strip: an overview to scrub, then every game on the line, a mark above for more rest and below for less, teal or orange only for the board's mark (`restEdgeSize`), `@` away, `*` at a neutral site, CUP for a pending Cup pair, NEXT, today marked ("Today, no game" on an off day). A tap reads the game in words (a final as a neutral score, never won or lost) and links it to `/game?id=&date=&team=`. Team and season selects and all 30 teams; the record by rest at home and on the road against what any home team and any visitor win, with counts and "—" for none; the schedule rank from League. `?team=` and `?season=` |
 | `/season` | Completed results against the season's venue baseline, six initial team records with remaining teams expandable, five largest completed rest gaps including losses |
 | `/schedule` | Relative schedule ranking and worth; breakdown (with its column guide inside) and travel/workload in disclosures; league fatigue by week for completed games |
 | `/explore` | Directory for the secondary basketball studies |
@@ -26,7 +26,7 @@ Dependency versions live in `package.json` and `pnpm-lock.yaml`. The shared visu
 | `/behind-the-data/*` | Seven-topic overview; ten method articles with visible scope limits, compact topic/contents disclosures and expandable evidence |
 | `/behind-the-data/referees/archive` | Earlier referee research and its historical table |
 
-`/referees` redirects to `/officiating`; `/upcoming` and `/games` redirect to `/`. They remain for
+`/referees` redirects to `/officiating`; `/upcoming` and `/games` redirect to `/`; `/games/team` redirects to `/teams` with its `team` and `season`. They remain for
 existing links. No active page uses the retired OTHER menu or onboarding dialog.
 
 ## Shell and navigation
@@ -77,7 +77,7 @@ Games steps one day at a time at every width (`DAY_SHIFTED`); on a phone the Sun
 strip follows the selected date, so a step past Saturday shows the next week (D-78 amendment). Exact four-night and six-night counts use
 prior games, played or still scheduled, plus the selected game (D-82). ALT means the team is playing at a high-altitude arena away from home (the visitor, or both sides at a neutral site); the ALT TRIP carryover flag was removed with its term (D-100).
 
-Games · By Team shows the team's next 14 Eastern dates above its season (`TeamCalendar`, D-162, D-164): two rows of seven, each game cell an opponent logo over its abbreviation (`@` before an away game, `*` after a neutral-site one), "No game" on an off day, and a polite readout of the selected date that names any neutral site. Days off and four-in-six come from the season list the table already loaded, so the calendar adds no query. A pending Cup fixture keeps its opponent and states no rest.
+Team carries the two-week calendar of D-164 on its season strip: the opponent code with `@` for an away game and `*` for a neutral site, the site named in the readout, days off, back-to-back and four-in-six from the season list the screen already loaded (`buildTeamCalendar`), today marked and "Today, no game" on an off day. A pending Cup fixture keeps its opponent and states no rest. Arriving from a 10-day strip's team link, the season grows out of it (D-170).
 
 Games shares `season`, `date`, and expanded `game`; an old `view` parameter is ignored. Explicit historical selection wins
 over offseason defaults. Invalid dates fall back; valid no-game dates remain selected. A date

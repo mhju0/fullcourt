@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FatigueDetailColumn, GameStatusRow, RaBadge } from "../matchup-parts";
+import { FatigueDetailColumn, GameStatusRow, RaBadge } from "../explore-game-parts";
 
 describe("game detail lifecycle label", () => {
   it.each([[undefined, "FINAL"], [0, "FINAL"], [1, "FINAL/OT"], [2, "FINAL/2OT"], [5, "FINAL/5OT"]])("renders final overtime %s", (overtimePeriods, label) => {

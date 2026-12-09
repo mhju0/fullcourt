@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { releaseDates, releaseGame } from "./fixtures/release-data";
-import type { TeamScheduleGame } from "../src/types";
 
 const SEASON = "2024-25";
 
@@ -131,34 +130,3 @@ test("Officiating applies a team filter in the same tick", async ({ page }) => {
   expect(burst).toEqual({ first: "BOS", second: "NYK" });
 });
 
-test("a failed team schedule refresh keeps rows visible and retry recovers", async ({ page }) => {
-  const game = releaseGame("2024-12-25");
-  const schedule: TeamScheduleGame = {
-    id: game.id, date: game.date, tipOffEt: game.tipOffEt, tipOffUtc: game.tipOffUtc,
-    status: game.status, isHome: true, neutralCity: null, opponent: game.awayTeam,
-    teamScore: game.homeScore, opponentScore: game.awayScore,
-    restAdvantage: game.restAdvantage, projectedFatigue: false,
-  };
-  let failing = false;
-  let requests = 0;
-  await page.route("**/api/games/team?*", (route) => {
-    requests += 1;
-    return route.fulfill({ status: failing ? 503 : 200,
-      json: failing ? { data: null, error: "Temporary failure" } : { data: [schedule], error: null } });
-  });
-  await page.goto(`/games/team?season=${SEASON}&team=BOS`);
-  await expect(page.getByTestId("team-game-row")).toHaveCount(1);
-  await page.waitForTimeout(2_100);
-  failing = true;
-  await page.evaluate(() => {
-    window.dispatchEvent(new Event("offline"));
-    window.dispatchEvent(new Event("online"));
-  });
-  await expect(page.getByText("Schedule refresh unavailable", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("team-game-row")).toHaveCount(1);
-  expect(requests).toBe(2);
-  failing = false;
-  await page.getByRole("button", { name: "Retry schedule" }).click();
-  await expect(page.getByText("Schedule refresh unavailable", { exact: true })).toHaveCount(0);
-  await expect(page.getByTestId("team-game-row")).toHaveCount(1);
-});

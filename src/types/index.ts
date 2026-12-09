@@ -362,6 +362,8 @@ export interface UpcomingGameWithRA {
   awayFatigueScore: number | null;
   restAdvantageDifferential: number;
   predictedAdvantageAbbreviation: string;
+  /** The city of a neutral-site game, or null. See `GameResponse.neutralCity`. */
+  neutralCity: string | null;
   /** See `GameResponse.projectedFatigue`. */
   projectedFatigue: boolean;
 }

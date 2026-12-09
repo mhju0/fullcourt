@@ -10,7 +10,7 @@ import {
   FatigueDetailColumn,
   GameStatusRow,
   RaBadge,
-} from "@/components/matchup-parts"
+} from "@/components/explore-game-parts"
 import { CUP_FATIGUE_PENDING_NOTE } from "@/lib/cup-schedule-copy"
 import { seasonLabelForDateKey } from "@/lib/nba-season"
 import { getTeamBranding } from "@/lib/team-history"

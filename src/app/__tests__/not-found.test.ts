@@ -29,7 +29,7 @@ describe("404 page", () => {
 
   it("offers exactly the two ways out it names", () => {
     const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-    expect(hrefs).toEqual(["/", "/games/team"]);
+    expect(hrefs).toEqual(["/", "/teams"]);
   });
 
   it("sends tonight's games to Tonight", () => {
@@ -37,7 +37,7 @@ describe("404 page", () => {
     // `/` is Tonight since the 2.0 redesign. Href and label asserted together: either alone
     // still permits the pair to drift apart.
     expect(html).toMatch(/href="\/"[^>]*>[^<]*Tonight&#x27;s games/);
-    expect(html).toMatch(/href="\/games\/team"[^>]*>[^<]*Teams/);
+    expect(html).toMatch(/href="\/teams"[^>]*>[^<]*Teams/);
   });
 
   it("keeps the prose and the destinations telling the same story", () => {

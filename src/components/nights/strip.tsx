@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { formatDaysOff } from "@/lib/days-off"
 import { miles, SIZE_STEP, SIZE_WORDS, teamCity, type GameAnswer } from "@/lib/night-answer"
 import { teamHref } from "@/lib/shell-nav"
+import { ZOOM_KEY } from "@/lib/team-season"
 import type { FatigueInfo, GameResponse, TeamStrip as TeamStripData } from "@/types"
 
 /**
@@ -146,12 +147,14 @@ export function TeamStripRow({ game, side, answer, asLink }: { game: GameRespons
   )
   const svg = <StripSvg fatigue={shown} strip={game.recentDays?.[side]} gameDate={game.date} awayTonight={side === "away" || game.neutralCity !== null} />
   const to = teamHref(team.abbreviation)
+  // The season strip on Team grows out of this one (the prototype's 10-day zoom).
+  const zoom = () => { try { sessionStorage.setItem(ZOOM_KEY, team.abbreviation) } catch { /* storage off */ } }
   const mark = role === "rest" ? calledMark(answer) : {}
   const full = `${team.city} ${team.name}`
   if (!asLink) {
     return (
       <div className="fc-srow" data-tone={tone} {...mark}>
-        <Link className="fc-tlink" href={to} aria-label={`${team.abbreviation}, ${full} season`}>{team.abbreviation}</Link>
+        <Link className="fc-tlink" href={to} onClick={zoom} aria-label={`${team.abbreviation}, ${full} season`}>{team.abbreviation}</Link>
         <span className="fc-sbody">{line}{svg}</span>
       </div>
     )
@@ -160,7 +163,7 @@ export function TeamStripRow({ game, side, answer, asLink }: { game: GameRespons
   // The visible text is the link's name (WCAG 2.5.3), with the team and the destination added
   // for a screen reader.
   return (
-    <Link className="fc-srow" data-tone={tone} {...mark} href={to}>
+    <Link className="fc-srow" data-tone={tone} {...mark} href={to} onClick={zoom}>
       <span className="fc-vh">{full}, the last 10 days up to this game: </span>
       <span className="fc-abbr">{team.abbreviation}</span>
       <span className="fc-sbody">{line}{svg}</span>
