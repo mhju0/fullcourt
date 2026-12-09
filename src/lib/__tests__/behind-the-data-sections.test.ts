@@ -17,8 +17,7 @@ describe("methodologyHrefFor", () => {
     // The surfaces that share one section. The games board is the case that was broken; it moved
     // from `/` to `/games` on 2026-08-12 and back to `/`, as Tonight, in the 2.0 redesign.
     expect(methodologyHrefFor("/")).toBe("/behind-the-data/rest-advantage");
-    expect(methodologyHrefFor("/analysis")).toBe("/behind-the-data/rest-advantage");
-    expect(methodologyHrefFor("/home-court")).toBe("/behind-the-data/rest-advantage");
+    expect(methodologyHrefFor("/history")).toBe("/behind-the-data/rest-advantage");
   });
 
   it("answers for each single-surface section", () => {
@@ -84,6 +83,6 @@ describe("related surface labels", () => {
         expect(RELATED_SURFACE_LABELS[href]).toMatch(/[A-Za-z]/);
       }
     }
-    expect(RELATED_SURFACE_LABELS["/home-court"]).toBe("View Home Court");
+    expect(RELATED_SURFACE_LABELS["/history"]).toBe("See whether rest mattered");
   });
 });

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-// Held from navigation.spec.ts until About, History and Studies are rebuilt (PRs 8, 9 and 13).
+// Held from navigation.spec.ts until About and Studies are rebuilt (PRs 9 and 13).
 // The shell's own checks moved to shell.spec.ts.
 
 const paintOf = (el: Locator) =>
@@ -18,13 +18,13 @@ async function answersThePointer(page: Page, el: Locator) {
 }
 
 test("the method link visibly answers the pointer", async ({ page }) => {
-  await page.goto("/analysis");
-  await expect(page.getByRole("heading", { name: "Model Results" })).toBeVisible({ timeout: 60_000 });
+  await page.goto("/history");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 60_000 });
   await answersThePointer(page, page.locator("main").locator('a[href^="/behind-the-data"]').first());
 });
 
 test("the footer's links visibly answer the pointer", async ({ page }) => {
-  await page.goto("/analysis");
+  await page.goto("/history");
   const footer = page.getByRole("navigation", { name: "More pages" });
   await answersThePointer(page, footer.getByRole("link", { name: "Data status", exact: true }));
   await answersThePointer(page, footer.getByRole("link", { name: "How it's measured", exact: true }));

@@ -106,7 +106,7 @@ test.describe("Behind the Data", () => {
 
 test.describe("Status bar", () => {
   test("the wordmark returns to the front door", async ({ page }) => {
-    await page.goto("/analysis");
+    await page.goto("/history");
     // Previously inert: the one piece of chrome people reflexively click did nothing. It used
     // to land on the games slate, because `/` was the slate. Since the 2026-08-12 swap `/` is
     // the front door, which is where a wordmark is expected to go.
@@ -163,7 +163,7 @@ test.describe("Prose spacing", () => {
     "/",
     "/games",
     "/league",
-    "/analysis",
+    "/history",
     "/playoffs",
     "/shooting",
     "/shot-quality",

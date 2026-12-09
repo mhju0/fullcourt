@@ -16,7 +16,7 @@ describe("historical correction cutover", () => {
     vi.stubEnv("FULLCOURT_MAINTENANCE", "historical-recalculation");
     for (const [hostname, pathname, method] of [
       ["fullcourt.fyi", "/", "GET"],
-      ["www.fullcourt.fyi", "/home-court", "GET"],
+      ["www.fullcourt.fyi", "/history", "GET"],
       ["fullcourt.fyi", "/api/analysis?season=2025-26", "GET"],
       ["fullcourt.fyi", "/api/cron/daily-update", "POST"],
       ["fullcourt.fyi", "/data/player-rest.json", "GET"],

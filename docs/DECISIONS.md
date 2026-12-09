@@ -2638,3 +2638,12 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 - 팀별 성적(더 쉰 홈 팀, 더 지친 원정팀)은 20경기 미만이면 비율 대신 경기 수와 "Too few to read"를 보이고, 비율은 아무 홈 팀·아무 원정팀이 이기는 비율과 나란히 읽는다. 셀 수 없는 값은 0이 아니라 "—"다. 가치 삼각형은 표시 규칙(청록·주황은 홈에서 3 이상 더 쉰 팀과 그 원정팀만)에 따라 잉크색이다.
 - 빠진 것: Schedule의 승수 시장 점검(`win-total-market-check.tsx`)과 Season Report의 "가장 큰 차이 5경기"(`loudestCalls`)는 `/schedule`, `/season`과 함께 사라졌다. 승수 점검은 REMOVALS.md대로 PR 13의 방법 허브에서 다시 만든다. audit-season-schedule의 "옛 응답 형태에서 비교 불가" 점검은 옮기지 않았다(League는 그 형태를 받지 않는다). `/api/season-readiness`와 그 훅·라이브러리·알림은 쓰는 화면이 없어 지웠다. `seasonExpectedTiming`은 남은 시즌 데이터 안내가 쓰므로 `src/lib/season-readiness.ts`에 남긴다.
 - 덧붙여, Game과 Team의 제목 아래 줄(`fc-metarow`)이 `<p>` 안에 "How this works" 대화상자(h2 포함)를 품어 하이드레이션 오류를 냈으므로 `<div>`로 바꿨다.
+
+## D-172 — Does rest matter?의 주소, 두 출처, 쉬운 판정, 빠진 것 (2026-12-09, PR 8)
+
+- `/history`가 Does rest matter?(History 탭)다. `/analysis`는 `/history`로, `/home-court`는 `/history#home-court`로 임시 리디렉션(307)하며 쿼리를 그대로 넘긴다. History 탭, Find, 사이트맵, Data status, Explore의 두 카드, rest-advantage 글의 링크가 모두 `/history`를 가리킨다. `#home-court`는 데이터가 그려진 뒤 그 절로 스크롤한다(League의 `useHashTarget`을 `src/hooks/useHashTarget.ts`로 옮겨 함께 쓴다).
+- 출처는 두 가지이고 각각 자기 경기 수와 범위를 적는다. 홈에서 더 쉰 팀(간격 크기별), 홈 기준선, 시즌별 홈 승률은 Tonight·Game·Team·League와 같은 `/api/analysis`(실시간 백테스트)에서 읽어, 기록 줄을 따라온 독자가 같은 숫자를 본다. 더 쉰 원정팀의 간격별·시대별 행과 홈 우위 점검 표는 공개된 측정(`ml/rest_split_facts.json`, `ml/home_rest_confound_facts.json`, 1985-86~2025-26)에만 있으므로 그것을 읽는다.
+- 쉬운 판정은 95% Wilson 구간(`winRateInterval`)으로 정한다. 500경기 미만은 "Too few games to say", 구간이 0을 걸치면 "About the same as any home/visiting team", 아니면 "Clearly more/fewer …, about N more wins per 100"이다. 기준선 대비 수치는 출력된 두 비율의 차다(`liftOverBaseline`, D-93). 구간과 표준오차는 "How sure is each row?"와 "Show the likely ranges" 안에만 있다.
+- 시즌별 홈 승률은 0부터 시작하는 막대로 모든 시즌을 그리고, 진행 중인 시즌은 속이 빈 막대와 고리로 표시하며 최고·최저에서 뺀다. 홈 수치가 없는 시즌은 0이 아니라 비어 있다.
+- 빌더의 선택, 소유자 확인 필요: (1) 판정 최소 경기 수 500은 프로토타입 값이다. `THIN_SAMPLE_GAMES`(200)는 바꾸지 않았다. 200이면 248경기인 크게 더 쉰 원정팀 행이 "Clearly more"로 읽힌다. (2) 답 문장(h1)과 원정·시대 행은 서버 HTML에 있고, 실시간 수치는 클라이언트가 받는다. 페이지가 렌더할 때마다 전체 경기 읽기를 하지 않기 위해서다. (3) 옛 화면의 홈 5시즌 시대 차트, 시즌별 큰 간격 선택 표시, 시즌 조회 선택 상자는 프로토타입에 없어 옮기지 않았다. 시즌별 표("Every season, with the rested home team")가 시즌마다 홈 승률과 더 쉰 홈 팀의 승률을 경기 수와 함께 보인다.
+- 빠진 것: `/analysis`의 경기 탐색기(변경 3, 과거 밤은 Tonight에서 본다)와 그 모달, `/api/games/search`(REMOVALS.md). 검색 서버 함수(`searchHistoricalGameEvidence`)와 `/api/home-court`, `home-court-study` 라이브러리는 테스트가 있는 읽기 전용 코드라 남겼다. `explore-game-parts.tsx`는 이제 테스트만 쓰며 PR 9에서 지운다.

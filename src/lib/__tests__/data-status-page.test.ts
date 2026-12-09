@@ -125,7 +125,7 @@ describe("Data Status rendered model coverage", () => {
   it.each([
     { title: "Game results", read: getDataAsOf },
     { title: "Published schedules", read: getPublishedScheduleCoverage },
-    { title: "Model Results", read: getHistoricalEvidenceCoverage },
+    { title: "Does rest matter?", read: getHistoricalEvidenceCoverage },
     { title: "Playoff Rest", read: getLatestPublishedPlayoffSeason },
     { title: "Expected Shot Value", read: getLatestPublishedShotQualitySeason },
   ])("keeps a failed $title read isolated from the other database cards", async ({ title, read }) => {
@@ -134,7 +134,7 @@ describe("Data Status rendered model coverage", () => {
     const html = renderToStaticMarkup(await DataStatusPage());
     const cards = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/g)!;
     expect(cards.find(card => card.includes(title))).toContain("Unavailable");
-    for (const other of ["Game results", "Published schedules", "Model Results", "Playoff Rest", "Expected Shot Value"].filter(value => value !== title)) {
+    for (const other of ["Game results", "Published schedules", "Does rest matter?", "Playoff Rest", "Expected Shot Value"].filter(value => value !== title)) {
       expect(cards.find(card => card.includes(other))).not.toContain("Unavailable");
     }
     expect(getLatestPublishedShotQualitySeason).toHaveBeenCalledOnce();

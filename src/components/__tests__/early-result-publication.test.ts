@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OfficiatingContent } from "@/components/officiating-content";
-import { HomeCourtStudy } from "@/components/home-court-study";
+import { HistoryScreen } from "@/components/history/history-screen";
 import { buildSeasonReport, type SeasonReportRow } from "@/lib/season-report";
 import type { ReviewSeasonSummary } from "@/lib/officiating";
 
@@ -76,31 +76,46 @@ describe("early officiating publication", () => {
   });
 });
 
-describe("early home-court observations", () => {
-  it("selects the latest partial season, plots a one-game zero rate, and preserves missing samples", () => {
-    state.data["/api/home-court"] = { seasonWinRates: [{ season: "2026-27", homeGames: 1,
-      homeWins: 0, homeBaselinePct: 0, games: 1, restedTeamWins: 0, winPct: 0, isComplete: false,
-      latestEvidenceDate: "2026-10-20", largeRestGap: { games: 0, restedTeamWins: 0, winPct: null } }] };
-    const html = renderToStaticMarkup(createElement(HomeCourtStudy));
-    expect(html).toContain('value="2026-27" selected=""');
-    expect(html).toContain('data-series="rested-home"');
-    expect(html).toContain("Season to date");
-    expect(html).not.toContain("Too early");
-    expect(html).toContain("0.0%");
+describe("early home-court observations on Does rest matter?", () => {
+  const base = { games: 2490, homeWins: 1386, homeWinPct: 55.7, roadWinPct: 44.3 };
+  const analysis = (seasonWinRates: unknown[]) => ({
+    latestEvidenceDate: "2026-10-23", totalGames: 400, overallWins: 244, overallWinRate: 61,
+    thresholds: [], eras: [], venueBaseline: base,
+    gapRanges: [{ key: "small", min: 0.5, max: 3, games: 300, restedTeamWins: 180, winPct: 60 },
+      { key: "medium", min: 3, max: 5, games: 70, restedTeamWins: 44, winPct: 62.9 },
+      { key: "large", min: 5, max: null, games: 30, restedTeamWins: 20, winPct: 66.7 }],
+    homeAwayBreakdown: { homeTeamMoreRested: { games: 400, restedTeamWins: 244, winPct: 61 }, awayTeamMoreRested: { games: 100, restedTeamWins: 42, winPct: 42 } },
+    seasonWinRates,
   });
-  it("keeps a season-to-date point out of the axis and the lines and draws it hollow", () => {
-    const complete = (season: string, homeBaselinePct: number, winPct: number) => ({ season, homeGames: 1230,
-      homeWins: Math.round(12.3 * homeBaselinePct), homeBaselinePct, games: 200, restedTeamWins: 2 * winPct,
-      winPct, isComplete: true, latestEvidenceDate: "2026-04-12", largeRestGap: { games: 0, restedTeamWins: 0, winPct: null } });
-    state.data["/api/home-court"] = { seasonWinRates: [complete("2024-25", 55, 60), complete("2025-26", 56, 62),
-      { season: "2026-27", homeGames: 28, homeWins: 13, homeBaselinePct: 46.4, games: 3, restedTeamWins: 0, winPct: 0,
-        isComplete: false, latestEvidenceDate: "2026-10-23", largeRestGap: { games: 0, restedTeamWins: 0, winPct: null } }] };
-    const html = renderToStaticMarkup(createElement(HomeCourtStudy));
-    const ticks = [...html.matchAll(/>(\d+)%<\/text>/g)].map((m) => Number(m[1]));
-    expect(Math.min(...ticks)).toBeGreaterThanOrEqual(50);
-    expect(html.match(/<circle data-series="rested-home" data-partial="true"[^>]*fill="none"/g)).toHaveLength(1);
-    expect(html.match(/<circle data-series="home" data-partial="true"[^>]*fill="none"/g)).toHaveLength(1);
-    expect(html).toContain("3 games");
-    for (const points of html.matchAll(/<polyline[^>]*points="([^"]*)"/g)) expect(points[1].split(" ")).toHaveLength(2);
+  const complete = (season: string, homeBaselinePct: number, winPct: number) => ({ season, homeGames: 1230,
+    homeWins: Math.round(12.3 * homeBaselinePct), homeBaselinePct, games: 200, restedTeamWins: 2 * winPct,
+    winPct, isComplete: true, latestEvidenceDate: "2026-04-12" });
+
+  it("shows a one-game season so far as its own count, hollow, never as a finished season", () => {
+    state.data["/api/analysis"] = analysis([complete("2024-25", 55, 60), complete("2025-26", 56, 62),
+      { season: "2026-27", homeGames: 1, homeWins: 0, homeBaselinePct: 0, games: 1, restedTeamWins: 0, winPct: 0,
+        isComplete: false, latestEvidenceDate: "2026-10-20" }]);
+    const html = renderToStaticMarkup(createElement(HistoryScreen));
+    expect(html.replace(/<[^>]+>/g, "")).toContain("2026-27 so far");
+    expect(html).toContain("0 of 100 (0 of 1)");
+    expect(html.match(/class="fc-st fc-now"/g)).toHaveLength(1);
+    // The highs and lows are finished seasons only.
+    expect(html.replace(/<[^>]+>/g, "")).toContain("56 of 100 in 2025-26, the most of any finished season, and 55 in 2024-25, the fewest");
+  });
+
+  it("keeps a season with no rested home games as not measured, never 0", () => {
+    state.data["/api/analysis"] = analysis([complete("2024-25", 55, 60), complete("2025-26", 56, 62),
+      { season: "2026-27", homeGames: 28, homeWins: 13, homeBaselinePct: 46.4, games: 0, restedTeamWins: 0, winPct: 0,
+        isComplete: false, latestEvidenceDate: "2026-10-23" }]);
+    const html = renderToStaticMarkup(createElement(HistoryScreen));
+    expect(html).toContain("46 of 100 (13 of 28)");
+    expect(html).toMatch(/<tr><th scope="row"><span class="fc-nb">2026-27<\/span><span class="fc-s">so far<\/span><\/th><td><span class="fc-v" data-fc-rate="" data-fc-n="28">46.4%<\/span>.*?<td><span data-fc-missing="">/);
+  });
+
+  it("reads an older response without home figures as not measured rather than zero", () => {
+    state.data["/api/analysis"] = analysis([{ season: "2024-25", games: 200, restedTeamWins: 120, winPct: 60, homeBaselinePct: 55 }]);
+    const html = renderToStaticMarkup(createElement(HistoryScreen));
+    expect(html).toContain("No season has a home figure yet.");
+    expect(html).not.toMatch(/[^0-9]0 of 100/);
   });
 });

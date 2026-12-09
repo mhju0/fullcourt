@@ -27,10 +27,10 @@ export const BEHIND_THE_DATA_SECTIONS = [
     href: "/behind-the-data/rest-advantage",
     label: "REST ADVANTAGE",
     title: "Rest advantage",
-    /* The fatigue score, which the games board, MODEL RESULTS and SEASON REPORT all render.
-       MODEL RESULTS leads the list because it is where a reader is most likely to want the
-       method, but the order carries no meaning — a surface belongs to exactly one section. */
-    surfaceHrefs: ["/analysis", "/", "/home-court"],
+    /* The fatigue score, which Tonight and Does rest matter? both render. Does rest matter?
+       leads the list because it is where a reader is most likely to want the method, but the
+       order carries no meaning: a surface belongs to exactly one section. */
+    surfaceHrefs: ["/history", "/"],
   },
   {
     href: "/behind-the-data/schedule-edge",
@@ -105,9 +105,8 @@ export function methodologyHrefFor(surfaceHref: string): string | null {
 type DocumentedSurfaceHref = typeof BEHIND_THE_DATA_SECTIONS[number]["surfaceHrefs"][number];
 
 export const RELATED_SURFACE_LABELS = {
-  "/analysis": "View Model Results",
+  "/history": "See whether rest mattered",
   "/": "See tonight's games",
-  "/home-court": "View Home Court",
   "/league": "See every team's schedule",
   "/playoffs": "View Playoff Rest",
   "/shooting": "Compare Player Shooting by Rest",

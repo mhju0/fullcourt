@@ -44,24 +44,7 @@ export const ROUTES: readonly Route[] = [
   { path: "/game", tab: "Tonight" },
   { path: "/teams", tab: "Teams" },
   { path: "/league", tab: "League" },
-  {
-    path: "/analysis",
-    tab: "History",
-    known: {
-      "axe-light": "the claim rows have a visible label that is not part of its accessible name (WCAG 2.5.3); History (PR 8) replaces them",
-      "axe-dark": "the claim rows have a visible label that is not part of its accessible name (WCAG 2.5.3); History (PR 8) replaces them",
-      "reflow-200": "the claim pager (\"1 / 14\") does not wrap at 200% text; History (PR 8) replaces it",
-      "figures-whole": "the pager strands \"/\" from its count; History (PR 8) replaces it",
-    },
-  },
-  {
-    path: "/home-court",
-    tab: "History",
-    known: {
-      "targets": "the season checkbox is 18 px square; History (PR 8) takes this page over",
-      "figures-whole-320": "a date (2026-12-06) splits at its hyphen; History (PR 8) takes this page over",
-    },
-  },
+  { path: "/history", tab: "History" },
   { path: "/explore", tab: "Studies" },
   {
     path: "/shooting",
@@ -136,6 +119,8 @@ export const REDIRECTS: readonly { from: string; to: string }[] = [
   { from: "/games/team", to: "/teams" },
   { from: "/schedule", to: "/league" },
   { from: "/season", to: "/league" },
+  { from: "/analysis", to: "/history" },
+  { from: "/home-court", to: "/history" },
 ]
 
 /** Is `check` a known failure on `route`? */
