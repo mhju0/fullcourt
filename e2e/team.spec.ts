@@ -1,7 +1,9 @@
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 
 import type { RestAdvantage, ScheduleDisparityResponse, TeamScheduleGame } from "../src/types"
 import { releaseAnalysis } from "./fixtures/release-data"
+import { open, smallTargets, type Theme } from "./fixtures/shell"
 
 /**
  * Team (ADR 0017), on synthetic API data: one team's season on one strip, from that team's side.
@@ -90,7 +92,7 @@ test("no single game is marked won or lost; a final reads as a neutral score", a
   await page.goto("/teams?team=DEN&season=2026-27")
   await expect(marks(page)).toHaveCount(7)
   for (const res of await strip(page).locator(".fc-res").allTextContents()) expect(res).toMatch(/^(NEXT)?$/)
-  await expect(marks(page).nth(2)).toHaveAccessibleName(/Final: Denver 95, Miami 99\./)
+  await expect(marks(page).nth(2)).toHaveAccessibleName(/^@MIA 4\. Wed, Nov.4, at Miami\..*Final: Denver 95, Miami 99\./)
   const names = await marks(page).evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""))
   for (const name of names) expect(name).not.toMatch(/\b(Won|Lost|win|loss)\b/)
   await marks(page).nth(2).click()
@@ -173,7 +175,7 @@ test("no team asks for one, and an unknown team says so", async ({ page }) => {
   await expect(page.locator(".fc-teams a")).toHaveCount(30)
   await page.goto("/teams?team=XYZ")
   await expect(h1(page)).toHaveText("We don't know that team.")
-  await page.getByRole("link", { name: "Denver Nuggets" }).click()
+  await page.getByRole("link", { name: /^DEN\b.*Denver Nuggets$/ }).click()
   await expect(page).toHaveURL(/team=DEN/)
 })
 
@@ -214,4 +216,22 @@ for (const width of [320, 390]) {
     const box = (await marks(page).first().boundingBox())!
     expect(Math.round(box.width)).toBeGreaterThanOrEqual(44)
   })
+}
+
+// The route specs walk bare /teams (the picker); these check a season as it is drawn.
+for (const theme of ["light", "dark"] as Theme[]) {
+  for (const width of [390, 1440]) {
+    test(`a season passes axe${width < 600 ? " with 44px targets" : ""}, ${theme}, ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await mock(page)
+      await open(page, "/teams?team=DEN&season=2026-27", theme)
+      await expect(marks(page)).toHaveCount(7)
+      await page.locator("details.fc-picker > summary").click()
+      const found = (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze()).violations
+        .map((v) => ({ id: v.id, nodes: v.nodes.length, first: v.nodes[0]?.target?.join(" ") }))
+      expect(found, JSON.stringify(found, null, 2)).toEqual([])
+      // The 44px rule is a phone rule, as in accessibility.spec.ts.
+      if (width < 600) expect(await smallTargets(page)).toEqual([])
+    })
+  }
 }

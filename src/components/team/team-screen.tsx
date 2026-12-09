@@ -71,7 +71,8 @@ function AllTeams({ current, season, open }: { current: string | null; season: s
       <ul className="fc-teams">
         {CURRENT_TEAM_ABBREVIATIONS.map((a) => (
           <li key={a}>
-            <Link href={href(a)} aria-current={a === current ? "true" : undefined} aria-label={fullName(a, season)}>{a}</Link>
+            {/* The visible code starts the link's name (WCAG 2.5.3); the full name follows for a screen reader. */}
+            <Link href={href(a)} aria-current={a === current ? "true" : undefined}>{a}<span className="fc-vh">, {fullName(a, season)}</span></Link>
           </li>
         ))}
       </ul>
@@ -239,13 +240,14 @@ function SeasonStrip({ team, season, games, next, today }: {
                 aria-pressed={i === sel}
                 tabIndex={i === sel ? 0 : -1}
                 style={at(dayOf(g.date))}
-                aria-label={`${i === next ? "Next game. " : ""}${words(i)}`}
+                // The name starts with what the button shows, in order (WCAG 2.5.3), so "click @CHI 22" works by voice.
+                aria-label={`${i === next ? "NEXT " : ""}${g.kind === "cup" ? "CUP " : ""}${opponentCode(g)} ${Number(g.date.slice(8))}. ${i === next ? "Next game. " : ""}${words(i)}`}
                 onClick={() => select(i, false)}
                 {...(g.role === "rest" ? { "data-fc-mark": "called", "data-fc-venue": "home", "data-fc-gap": g.call ?? undefined } : {})}
               >
-                {i === next ? <span className="fc-res fc-next">NEXT</span> : <span className="fc-res" />}
-                <span className="fc-zone" aria-hidden="true"><Mark game={g} /><span className="fc-dot" /></span>
-                <span className="fc-opp" aria-hidden="true">{opponentCode(g)}</span>
+                {i === next ? <span className="fc-res fc-next" aria-hidden="true">NEXT</span> : <span className="fc-res" aria-hidden="true" />}{" "}
+                <span className="fc-zone" aria-hidden="true"><Mark game={g} /><span className="fc-dot" /></span>{" "}
+                <span className="fc-opp" aria-hidden="true">{opponentCode(g)}</span>{" "}
                 <span className="fc-dom" aria-hidden="true">{Number(g.date.slice(8))}</span>
               </button>
             )
