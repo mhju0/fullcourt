@@ -31,8 +31,6 @@ import { test, expect } from "@playwright/test";
  */
 const ROUTES = [
   "/games",
-  "/season",
-  "/schedule",
   "/analysis",
   "/playoffs",
   "/shooting",
@@ -79,7 +77,7 @@ test.describe("The outer rail is one vertical line", () => {
  * an interior one rather than pinning a literal, so the rule survives a change to the value.
  */
 test.describe("A table's cells sit on one inset, edges included", () => {
-  for (const route of ["/season", "/analysis", "/shooting?year=2025", "/behind-the-data/rest-advantage"]) {
+  for (const route of ["/analysis", "/shooting?year=2025", "/behind-the-data/rest-advantage"]) {
     test(`no edge cell pads differently from its neighbours on ${route}`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(route, { waitUntil: "networkidle" });

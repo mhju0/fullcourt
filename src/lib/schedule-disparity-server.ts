@@ -4,6 +4,8 @@ import {
   getSeasonGamesStamp,
   getTeamDirectory,
 } from "@/lib/db/queries";
+import { isHeldGame } from "@/lib/game-status";
+import { teamStrips } from "@/lib/league-strip";
 import { computeScheduleDisparity, seasonRankability } from "@/lib/schedule-disparity";
 import { createStampedCache, seasonCacheMaxAgeMs } from "@/lib/stamped-cache";
 import { teamLabeller } from "@/lib/team-labels";
@@ -59,6 +61,8 @@ async function buildScheduleDisparity(
 
   const result = computeScheduleDisparity(season, games);
   const label = teamLabeller(directory);
+  // League's season rows: the published games each team plays, in date order, marked as Team marks them.
+  const strips = teamStrips(games.filter((g) => !g.contextOnly && !isHeldGame(g.status)));
 
   // Mapped field by field rather than spread: the module's result is deliberately wider than
   // the response, and a spread would quietly ship every future metric it gains.
@@ -77,6 +81,8 @@ async function buildScheduleDisparity(
       bigUnfavorableGames: t.bigUnfavorableGames,
       backToBackEdge: t.backToBackEdge,
       threeInFourEdge: t.threeInFourEdge,
+      strip: strips.get(t.teamId)?.strip ?? "",
+      stripNext: strips.get(t.teamId)?.next ?? -1,
     };
   });
 

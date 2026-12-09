@@ -18,12 +18,11 @@ describe("methodologyHrefFor", () => {
     // from `/` to `/games` on 2026-08-12 and back to `/`, as Tonight, in the 2.0 redesign.
     expect(methodologyHrefFor("/")).toBe("/behind-the-data/rest-advantage");
     expect(methodologyHrefFor("/analysis")).toBe("/behind-the-data/rest-advantage");
-    expect(methodologyHrefFor("/season")).toBe("/behind-the-data/rest-advantage");
     expect(methodologyHrefFor("/home-court")).toBe("/behind-the-data/rest-advantage");
   });
 
   it("answers for each single-surface section", () => {
-    expect(methodologyHrefFor("/schedule")).toBe("/behind-the-data/schedule-edge");
+    expect(methodologyHrefFor("/league")).toBe("/behind-the-data/schedule-edge");
     expect(methodologyHrefFor("/playoffs")).toBe("/behind-the-data/playoff-predictions");
     expect(methodologyHrefFor("/shooting")).toBe("/behind-the-data/player-shooting");
     expect(methodologyHrefFor("/shot-quality")).toBe("/behind-the-data/shot-value");

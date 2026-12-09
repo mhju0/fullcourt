@@ -83,23 +83,6 @@ for (const width of [390, 1440]) {
         await expect(page.locator("[data-scroll-behavior]")).toHaveAttribute("data-scroll-block", "start");
         await expect(page.getByLabel("Rest gap filter")).toBeInViewport();
       });
-
-      test("Schedule guide retains native disclosure and honors reduced motion", async ({ page }) => {
-        await page.goto("/schedule?season=2025-26");
-        await page.getByText("Show full breakdown", { exact: true }).click();
-        const summary = page.locator("summary").filter({ hasText: "WHAT THESE COLUMNS MEAN" });
-        await expect(summary).toBeVisible({ timeout: 60_000 });
-        const arrow = summary.locator("svg");
-        expect(await arrow.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe(reduced ? "none" : "transform, translate, scale, rotate");
-        if (!reduced) expect(await arrow.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0.2s");
-        await summary.focus();
-        await page.keyboard.press("Enter");
-        await expect(summary.locator("..")).toHaveAttribute("open", "");
-        await expect.poll(() => arrow.evaluate((el) => getComputedStyle(el).rotate)).toBe("180deg");
-        await expect(page.getByText(/positive is always favorable/i)).toBeVisible();
-        await summary.click();
-        await expect(summary.locator("..")).not.toHaveAttribute("open", "");
-      });
     });
   }
 }

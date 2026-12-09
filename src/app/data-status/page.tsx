@@ -143,7 +143,7 @@ export default async function DataStatusPage() {
         />
         <StatusCard
           title="Published schedules"
-          href="/schedule"
+          href="/league"
           coverage={schedule ? `${schedule.games.toLocaleString()} regular-season games from ${schedule.firstDate ?? "unknown"} to ${schedule.lastDate ?? "unknown"}` : "Unavailable"}
           through={schedule?.lastDate ?? "Unknown"}
           refresh="Not recorded."

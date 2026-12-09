@@ -603,6 +603,13 @@ export interface ScheduleDisparityTeam {
   backToBackEdge: number;
   /** Third-nights-in-four avoided relative to opponents. */
   threeInFourEdge: number;
+  /**
+   * The team's season as one character per published game, in date order, marked the way Team
+   * marks it (`src/lib/league-strip.ts`). League draws one row per team from it.
+   */
+  strip: string;
+  /** Index into `strip` of the first game still to be played; -1 once the season is done. */
+  stripNext: number;
 }
 
 /**

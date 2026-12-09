@@ -278,14 +278,14 @@ details.fc-more > div p + p { margin-top: 0.5rem; }
   position: absolute; top: 0; transform: translateX(-50%); padding: 0 0.3125rem; border-radius: 0 0 3px 3px;
   font: 700 0.75rem/1.4 var(--mono); letter-spacing: 0.03em; background: var(--ink); color: var(--bg); pointer-events: none;
 }
-.fc-team .t-up { fill: var(--rest); }
-.fc-team .t-down { fill: var(--tired); }
-.fc-team .t-up.fc-n { fill: var(--ink-2); }
-.fc-team .t-down.fc-n { fill: none; stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.fc-team .t-eq { fill: var(--rule-strong); }
-.fc-team .t-mid { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.fc-team .t-now { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.fc-team .t-pend { fill: none; stroke: var(--rule-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+:is(.fc-team, .fc-league) .t-up { fill: var(--rest); }
+:is(.fc-team, .fc-league) .t-down { fill: var(--tired); }
+:is(.fc-team, .fc-league) .t-up.fc-n { fill: var(--ink-2); }
+:is(.fc-team, .fc-league) .t-down.fc-n { fill: none; stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+:is(.fc-team, .fc-league) .t-eq { fill: var(--rule-strong); }
+:is(.fc-team, .fc-league) .t-mid { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+:is(.fc-team, .fc-league) .t-now { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+:is(.fc-team, .fc-league) .t-pend { fill: none; stroke: var(--rule-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
 .fc-season {
   max-width: 100%; overflow-x: auto; overflow-y: hidden; border-block: 1px solid var(--rule);
@@ -411,6 +411,124 @@ table.fc-rbr td { font-family: var(--mono); font-variant-numeric: tabular-nums; 
   .fc-season .fc-gm[aria-pressed="true"]::before { background: var(--sunk); }
   .fc-season .fc-gm > * { position: relative; }
 }
+
+/* ── League: every team's season, team by team, crowded days (b2.css "League terrain",
+   css/record.css "League"). Scoped to .fc-league. ─────────────────────────────────────────── */
+.fc-league section > p { max-width: 62ch; }
+.fc-league .fc-sofar { scroll-margin-top: 1rem; }
+.fc-league .fc-sofar:focus { outline: none; }
+.fc-league .fc-callout b { font-weight: 700; }
+.fc-terrain-head, .fc-terrain a { display: grid; grid-template-columns: 1.75rem 2.75rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.5rem; }
+.fc-terrain-head { margin-top: 0.875rem; padding: 0 0.25rem; font-size: 0.75rem; color: var(--ink-2); }
+.fc-terrain-head span:last-child { text-align: right; }
+.fc-terrain { margin-top: 0.25rem; border-top: 1px solid var(--rule); }
+.fc-terrain li { border-bottom: 1px solid var(--rule); }
+.fc-terrain a { min-height: 2.75rem; padding: 0.125rem 0.25rem; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .fc-terrain a:hover { background: var(--sunk); } }
+.fc-terrain a:active { background: var(--sunk); }
+.fc-terrain .fc-rk { font: 0.8125rem var(--mono); color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.fc-terrain .fc-ab, .fc-lg-list .fc-ab, .fc-lgt .fc-ab { font: 700 0.9375rem/1 var(--mono); }
+.fc-terrain .fc-netv { font: 700 0.9375rem var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.fc-terrain svg { width: 100%; height: 2rem; }
+@media (max-width: 22rem) {
+  .fc-terrain a, .fc-terrain-head { grid-template-columns: 1.75rem minmax(0, 1fr) auto; }
+  .fc-terrain a svg { grid-column: 1 / -1; grid-row: 2; }
+  .fc-terrain-head span:nth-child(3) { display: none; }
+}
+details.fc-more > div.fc-more-wide { max-width: none; color: var(--ink); }
+table.fc-cmp.fc-cmp-l th:first-child { color: var(--ink); font-weight: 400; }
+table.fc-cmp.fc-cmp-l td { font-family: var(--mono); font-weight: 400; }
+table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-weight: 700; border-top: 1px solid var(--rule-strong); }
+
+/* Team by team: a sortable table on a wide screen, a list with one column on a phone. */
+.fc-lgc { margin-top: 0.75rem; }
+.fc-lgbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; }
+.fc-lgbar label { font-size: 0.875rem; color: var(--ink-2); }
+/* Wide enough for "Tired on the road, most first" before it wraps under its label. */
+.fc-lgbar select {
+  flex: 1 1 12rem; min-width: 0; min-height: 2.75rem; padding: 0 0.625rem; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px;
+}
+.fc-lgt-wrap { display: none; }
+.fc-lg-listhead { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; padding: 0 0.25rem; font-size: 0.75rem; color: var(--ink-2); }
+.fc-lg-list { margin-top: 0.25rem; border-top: 1px solid var(--rule); }
+.fc-lg-list li { border-bottom: 1px solid var(--rule); }
+/* Flex, not a grid: with large text the name wraps under the code as a whole word, never a letter a line. */
+.fc-lg-list a { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-height: 2.75rem; padding: 0.25rem; text-decoration: none; }
+.fc-lg-list .fc-ab { flex: 0 0 2.75rem; }
+.fc-lg-list .fc-nm { flex: 1 1 7rem; min-width: 0; font-size: 0.9375rem; }
+.fc-lg-list .fc-val { margin-left: auto; max-width: 9rem; text-align: right; font-family: var(--mono); }
+.fc-lg-list a[aria-current], .fc-lgt tr.fc-sel th a { background: var(--sunk); box-shadow: inset 3px 0 0 var(--ink); }
+.fc-lgc .fc-v { display: block; font: 0.9375rem/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.fc-lgc .fc-s { display: block; font: 0.75rem/1.3 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fc-lgc .fc-few { font: 0.8125rem/1.3 var(--sans); color: var(--ink-2); }
+.fc-wv { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.25rem; }
+.fc-wv .fc-tri { width: 0.5625rem; height: 0.5625rem; color: var(--ink-2); }
+.fc-wt-none { display: inline-block; width: 0.5625rem; }
+.fc-lgnote { max-width: 62ch; margin-top: 0.5rem; }
+.fc-lgnote b { color: var(--ink); }
+.fc-smallnote { max-width: 62ch; margin-top: 0.625rem; padding: 0.375rem 0.625rem; border-left: 2px solid var(--rule-strong); font-size: 0.875rem; color: var(--ink-2); }
+@media (hover: hover) and (pointer: fine) { .fc-lg-list a:hover, .fc-lgt tbody tr:hover th a { background: var(--sunk); } }
+@media (min-width: 46rem) {
+  .fc-lgbar, .fc-lg-list, .fc-lg-listhead { display: none; }
+  .fc-lgt-wrap { display: block; margin-top: 0.5rem; }
+  table.fc-lgt { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  .fc-lgt th, .fc-lgt td { padding: 0.25rem 0.625rem; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: middle; }
+  .fc-lgt th.fc-l { text-align: left; }
+  .fc-lgt thead th { vertical-align: bottom; padding-bottom: 0.25rem; border-bottom-color: var(--rule-strong); }
+  .fc-lgt tbody th { padding: 0; font-weight: 400; }
+  .fc-lgt tbody th a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0 0.5rem; text-decoration: none; }
+  .fc-lgt .fc-nm { font-weight: 450; }
+  .fc-sortb {
+    display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; column-gap: 0.25rem; width: 100%; min-height: 2.75rem;
+    padding: 0.25rem 0.375rem; font: 600 0.8125rem/1.25 var(--sans); color: var(--ink-2); text-align: right; background: none; border: 0; border-radius: 6px;
+    cursor: pointer; transition: background-color 150ms ease;
+  }
+  th.fc-l .fc-sortb { justify-content: flex-start; text-align: left; }
+  .fc-sortb small { flex-basis: 100%; font: 400 0.6875rem/1.25 var(--mono); }
+  .fc-sortb .fc-arr { display: inline-block; width: 0.5rem; height: 0.5rem; }
+  th[aria-sort] .fc-sortb { color: var(--ink); }
+  th[aria-sort="ascending"] .fc-sortb .fc-arr { border-inline: 0.25rem solid transparent; border-bottom: 0.375rem solid currentColor; }
+  th[aria-sort="descending"] .fc-sortb .fc-arr { border-inline: 0.25rem solid transparent; border-top: 0.375rem solid currentColor; }
+  .fc-sortb:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .fc-sortb:hover { background: var(--sunk); color: var(--ink); } }
+}
+
+/* One team, opened from the table. */
+.fc-lgd { max-width: 48rem; margin-top: 1.5rem; padding: 0.875rem 1rem 1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; scroll-margin-top: 1rem; }
+.fc-lgd:focus { outline: none; }
+.fc-lgd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fc-lgd h3 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+.fc-lgd h4 { margin: 1.25rem 0 0; font-size: 0.9375rem; }
+.fc-lgd p { max-width: 62ch; margin-top: 0.5rem; }
+.fc-lgd-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1.25rem !important; }
+.fc-ivl { position: relative; max-width: 30rem; height: 1.5rem; margin-top: 1.75rem; border-bottom: 1px solid var(--rule-strong); }
+.fc-ivl-base { position: absolute; top: -0.25rem; bottom: 0; width: 0; border-left: 2px dashed var(--ink-2); }
+.fc-ivl-base b { position: absolute; bottom: calc(100% + 0.125rem); left: 0; transform: translateX(-50%); white-space: nowrap; font: 600 0.6875rem/1.2 var(--mono); color: var(--ink-2); }
+.fc-ivl-ci { position: absolute; top: 50%; height: 0.25rem; margin-top: -0.125rem; background: var(--rest); border-radius: 2px; }
+.fc-ivl-pt { position: absolute; top: 50%; width: 0.875rem; height: 0.875rem; margin: -0.4375rem 0 0 -0.4375rem; border-radius: 50%; background: var(--rest); box-shadow: 0 0 0 2px var(--surface); }
+.fc-ivl.fc-vis .fc-ivl-ci { height: 2px; margin-top: -1px; background: var(--ink-2); }
+.fc-ivl.fc-vis .fc-ivl-pt { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px var(--surface); }
+.fc-ivl-ax { display: flex; justify-content: space-between; max-width: 30rem; margin-top: 0.25rem; font: 0.6875rem/1.2 var(--mono); color: var(--ink-2); }
+.fc-ivl-few { font-size: 0.9375rem; color: var(--ink-2); }
+
+/* Crowded days: one tick per day, up for teams on a back-to-back, down for games played. */
+.fc-lstrip { max-width: 48rem; margin: 0.75rem 0 0; }
+.fc-lkey { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.375rem; font-size: 0.8125rem; color: var(--ink-2); }
+.fc-lkey span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.fc-lkey i { display: inline-block; }
+.fc-lkey .fc-u { width: 0.375rem; height: 0.75rem; background: var(--ink-2); }
+.fc-lkey .fc-d { width: 0.375rem; height: 0.5rem; background: var(--rule-strong); }
+.fc-lkey .fc-o { width: 0.375rem; height: 0.375rem; border: 1px solid var(--ink-2); border-radius: 50%; }
+.fc-lplot { position: relative; padding: 0.375rem 0.5rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.fc-lplot svg { display: block; width: 100%; height: 4.5rem; }
+.fc-league .fc-l-up { fill: var(--ink-2); }
+.fc-league .fc-l-peak { fill: var(--ink); }
+.fc-league .fc-l-dn { fill: var(--rule-strong); }
+.fc-league .fc-l-off { fill: none; stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fc-lmon { position: relative; height: 1.25rem; margin: 0.25rem 0.5rem 0; font: 0.6875rem/1.25 var(--mono); color: var(--ink-2); }
+.fc-lmon span { position: absolute; top: 0; white-space: nowrap; }
+.fc-lmon .fc-lnow { right: 0; left: auto; }
 
 /* The zoom: arriving from a 10-day strip, the season grows out of it (the prototype's fallback for
    browsers without cross-document view transitions, which a client-side navigation never fires). */

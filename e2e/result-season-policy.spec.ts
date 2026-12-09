@@ -1,47 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
-import { buildSeasonReport } from "../src/lib/season-report";
+import { expect, test } from "@playwright/test";
 
-async function reportFixtures(page: Page, seasons: string[], ready = true) {
-  await page.route("**/api/season-report-publication", route => route.fulfill({ json: { data: { seasons }, error: null } }));
-  await page.route("**/api/season-readiness?*", route => route.fulfill({ json: {
-    data: { season: "2026-27", ready, expectedAfterDate: null }, error: null,
-  } }));
-  await page.route("**/api/analysis*", route => route.fulfill({ json: { data: { seasonWinRates: [] }, error: null } }));
-  await page.route("**/api/season-report?*", route => {
-    const season = new URL(route.request().url()).searchParams.get("season")!;
-    return route.fulfill({ json: { data: {
-      ...buildSeasonReport(season, []), basis: "played", completedGames: 150,
-      homeRate: { games: 150, homeWins: 90, winPct: 60 },
-    }, error: null } });
-  });
-}
+// The Season Report's publication checks moved to league.spec.ts with League (PR 7). The rest wait for
+// Officiating (PR 12), Shot value (PR 10) and Playoffs (PR 11).
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-10-21T12:00:00Z"));
 });
 
 for (const width of [390, 1280]) {
-  test(`report defaults across publication gaps and preserves explicit current with Back/Forward at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await reportFixtures(page, ["2022-23", "2024-25"]);
-    await page.goto("/season");
-    const selector = page.locator("#season-report-season");
-    await expect(selector).toHaveValue("2024-25");
-    await expect(page.getByTestId("season-vs-history-heading")).toHaveText("2024-25 vs history");
-    await expect(page.getByTestId("season-data-guide")).toHaveCount(0);
-    await selector.selectOption("2026-27");
-    await expect(page.getByRole("heading", { name: "Awaiting results · 2026-27" })).toBeVisible();
-    await expect(selector).toHaveValue("2026-27");
-    await expect(page.getByTestId("season-rest-win-rate")).toHaveCount(0);
-    await page.goBack();
-    await expect(selector).toHaveValue("2024-25");
-    await expect(page.getByTestId("season-vs-history-heading")).toHaveText("2024-25 vs history");
-    await page.goForward();
-    await expect(selector).toHaveValue("2026-27");
-    await expect(page.getByTestId("season-rest-win-rate")).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  });
-
   test(`officiating defaults to published current results and preserves season history at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/officiating");
@@ -64,17 +30,6 @@ for (const width of [390, 1280]) {
     await expect(selector).toHaveValue("2026-27");
   });
 }
-
-test("report current publication displays despite a failed unrelated readiness endpoint", async ({ page }) => {
-  await reportFixtures(page, ["2024-25", "2026-27"]);
-  await page.route("**/api/season-readiness?*", async route => {
-    await route.fulfill({ status: 503, json: { data: null, error: "Unavailable" } });
-  });
-  await page.goto("/season");
-  await expect(page.locator("#season-report-season")).toHaveValue("2026-27");
-  await expect(page.getByTestId("season-rest-win-rate")).toHaveText("No eligible games");
-  await expect(page.getByTestId("season-data-guide")).toHaveCount(0);
-});
 
 test("shot value defaults to the current season and keeps historical publications selectable", async ({ page }) => {
   const model = { pMake: 0.6, expectedEfg: 0.6, xpps: 1.2 };

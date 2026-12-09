@@ -1,7 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SeasonReportContent } from "@/components/season-report-content";
 import { OfficiatingContent } from "@/components/officiating-content";
 import { HomeCourtStudy } from "@/components/home-court-study";
 import { buildSeasonReport, type SeasonReportRow } from "@/lib/season-report";
@@ -19,9 +18,6 @@ vi.mock("@/hooks/useSeasonUrl", () => ({
   useSeasonUrl: () => ({ season: new URLSearchParams(state.search).get("season") ?? "2026-27", explicit: state.search.includes("season="), setSeason: vi.fn() }),
   usePageQuery: () => ({ params: new URLSearchParams(state.search), update: vi.fn() }),
 }));
-vi.mock("@/hooks/useSeasonReadiness", () => ({
-  useSeasonReadiness: () => { throw new Error("Descriptive results must not request GP readiness"); },
-}));
 vi.mock("swr", () => ({ default: (key: string | null) => {
   if (key) state.reads.push(key);
   return { data: key ? state.data[key] : undefined, error: key === state.errorKey ? new Error("Unavailable") : undefined,
@@ -38,65 +34,12 @@ const summary = (season: string, extra: Partial<ReviewSeasonSummary> = {}): Revi
   season, through: "2026-10-20", refreshedAt: "2026-10-21T12:00:00Z", indexSource: "https://official.nba.com/", indexSha256: "a",
   missed: 1, wrong: 0, gameCount: 1, categories: {}, ...extra,
 });
-const renderReport = () => renderToStaticMarkup(createElement(SeasonReportContent));
 
 beforeEach(() => {
   state.search = "";
   state.reads = [];
   state.errorKey = "";
   state.data = { "/api/season-report-publication": { seasons: ["2024-25", "2026-27"] }, [reportKey("2026-27")]: report() };
-});
-
-describe("early season report publication", () => {
-  it.each([6, 30])("keeps %s team records in one table with six initial rows", (count) => {
-    const built = buildSeasonReport("2026-27", [final]);
-    const teams = Array.from({ length: count }, (_, index) => ({
-      ...built.teams[0], teamId: index + 1, abbreviation: "BOS", name: "Boston Celtics",
-    }));
-    state.data[reportKey("2026-27")] = { ...report(), teams };
-    const html = renderReport();
-    expect(html.match(/<table\b/g)).toHaveLength(1);
-    expect(html.match(/<thead\b/g)).toHaveLength(1);
-    expect(html.match(/data-testid="edge-conversion-row"/g)).toHaveLength(6);
-    expect(html.includes("Show all 30 teams")).toBe(count > 6);
-    expect(html).toContain('data-testid="team-records-dash-note"');
-    expect(html).toContain('data-testid="team-records-sample-note"');
-  });
-
-  it("defaults to the actual first current result and prints counts and Wilson bounds", () => {
-    const html = renderReport();
-    expect(html).toContain('value="2026-27" selected=""');
-    expect(html).toContain("100.0%");
-    expect(html).toContain("20.7% to 100.0% (95% Wilson interval)");
-    expect(html).toContain("1 scored final games; 0 awaiting one or both fatigue records");
-    expect(html).toContain("does not test the difference");
-    expect(html).not.toContain("Too early");
-  });
-  it("distinguishes a missing rested-home sample from a real zero-win sample", () => {
-    state.data[reportKey("2026-27")] = report([{ ...final, away: side("0") }]);
-    expect(renderReport()).toContain("No eligible games");
-    expect(renderReport()).not.toContain("Wilson interval");
-    state.data[reportKey("2026-27")] = report([{ ...final, homeScore: 90, awayScore: 100 }]);
-    expect(renderReport()).toContain("0.0% to 79.3% (95% Wilson interval)");
-  });
-  it("keeps explicit unpublished current on its guide and falls back only for an implicit default", () => {
-    state.data["/api/season-report-publication"] = { seasons: ["2024-25"] };
-    state.search = "season=2026-27";
-    expect(renderReport()).toContain("Awaiting results");
-    expect(state.reads).not.toContain(reportKey("2026-27"));
-    state.search = "";
-    expect(renderReport()).toContain('value="2024-25" selected=""');
-    expect(renderReport()).toContain('data-testid="season-default-note"');
-    expect(renderReport()).toContain("results are awaiting publication");
-  });
-  it("provides publication recovery without claiming an errored check means no data", () => {
-    state.errorKey = "/api/season-report-publication";
-    state.search = "season=2026-27";
-    const html = renderReport();
-    expect(html).toContain("Retry published reports");
-    expect(html).not.toContain("has not been published yet");
-    expect(html).not.toContain("season-rest-win-rate");
-  });
 });
 
 describe("early officiating publication", () => {

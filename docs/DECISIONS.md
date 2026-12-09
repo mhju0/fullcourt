@@ -2627,3 +2627,14 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 - `matchup-parts.tsx`는 지웠다. 이 PR 전에도 Explore의 경기 모달과 Season이 쓰고 있었으므로, 검사가 붙은 로직은 그대로 `src/lib/rest-edge.ts`(`restEdgeRates`, `REST_EDGE_LABEL`)와 `src/lib/matchup-flags.ts`로, 쓰이는 컴포넌트는 `explore-game-parts.tsx`(PR 9에서 사라짐)와 `team-logo.tsx`(PR 7에서 사라짐)로 옮겼다. 쓰이지 않던 `RestEdgeBadge`는 지웠다.
 - "Big gaps coming up"의 표시는 이제 `restEdgeSize`가 정한다. 다가오는 경기 응답에 `neutralCity`를 더했다(읽기 전용).
 
+
+## D-171 — League의 주소, 시즌 하나, 시즌별 공개 보류, 빠진 것 (2026-12-09, PR 7)
+
+- `/league`가 League다. `/schedule`은 `/league`로, `/season`은 `/league#so-far`로 임시 리디렉션(307)하며 `season`을 포함한 쿼리를 그대로 넘긴다. Next는 목적지의 해시를 따로 붙이므로 `/season?season=2024-25`는 `/league?season=2024-25#so-far`에 도착하고, 데이터가 그려진 뒤 그 절로 스크롤한다. League 탭, Find, Team의 "See all 30 schedules", 사이트맵, Data status, Home court 표의 시즌 링크, 시즌 데이터 안내의 링크가 모두 `/league`를 가리킨다. Team의 "How a schedule is measured"는 방법 설명 글(`/behind-the-data/schedule-edge`)을 그대로 가리킨다.
+- 한 화면은 한 시즌이다. 주소에 시즌이 없으면 Season Report처럼 공개 확인(`/api/season-report-publication`)을 기다렸다가 공개된 가장 최근 시즌을 보여 주고, 현재 시즌이 공개 전이면 "Showing X. Y results are awaiting publication."이라고 적는다. 주소가 공개 전 시즌을 지정하면 그 시즌의 일정 순위는 보이고(일정만으로 계산되므로), 경기 결과로 읽는 것(지금까지의 시즌, 팀별 이동·시간대·가치·성적, 붐비는 날)은 보류하고 직전 공개 시즌으로 가는 링크를 준다. 공개 확인이 실패하면 "Check again"을 보여 주고 공개되지 않았다고 말하지 않는다.
+- 순위는 Team과 같은 경쟁 순위(동점은 같은 순위, 다음은 건너뜀)다. 2019-20은 팀마다 경기 수가 달라 순위를 매기지 않지만(`/api/schedule-disparity`가 거절), 지금까지의 시즌과 비정상 시즌 안내는 보인다. 2020-21과 2011-12는 순위와 함께 비정상 시즌 안내를 단다.
+- 팀별 시즌 스트립은 팀마다 `/api/games/team`을 30번 부르지 않고, `/api/schedule-disparity` 응답의 팀 행에 짧은 문자열(`strip`, `stripNext`, `src/lib/league-strip.ts`)을 더해 받는다(읽기 전용, SQL 변경 없음). 표시는 Team과 같은 `sideMark` 규칙이고, 컵 일정 미정 경기는 CUP, 중립 경기장은 잉크색이다.
+- 붐비는 날은 `SeasonReportDay`에 그날 백투백 두 번째 밤을 치른 팀 수(`backToBacks`)를 더해 그린다.
+- 팀별 성적(더 쉰 홈 팀, 더 지친 원정팀)은 20경기 미만이면 비율 대신 경기 수와 "Too few to read"를 보이고, 비율은 아무 홈 팀·아무 원정팀이 이기는 비율과 나란히 읽는다. 셀 수 없는 값은 0이 아니라 "—"다. 가치 삼각형은 표시 규칙(청록·주황은 홈에서 3 이상 더 쉰 팀과 그 원정팀만)에 따라 잉크색이다.
+- 빠진 것: Schedule의 승수 시장 점검(`win-total-market-check.tsx`)과 Season Report의 "가장 큰 차이 5경기"(`loudestCalls`)는 `/schedule`, `/season`과 함께 사라졌다. 승수 점검은 REMOVALS.md대로 PR 13의 방법 허브에서 다시 만든다. audit-season-schedule의 "옛 응답 형태에서 비교 불가" 점검은 옮기지 않았다(League는 그 형태를 받지 않는다). `/api/season-readiness`와 그 훅·라이브러리·알림은 쓰는 화면이 없어 지웠다. `seasonExpectedTiming`은 남은 시즌 데이터 안내가 쓰므로 `src/lib/season-readiness.ts`에 남긴다.
+- 덧붙여, Game과 Team의 제목 아래 줄(`fc-metarow`)이 `<p>` 안에 "How this works" 대화상자(h2 포함)를 품어 하이드레이션 오류를 냈으므로 `<div>`로 바꿨다.

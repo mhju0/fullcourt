@@ -25,7 +25,7 @@ const serverReaders = [
 describe("server database reads", () => {
   it("covers the server readers", () => {
     expect(serverReaders).toContain(join("src/lib/db", "queries.ts"));
-    expect(serverReaders).toContain(join("src/lib", "season-readiness-server.ts"));
+    expect(serverReaders).toContain(join("src/lib", "season-report-server.ts"));
     expect(serverReaders).toContain(join("src/app/api", "shot-quality/route.ts"));
   });
 

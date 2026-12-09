@@ -57,6 +57,10 @@ const nextConfig: NextConfig = {
       { source: "/upcoming", destination: "/", permanent: false },
       // Team (ADR 0017). `team` and `season` ride along with the query.
       { source: "/games/team", destination: "/teams", permanent: false },
+      // League (ADR 0017). `season` rides along with the query; Next puts it before the hash, so
+      // `/season?season=2024-25` lands on `/league?season=2024-25#so-far` (league.spec checks it).
+      { source: "/schedule", destination: "/league", permanent: false },
+      { source: "/season", destination: "/league#so-far", permanent: false },
     ];
   },
   async headers() {

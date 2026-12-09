@@ -35,7 +35,7 @@ test.describe("every page carries the shell", () => {
   for (const { from, to } of REDIRECTS) {
     test(`${from} lands on ${to}`, async ({ page }) => {
       await page.goto(from)
-      await expect(page).toHaveURL(new RegExp(`^https?://[^/]+${to.replace(/\//g, "\\/")}(?:\\?|$)`))
+      await expect(page).toHaveURL(new RegExp(`^https?://[^/]+${to.replace(/\//g, "\\/")}(?:[?#]|$)`))
     })
   }
 })
@@ -58,7 +58,7 @@ test.describe("tabs and the menu", () => {
     await open(page, "/")
     await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true))
     await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "League" }).click()
-    await expect(page).toHaveURL(/\/schedule(?:\?|$)/)
+    await expect(page).toHaveURL(/\/league(?:[?#]|$)/)
     await expect(page.getByRole("navigation", { name: "Main", exact: true }).locator('[aria-current="page"]')).toHaveText("League", { useInnerText: true })
     expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true)
   })
@@ -121,7 +121,7 @@ test.describe("Find", () => {
   })
 
   test("⌘K, Ctrl K and / open it from anywhere on the page", async ({ page }) => {
-    await open(page, "/schedule")
+    await open(page, "/league")
     const dialog = page.getByRole("dialog", { name: "Find a team, player or page" })
     for (const keys of ["Control+k", "Meta+k", "/"]) {
       await page.locator("h1").click()
@@ -133,14 +133,14 @@ test.describe("Find", () => {
   })
 
   test("Enter that ends an IME composition does not pick a result", async ({ page }) => {
-    await open(page, "/schedule")
+    await open(page, "/league")
     await page.keyboard.press("Control+k")
     await page.keyboard.type("boston")
     await expect(find(page).getByRole("option").first()).toContainText("Boston Celtics")
     await find(page).getByRole("combobox").evaluate((input) => {
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, isComposing: true }))
     })
-    await expect(page).toHaveURL(/\/schedule(?:\?|$)/)
+    await expect(page).toHaveURL(/\/league(?:[?#]|$)/)
     await expect(find(page)).toBeVisible()
   })
 
@@ -233,7 +233,7 @@ test.describe("the way in and the way back", () => {
   })
 
   test("the wordmark goes to Tonight", async ({ page }) => {
-    await open(page, "/schedule")
+    await open(page, "/league")
     await page.getByRole("link", { name: "FullCourt home" }).click()
     await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(?:\?|$)/)
   })

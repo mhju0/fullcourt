@@ -542,8 +542,8 @@ describe("buildSeasonReport — fatigue calendar", () => {
     ]);
 
     expect(report.days).toEqual([
-      { date: "2025-10-21", games: 1, avgFatigue: 0 },
-      { date: "2025-10-23", games: 2, avgFatigue: 4.5 },
+      { date: "2025-10-21", games: 1, avgFatigue: 0, backToBacks: 0 },
+      { date: "2025-10-23", games: 2, avgFatigue: 4.5, backToBacks: 0 },
     ]);
     expect(report.weeks).toEqual([{ week: 1, startDate: "2025-10-21", games: 3, avgFatigue: 3 }]);
   });
@@ -839,4 +839,20 @@ it("treats cancellation as settled while a postponement stays unresolved, exclud
   expect(postponed.completedGames).toBe(0);
   expect(cancelled.teams).toEqual([]);
   expect(postponed.teams).toEqual([]);
+});
+
+describe("buildSeasonReport — crowded days", () => {
+  it("counts the teams on the second night of a back-to-back, per played day", () => {
+    const report = buildSeasonReport("2025-26", [
+      game({ gameId: 1, date: "2025-10-21", home: side(1, { isBackToBack: true }), away: side(4, { isBackToBack: true }) }),
+      game({ gameId: 2, date: "2025-10-21", homeTeamId: 3, awayTeamId: 4 }),
+      game({ gameId: 3, date: "2025-10-23", homeTeamId: 3, awayTeamId: 4, away: side(4, { isBackToBack: true }) }),
+      // Not played yet: not a crowded day so far.
+      game({ gameId: 4, date: "2025-10-24", status: "scheduled", homeScore: null, awayScore: null, home: side(1, { isBackToBack: true }) }),
+    ]);
+    expect(report.days.map(({ date, games, backToBacks }) => ({ date, games, backToBacks }))).toEqual([
+      { date: "2025-10-21", games: 2, backToBacks: 2 },
+      { date: "2025-10-23", games: 1, backToBacks: 1 },
+    ]);
+  });
 });

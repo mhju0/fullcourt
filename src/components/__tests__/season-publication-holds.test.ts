@@ -13,14 +13,6 @@ const state = vi.hoisted(() => ({
 vi.mock("@/hooks/useSeasonUrl", () => ({
   usePageQuery: () => ({ params: new URLSearchParams(state.search), update: vi.fn() }),
 }));
-vi.mock("@/hooks/useSeasonReadiness", () => ({
-  useSeasonReadiness: (season: string) => ({
-    data: { season, ready: state.ready }, ready: state.ready && !state.failure,
-    awaiting: !state.ready && !state.failure,
-    error: state.failure ? new Error("Unavailable") : undefined,
-    isValidating: false, mutate: vi.fn(),
-  }),
-}));
 vi.mock("swr", () => ({ default: (key: string | null) => {
   if (key) state.reads.push(key);
   return { data: key ? state.data[key] : undefined, isLoading: false };

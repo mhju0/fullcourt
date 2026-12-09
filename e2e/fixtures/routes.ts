@@ -43,23 +43,7 @@ export const ROUTES: readonly Route[] = [
   { path: "/", tab: "Tonight" },
   { path: "/game", tab: "Tonight" },
   { path: "/teams", tab: "Teams" },
-  {
-    path: "/schedule",
-    tab: "League",
-    known: {
-      "axe-light": "the team links in the ranking have a visible label that is not part of its accessible name (WCAG 2.5.3); League (PR 7) replaces them",
-      "axe-dark": "the team links in the ranking have a visible label that is not part of its accessible name (WCAG 2.5.3); League (PR 7) replaces them",
-      "targets": "the team abbreviations are 40 px wide and the per-team links 22 px; League (PR 7) replaces the ranking",
-    },
-  },
-  {
-    path: "/season",
-    tab: "League",
-    known: {
-      "axe-dark": "the edge-conversion rows miss contrast on the interim dark aliases; League (PR 7) replaces the table",
-      "reflow-200": "the old season select is wider than 320 px at 200% text; the 2.0 season control replaces it in PR 7",
-    },
-  },
+  { path: "/league", tab: "League" },
   {
     path: "/analysis",
     tab: "History",
@@ -150,6 +134,8 @@ export const REDIRECTS: readonly { from: string; to: string }[] = [
   { from: "/upcoming", to: "/" },
   { from: "/games", to: "/" },
   { from: "/games/team", to: "/teams" },
+  { from: "/schedule", to: "/league" },
+  { from: "/season", to: "/league" },
 ]
 
 /** Is `check` a known failure on `route`? */

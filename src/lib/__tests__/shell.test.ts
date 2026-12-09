@@ -14,8 +14,7 @@ describe("the five tabs", () => {
       ["/", "tonight"],
       ["/game", "tonight"],
       ["/teams", "teams"],
-      ["/schedule", "league"],
-      ["/season", "league"],
+      ["/league", "league"],
       ["/analysis", "history"],
       ["/home-court", "history"],
       ["/explore", "studies"],
@@ -74,7 +73,7 @@ describe("Find", () => {
     expect(search("  ", null).items.map((i) => i.href)).toEqual([
       "/",
       "/teams",
-      "/schedule",
+      "/league",
       "/analysis",
       "/explore",
       "/shooting",

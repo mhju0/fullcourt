@@ -6,13 +6,14 @@ import useSWR from "swr"
 
 import { gameHref, HistoryWords, MissingValue } from "@/components/nights/game-parts"
 import { HowThisWorks } from "@/components/nights/how-dialog"
+import { OverviewSvg } from "@/components/team/overview-svg"
 import { MessageCard } from "@/components/ui/message-card"
 import { usePageQuery, useSeasonUrl } from "@/hooks/useSeasonUrl"
 import { apiFetcher, errMsg } from "@/lib/fetcher"
 import { cupPlaceholders } from "@/lib/nba-cup"
 import { browsableSeasons, formatEasternDateKey } from "@/lib/nba-season"
 import { historyLine, of100, plural, SIZE_WORDS, teamCity } from "@/lib/night-answer"
-import { tabHref } from "@/lib/shell-nav"
+import { leagueHref, tabHref } from "@/lib/shell-nav"
 import { fullName } from "@/lib/team-calendar"
 import { CURRENT_TEAM_ABBREVIATIONS, getTeamBranding } from "@/lib/team-history"
 import {
@@ -108,25 +109,6 @@ function Mark({ game }: { game: TeamGame }) {
   return <span className="fc-sign fc-eq">—</span>
 }
 
-function OverviewSvg({ games, next }: { games: readonly TeamGame[]; next: number }) {
-  const w = Math.max(1, games.length) * 4
-  const h = { small: 5, medium: 9, large: 14 } as const
-  return (
-    <svg viewBox={`0 0 ${w} 32`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <line className="t-mid" x1="0" y1="16" x2={w} y2="16" />
-      {games.map((g, i) => {
-        const x = i * 4 + 0.5
-        const ink = g.role ? "" : " fc-n"
-        if (g.sign === 1 && g.size) return <rect key={g.id} className={`t-up${ink}`} x={x} y={16 - h[g.size]} width="3" height={h[g.size]} />
-        if (g.sign === -1 && g.size) return <rect key={g.id} className={`t-down${ink}`} x={x} y="16" width="3" height={h[g.size]} />
-        if (g.sign === 0) return <rect key={g.id} className="t-eq" x={x} y="15" width="3" height="2" />
-        return <rect key={g.id} className="t-pend" x={x + 0.5} y="13" width="2" height="6" />
-      })}
-      {next >= 0 ? <line className="t-now" x1={next * 4 + 2} y1="0" x2={next * 4 + 2} y2="32" /> : null}
-    </svg>
-  )
-}
-
 function SeasonStrip({ team, season, games, next, today }: {
   team: TeamName
   season: string
@@ -199,7 +181,7 @@ function SeasonStrip({ team, season, games, next, today }: {
         <span>Game {games.length}</span>
       </div>
       <div className="fc-overview">
-        <OverviewSvg games={games} next={next} />
+        <OverviewSvg marks={games} next={next} />
         {next >= 0 ? <span className="fc-nx" style={{ left: `${((next + 0.5) / games.length) * 100}%` }} aria-hidden="true">NEXT</span> : null}
         <span className="fc-cursor" style={{ left: `${((sel + 0.5) / games.length) * 100}%` }} />
         <input
@@ -356,7 +338,7 @@ function ScheduleRankSection({ team, season }: { team: TeamName; season: string 
     <section aria-labelledby="edge-h">
       <h2 id="edge-h">Schedule rank</h2>
       <p>{line}</p>
-      <p><Link className="fc-textlink" href={tabHref("league")}>See all 30 schedules</Link></p>
+      <p><Link className="fc-textlink" href={leagueHref(season === LATEST_SEASON ? undefined : season)}>See all 30 schedules</Link></p>
     </section>
   )
 }
@@ -374,7 +356,7 @@ function headline(team: TeamName, next: TeamGame | null, today: string, season: 
   const where = next.neutralCity ? `plays ${city(next.opponent)} in ${next.neutralCity}` : `${next.isHome ? "hosts" : "visits"} ${city(next.opponent)}`
   let gap: ReactNode
   if (next.kind === "cup") gap = "Rest gap coming once the Cup schedule is set."
-  else if (next.kind === "missing") gap = <><span className="fc-dash" aria-hidden="true">—</span> Not measured for this game.</>
+  else if (next.kind === "missing") gap = <MissingValue>Not measured for this game.</MissingValue>
   else if (next.sign === 0 || !next.size) gap = "It looks about even."
   else {
     const who = next.sign === 1 ? city(team) : city(next.opponent)
