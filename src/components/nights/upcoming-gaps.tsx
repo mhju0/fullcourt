@@ -9,7 +9,7 @@ import { apiFetcher } from "@/lib/fetcher"
 import { hasNotTipped } from "@/lib/game-phase"
 import { defaultNbaSeason } from "@/lib/nba-season"
 import { teamCity } from "@/lib/night-answer"
-import { LARGE_REST_EDGE_THRESHOLD } from "@/lib/rest-edge"
+import { LARGE_REST_EDGE_THRESHOLD, restEdgeSize } from "@/lib/rest-edge"
 import { compareUpcomingTipOff } from "@/lib/upcoming-rest-edges"
 import type { UpcomingGameWithRA } from "@/types"
 
@@ -19,17 +19,24 @@ import { Tri } from "./strip"
 const SHOWN = 3
 const RESERVE = 6
 
-/** The next large gaps not yet tipped, on other nights than the one on screen. */
+/** The board's mark for an upcoming game (`restEdgeSize`), from its rested side and venue. */
+export function upcomingMark(game: UpcomingGameWithRA) {
+  const advantageTeam = game.predictedAdvantageAbbreviation === game.homeTeam.abbreviation ? "home" : "away"
+  return restEdgeSize({ differential: game.restAdvantageDifferential, advantageTeam }, game.neutralCity ?? null)
+}
+
+/** The next large marked gaps not yet tipped, on other nights than the one on screen. */
 export function upcomingShown(games: readonly UpcomingGameWithRA[], now: number, excludeDate: string | null): UpcomingGameWithRA[] {
   return games
-    .filter((g) => g.date !== excludeDate && hasNotTipped(g.tipOffUtc, now) && Math.abs(g.restAdvantageDifferential) >= LARGE_REST_EDGE_THRESHOLD)
+    .filter((g) => g.date !== excludeDate && hasNotTipped(g.tipOffUtc, now) && upcomingMark(g) === "large")
     .sort(compareUpcomingTipOff)
     .slice(0, SHOWN)
 }
 
 /**
- * Big gaps coming up: the next games where the home team is much more rested (a gap of 5 or
- * more, the rested team at home and not at a neutral site, as the upcoming query keeps them).
+ * Big gaps coming up: the next games where the home team is much more rested. Each row's mark is
+ * the board's own (`restEdgeSize` of "large": a gap of 5 or more, the rested team at home and not
+ * at a neutral site), so it does not lean on the upcoming query's filter.
  * A game drops off once it tips, and the list refills from a small reserve.
  */
 export function UpcomingGaps({ excludeDate }: { excludeDate: string | null }) {
@@ -62,7 +69,7 @@ export function UpcomingGaps({ excludeDate }: { excludeDate: string | null }) {
           <li key={g.gameId}>
             <Link className="fc-row" href={gameHref({ id: g.gameId, date: g.date })}>
               <span className="fc-rmain">{teamCity(g.awayTeam)} at {teamCity(g.homeTeam)}<small>{shortDate(g.date)}</small></span>
-              <span className="fc-side fc-called" data-fc-mark="called" data-fc-venue="home" data-fc-gap="large">
+              <span className="fc-side fc-called" data-fc-mark="called" data-fc-venue="home" data-fc-gap={upcomingMark(g) ?? undefined}>
                 <Tri dir="up" />{teamCity(g.homeTeam)} much more rested
               </span>
             </Link>

@@ -152,7 +152,7 @@ test.describe("Find", () => {
     await expect(first).toContainText("Boston Celtics")
     await expect(first).toHaveAttribute("aria-selected", "true")
     await page.keyboard.press("Enter")
-    await expect(page).toHaveURL(/\/games\/team\?team=BOS$/)
+    await expect(page).toHaveURL(/\/teams\?team=BOS$/)
     await expect(page.getByRole("dialog")).toBeHidden()
   })
 

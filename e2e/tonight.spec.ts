@@ -322,7 +322,7 @@ test.describe("big gaps coming up", () => {
     const up = (gameId: number, date: string, d: number): UpcomingGameWithRA => ({
       gameId, date, season: "2026-27", tipOffUtc: `${date}T23:00:00.000Z`,
       homeTeam: { id: 1, name: "Celtics", abbreviation: "BOS", city: "Boston" }, awayTeam: POR,
-      homeFatigueScore: 0, awayFatigueScore: d, restAdvantageDifferential: d, predictedAdvantageAbbreviation: "BOS", projectedFatigue: true,
+      homeFatigueScore: 0, awayFatigueScore: d, restAdvantageDifferential: d, predictedAdvantageAbbreviation: "BOS", neutralCity: null, projectedFatigue: true,
     })
     await mock(page, {
       dates: [{ date: "2026-10-20", gameCount: 1, clearHomeRested: 0, measuredGames: 1 }],

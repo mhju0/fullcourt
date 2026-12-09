@@ -1,10 +1,10 @@
-import { gapRangeByKey, isCalledSide } from "@/lib/rest-advantage-evidence"
-import type { RestAdvantage } from "@/types"
+import { gapRangeByKey, isCalledSide, winPct } from "@/lib/rest-advantage-evidence"
+import type { RestAdvantage, ThresholdBucket } from "@/types"
 
 // ─── Rest edge size ──────────────────────────────────────────────
 //
-// Moved from `src/components/matchup-parts.tsx`, which re-exports it, so server code (the date
-// index's clear-gap counts) and the board read one definition without importing a client module.
+// One definition for server code (the date index's clear-gap counts) and every screen, outside
+// any client module.
 
 /**
  * Where the rested home team's record steps up. Over every called game since 1985-86 it won about
@@ -32,4 +32,29 @@ export function restEdgeSize(
   if (gap >= LARGE_REST_EDGE_THRESHOLD) return "large"
   if (gap >= MEDIUM_REST_EDGE_THRESHOLD) return "medium"
   return null
+}
+
+// Moved unchanged from `src/components/matchup-parts.tsx` when its last screen (Team) was rebuilt.
+
+/**
+ * Each size's record, from the backtest's cumulative buckets: large is the 5+ bucket as shipped,
+ * medium is the 3+ bucket less the 5+ one. Null for a size whose buckets are missing or empty.
+ */
+export function restEdgeRates(
+  thresholds: readonly ThresholdBucket[]
+): Record<RestEdgeSize, { games: number; winPct: number } | null> {
+  const at = (threshold: number) => thresholds.find((t) => t.threshold === threshold)
+  const medium = at(MEDIUM_REST_EDGE_THRESHOLD)
+  const large = at(LARGE_REST_EDGE_THRESHOLD)
+  const rate = (games: number, wins: number) => (games > 0 ? { games, winPct: winPct(wins, games) } : null)
+  return {
+    medium: medium && large ? rate(medium.games - large.games, medium.restedTeamWins - large.restedTeamWins) : null,
+    large: large ? rate(large.games, large.restedTeamWins) : null,
+  }
+}
+
+/** Each size's name, as the old board's badge printed it. */
+export const REST_EDGE_LABEL: Record<RestEdgeSize, string> = {
+  medium: "MEDIUM REST EDGE",
+  large: "LARGE REST EDGE",
 }

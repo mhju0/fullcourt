@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { initSlate, slateReducer } from "@/lib/game-slate-machine";
 import { buildGameStoryline } from "@/lib/game-storyline";
 import { SlateChecked } from "@/components/nights/how-dialog";
-import { UpcomingGaps, upcomingShown } from "@/components/nights/upcoming-gaps";
+import { UpcomingGaps, upcomingMark, upcomingShown } from "@/components/nights/upcoming-gaps";
 import type { GameResponse, UpcomingGameWithRA } from "@/types";
 
 const { upcoming } = vi.hoisted(() => ({ upcoming: [] as UpcomingGameWithRA[] }));
@@ -41,7 +41,7 @@ describe("Games authoritative refresh regressions", () => {
 
 describe("Big gaps coming up: clock filtering", () => {
   const now = Date.parse("2026-10-20T20:00:00Z");
-  const candidate = (id: number, tipOffUtc: string | null, date = "2026-10-21") => ({ gameId: id, date, season: "2026-27", tipOffUtc, homeTeam: { id, abbreviation: `H${id}`, name: "Home", city: `Home${id}` }, awayTeam: { id: id + 10, abbreviation: `A${id}`, name: "Away", city: `Away${id}` }, homeFatigueScore: 0, awayFatigueScore: id, restAdvantageDifferential: 10 - id, predictedAdvantageAbbreviation: `H${id}`, projectedFatigue: true });
+  const candidate = (id: number, tipOffUtc: string | null, date = "2026-10-21") => ({ gameId: id, date, season: "2026-27", tipOffUtc, homeTeam: { id, abbreviation: `H${id}`, name: "Home", city: `Home${id}` }, awayTeam: { id: id + 10, abbreviation: `A${id}`, name: "Away", city: `Away${id}` }, homeFatigueScore: 0, awayFatigueScore: id, restAdvantageDifferential: 10 - id, predictedAdvantageAbbreviation: `H${id}`, neutralCity: null as string | null, projectedFatigue: true });
   it("removes a tipped candidate and fills its slot from the remaining ranked games", () => {
     const games = [candidate(1, "2026-10-20T20:00:00Z", "2026-10-20"), candidate(2, "2026-10-21T20:00:00Z"), candidate(3, "2026-10-21T21:00:00Z"), candidate(4, "2026-10-21T22:00:00Z")];
     expect(upcomingShown(games, now, null).map((g) => g.gameId)).toEqual([2, 3, 4]);
@@ -52,6 +52,13 @@ describe("Big gaps coming up: clock filtering", () => {
   });
   it("leaves out the night already on screen and any gap under 5", () => {
     expect(upcomingShown([candidate(2, null, "2026-10-20"), candidate(7, null)], now, "2026-10-20")).toEqual([]);
+  });
+  it("marks only the board's large edge, so a neutral site or a rested visitor never shows", () => {
+    const neutral = { ...candidate(2, null), neutralCity: "Mexico City" };
+    const visitor = { ...candidate(3, null), predictedAdvantageAbbreviation: "A3" };
+    expect(upcomingShown([neutral, visitor, candidate(4, null)], now, null).map((g) => g.gameId)).toEqual([4]);
+    expect(upcomingMark(candidate(4, null))).toBe("large");
+    expect(upcomingMark(neutral)).toBeNull();
   });
   it("draws each one as a called, large, home gap", () => {
     vi.useFakeTimers();

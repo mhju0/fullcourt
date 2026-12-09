@@ -19,7 +19,7 @@ export default function NotFound() {
         <Link className="fc-btn" href="/">
           Tonight&apos;s games
         </Link>
-        <Link className="fc-btn" href="/games/team">
+        <Link className="fc-btn" href="/teams">
           Teams
         </Link>
       </div>

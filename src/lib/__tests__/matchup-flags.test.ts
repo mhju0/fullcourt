@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inlineFlags, teamGameFlags } from "@/components/matchup-parts";
+import { inlineFlags, teamGameFlags } from "@/lib/matchup-flags";
 import type { GameResponse } from "@/types";
 
 /** The board's strip width and inline cap (`matchup-table.tsx`). */

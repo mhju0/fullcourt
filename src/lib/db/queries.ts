@@ -1292,6 +1292,7 @@ export async function getUpcomingGamesWithRA(
     awayFatigueScore: r.awayFatigueScore !== null ? parseFloat(String(r.awayFatigueScore)) : null,
     restAdvantageDifferential: parseFloat(String(r.differential)),
     predictedAdvantageAbbreviation: r.predictedTeamAbbreviation,
+    neutralCity: r.neutralSite ? r.neutralVenueCity : null,
     projectedFatigue: isProjectedFatigue(String(r.date), firstUnplayed),
   }));
 }

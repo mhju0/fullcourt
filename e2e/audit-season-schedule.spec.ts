@@ -106,9 +106,9 @@ for (const count of [1200, 1230]) {
     else await expect(missing).toHaveCount(0);
     await expect(page.getByText("This season’s schedule is not finished.", { exact: false })).toHaveCount(0);
     const teamLink = page.getByRole("link", { name: "View Boston Celtics games in 2026-27", exact: true });
-    await expect(teamLink).toHaveAttribute("href", "/games/team?season=2026-27&team=BOS");
+    await expect(teamLink).toHaveAttribute("href", "/teams?season=2026-27&team=BOS");
     await page.getByText("Show full breakdown", { exact: true }).click();
     await expect(teamLink).toHaveCount(2);
-    await expect(teamLink.nth(1)).toHaveAttribute("href", "/games/team?season=2026-27&team=BOS");
+    await expect(teamLink.nth(1)).toHaveAttribute("href", "/teams?season=2026-27&team=BOS");
   });
 }

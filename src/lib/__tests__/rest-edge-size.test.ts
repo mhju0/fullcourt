@@ -5,7 +5,7 @@ import {
   REST_EDGE_LABEL,
   restEdgeRates,
   restEdgeSize,
-} from "@/components/matchup-parts";
+} from "@/lib/rest-edge";
 import { BACKTEST_THRESHOLDS, classifyRestAdvantage } from "@/lib/rest-advantage-evidence";
 
 /**
