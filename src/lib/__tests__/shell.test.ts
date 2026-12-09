@@ -15,8 +15,7 @@ describe("the five tabs", () => {
       ["/game", "tonight"],
       ["/teams", "teams"],
       ["/league", "league"],
-      ["/analysis", "history"],
-      ["/home-court", "history"],
+      ["/history", "history"],
       ["/explore", "studies"],
       ["/shooting", "studies"],
       ["/shot-quality", "studies"],
@@ -74,7 +73,7 @@ describe("Find", () => {
       "/",
       "/teams",
       "/league",
-      "/analysis",
+      "/history",
       "/explore",
       "/shooting",
     ]);

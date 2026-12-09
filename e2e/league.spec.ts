@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 
-import type { SeasonReportResponse } from "../src/lib/season-report"
+import { buildSeasonReport, type SeasonReportResponse } from "../src/lib/season-report"
 import { open, sidewaysOverflow, smallTargets, type Theme } from "./fixtures/shell"
 
 /**
@@ -193,6 +193,21 @@ test.describe("publication", () => {
     fail = false
     await soFar(page).getByRole("button", { name: "Try again" }).click()
     await expect(soFar(page).locator("[data-fc-rate]").first()).toBeVisible({ timeout: 60_000 })
+  })
+})
+
+test.describe("early season", () => {
+  test("the season so far shows its home baseline without the historical API or rested-home games", async ({ page }) => {
+    const report = { ...buildSeasonReport("2025-26", []), basis: "played", scheduledGames: 1230,
+      completedGames: 10, latestFinalDate: "2025-10-24", seasonComplete: false,
+      homeRate: { games: 10, homeWins: 7, winPct: 70 } }
+    await page.route("**/api/season-report?*", route => route.fulfill({ json: { data: report, error: null } }))
+    await page.route("**/api/analysis*", route => route.fulfill({ status: 503, json: { data: null, error: "Unavailable" } }))
+    await page.goto("/league?season=2025-26")
+    const result = page.locator("section#so-far")
+    await expect(result).toContainText("Any home team won 70 of 100 (7 of 10)", { timeout: 60_000 })
+    await expect(result).toContainText("No home team has had more rest yet.")
+    await expect(result.locator("[data-fc-rate]")).toHaveCount(1)
   })
 })
 

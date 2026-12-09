@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 };
 
 const STUDIES = [
-  { href: "/home-court", title: "Home-court Advantage", question: "Are home teams winning less often?", action: "See the season history", category: "Rest and fatigue" },
+  { href: "/history#home-court", title: "Home-court Advantage", question: "Are home teams winning less often?", action: "See the season history", category: "Rest and fatigue" },
   { href: "/shooting", title: "Player Shooting by Rest", question: "Do players shoot differently with more rest?", action: "Compare shooting splits", category: "Rest and fatigue" },
   { href: "/playoffs", title: "Playoff Rest", question: "How does prior-round workload relate to a series?", action: "Compare playoff workload", category: "Rest and fatigue", mobileQuestion: "Prior-round workload and series outcomes." },
   { href: "/availability", title: "Availability Cost", question: "What do historical absences tell us?", action: "Examine availability", category: "Other studies" },
   { href: "/shot-quality", title: "Expected Shot Value", question: "How does expected efficiency vary around the court?", action: "View the shot map", category: "Other studies", mobileQuestion: "Expected efficiency across the court." },
   { href: "/officiating", title: "Officiating", question: "What did the NBA identify in close-game endings?", action: "Browse reviewed games", category: "Other studies", mobileQuestion: "NBA reviews of close-game endings." },
-  { href: "/analysis", title: "Model Results", question: "How does the rest model compare with history?", action: "See historical results", category: "Rest and fatigue", mobileQuestion: "Model results and venue baselines." },
+  { href: "/history", title: "Does rest matter?", question: "How often has the more rested team won?", action: "See the record since 1985-86", category: "Rest and fatigue", mobileQuestion: "The record, read against home court." },
 ];
 
 const RESEARCH = [

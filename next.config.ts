@@ -61,6 +61,9 @@ const nextConfig: NextConfig = {
       // `/season?season=2024-25` lands on `/league?season=2024-25#so-far` (league.spec checks it).
       { source: "/schedule", destination: "/league", permanent: false },
       { source: "/season", destination: "/league#so-far", permanent: false },
+      // Does rest matter? (ADR 0017). Any query rides along; home court is a section of it.
+      { source: "/analysis", destination: "/history", permanent: false },
+      { source: "/home-court", destination: "/history#home-court", permanent: false },
     ];
   },
   async headers() {

@@ -149,8 +149,8 @@ export default async function DataStatusPage() {
           refresh="Not recorded."
         />
         <StatusCard
-          title="Model Results"
-          href="/analysis"
+          title="Does rest matter?"
+          href="/history"
           coverage={analysis ? `${analysis.games.toLocaleString()} final regular-season games with fatigue evidence, neutral sites included` : "Unavailable"}
           through={analysis?.latestEvidenceDate ?? "Unknown"}
           refresh="Not recorded."

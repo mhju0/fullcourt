@@ -25,7 +25,7 @@ describe("route transitions", () => {
     expect(h.transitions.isLeaving("/games")).toBe(true)
     // The destination must not read itself as being left.
     expect(h.transitions.isLeaving("/season")).toBe(false)
-    h.transitions.committed("/analysis")
+    h.transitions.committed("/history")
     expect(h.transitions.isLeaving("/games")).toBe(true)
     h.transitions.committed("/season")
     expect(h.transitions.isLeaving("/games")).toBe(false)
@@ -62,7 +62,7 @@ describe("route transitions", () => {
     const settled = vi.fn()
     const finished = h.updates[0]().then(settled)
     expect(h.router.push).toHaveBeenCalledWith("/season?year=2025-26")
-    h.transitions.committed("/analysis")
+    h.transitions.committed("/history")
     await Promise.resolve()
     expect(settled).not.toHaveBeenCalled()
     h.transitions.committed("/season")
@@ -74,14 +74,14 @@ describe("route transitions", () => {
     const h = harness()
     h.navigate("/season")
     const first = h.updates[0]()
-    h.navigate("/analysis")
+    h.navigate("/history")
     await first
     const settled = vi.fn()
     const second = h.updates[1]().then(settled)
     h.transitions.committed("/season")
     await Promise.resolve()
     expect(settled).not.toHaveBeenCalled()
-    h.transitions.committed("/analysis")
+    h.transitions.committed("/history")
     await second
     expect(settled).toHaveBeenCalledOnce()
   })
@@ -89,12 +89,12 @@ describe("route transitions", () => {
   it("does not push a superseded browser update invoked late", async () => {
     const h = harness()
     h.navigate("/season")
-    h.navigate("/analysis")
+    h.navigate("/history")
     await h.updates[0]()
     expect(h.router.push).not.toHaveBeenCalled()
     const latest = h.updates[1]()
-    expect(h.router.push).toHaveBeenCalledExactlyOnceWith("/analysis")
-    h.transitions.committed("/analysis")
+    expect(h.router.push).toHaveBeenCalledExactlyOnceWith("/history")
+    h.transitions.committed("/history")
     await latest
   })
 
@@ -104,7 +104,7 @@ describe("route transitions", () => {
     h.navigate("/season")
     const first = h.updates[0]()
     await vi.advanceTimersByTimeAsync(500)
-    h.navigate("/analysis")
+    h.navigate("/history")
     await first
     const settled = vi.fn()
     const second = h.updates[1]().then(settled)
@@ -114,7 +114,7 @@ describe("route transitions", () => {
     await second
     expect(settled).toHaveBeenCalledOnce()
     // The leaving flag outlives the cross-fade on purpose; the destination's commit ends it.
-    h.transitions.committed("/analysis")
+    h.transitions.committed("/history")
     expect(vi.getTimerCount()).toBe(0)
   })
 
@@ -124,7 +124,7 @@ describe("route transitions", () => {
     const first = h.updates[0]()
     h.navigate("/games#main")
     await first
-    h.navigate("/analysis")
+    h.navigate("/history")
     const second = h.updates[1]()
     h.transitions.dispose()
     await second
@@ -161,15 +161,15 @@ describe("route transitions", () => {
     process.on("unhandledRejection", unhandled)
     try {
       h.navigate("/season")
-      h.navigate("/analysis")
+      h.navigate("/history")
       reject(new DOMException("Transition superseded", "AbortError"))
       await new Promise((resolve) => setImmediate(resolve))
       expect(unhandled).not.toHaveBeenCalled()
       await h.updates[0]()
       expect(h.router.push).not.toHaveBeenCalled()
       const completed = h.updates[1]()
-      expect(h.router.push).toHaveBeenCalledExactlyOnceWith("/analysis")
-      h.transitions.committed("/analysis")
+      expect(h.router.push).toHaveBeenCalledExactlyOnceWith("/history")
+      h.transitions.committed("/history")
       await completed
     } finally {
       process.off("unhandledRejection", unhandled)

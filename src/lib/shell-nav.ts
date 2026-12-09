@@ -20,7 +20,7 @@ export const SHELL_TABS: readonly ShellTab[] = [
   { key: "tonight", href: "/", label: "Tonight", match: ["/", "/game"] },
   { key: "teams", href: "/teams", label: "Teams", match: ["/teams"] },
   { key: "league", href: "/league", label: "League", match: ["/league"] },
-  { key: "history", href: "/analysis", label: "Does rest matter?", shortLabel: "History", match: ["/analysis", "/home-court"] },
+  { key: "history", href: "/history", label: "Does rest matter?", shortLabel: "History", match: ["/history"] },
   {
     key: "studies",
     href: "/explore",
@@ -79,8 +79,7 @@ export const FIND_PAGES: readonly FindPage[] = [
   { href: "/", label: "Tonight", keywords: "games night slate schedule today tonight date picker" },
   { href: "/teams", label: "Teams", keywords: "team season calendar games by team schedule" },
   { href: "/league", label: "League", keywords: "schedule edge friendliest toughest travel miles time zones worth season report so far" },
-  { href: "/analysis", label: "Does rest matter?", keywords: "history evidence model results analysis" },
-  { href: "/home-court", label: "Home court over time", keywords: "home court advantage home win rate history" },
+  { href: "/history", label: "Does rest matter?", keywords: "history evidence model results analysis home court advantage home win rate over time" },
   { href: "/explore", label: "Studies", keywords: "research explore" },
   { href: "/shooting", label: "Shooting by rest", keywords: "players shooting efg" },
   { href: "/shot-quality", label: "Shot value", keywords: "shot quality court map expected" },
@@ -98,17 +97,16 @@ export const FIND_PAGES: readonly FindPage[] = [
 export const PRODUCT_ROUTES: readonly string[] = [
   "/",
   "/league",
-  "/home-court",
+  "/history",
   "/shooting",
   "/playoffs",
-  "/analysis",
   "/availability",
   "/officiating",
   "/shot-quality",
 ];
 
 /** The pages Find shows before anything is typed. */
-export const FIND_START_PAGES: readonly string[] = ["/", "/teams", "/league", "/analysis", "/explore", "/shooting"];
+export const FIND_START_PAGES: readonly string[] = ["/", "/teams", "/league", "/history", "/explore", "/shooting"];
 
 /** A team's page, in one season when it is given. */
 export function teamHref(abbreviation: string, season?: string): string {

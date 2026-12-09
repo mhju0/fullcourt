@@ -60,9 +60,8 @@ function resolve(spec: string): string | null {
  *
  * So: follow an import only when the page renders that component as JSX, and always follow a
  * dynamic `import("@/…")`, since that is the payload of a `lazyContent` wrapper and is exactly
- * what does get rendered. `/analysis` is two hops from its heading this way — page →
- * `analysis-lazy` → `analysis-content` — and every content-heavy page in this app is code-split
- * the same way.
+ * what does get rendered. A lazy page is two hops from its heading this way (page → its `-lazy`
+ * wrapper → its content), and the older content-heavy pages are code-split the same way.
  */
 function renders(file: string, pattern: RegExp, depth = 4, seen = new Set<string>()): boolean {
   if (depth === 0 || seen.has(file) || !existsSync(file)) return false;
@@ -96,6 +95,7 @@ const NO_PAGE_HEADER = new Map([
   ["/game", "Game (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/teams", "Team (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/league", "League (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/history", "Does rest matter? (ADR 0017): its answer line is the heading, on the 2.0 scale"],
 ]);
 
 /** Routes that are real pages but deliberately take no tab. */

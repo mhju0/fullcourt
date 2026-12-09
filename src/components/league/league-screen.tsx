@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useMemo, useRef, type ReactNode } from "react"
+import { useMemo, useRef, type ReactNode } from "react"
 import useSWR from "swr"
 
 import { MissingValue, OfBars } from "@/components/nights/game-parts"
@@ -9,6 +9,7 @@ import { HowThisWorks } from "@/components/nights/how-dialog"
 import { Tri } from "@/components/nights/strip"
 import { OverviewSvg } from "@/components/team/overview-svg"
 import { MessageCard } from "@/components/ui/message-card"
+import { useHashTarget } from "@/hooks/useHashTarget"
 import { usePageQuery, useSeasonUrl } from "@/hooks/useSeasonUrl"
 import { apiFetcher, errMsg } from "@/lib/fetcher"
 import {
@@ -50,21 +51,6 @@ function ordinal(n: number): string {
 
 function dayLabel(date: string, weekday = true): string {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: weekday ? "short" : undefined, month: "short", day: "numeric" })
-}
-
-/** Scrolls to the address's hash once its target has rendered: League's sections arrive after their data. */
-function useHashTarget(ready: boolean, key: string) {
-  const done = useRef<string | null>(null)
-  useEffect(() => {
-    if (!ready) return
-    const hash = window.location.hash.slice(1)
-    if (!hash || done.current === `${key}#${hash}`) return
-    const el = document.getElementById(hash)
-    if (!el) return
-    done.current = `${key}#${hash}`
-    el.scrollIntoView({ block: "start" })
-    if (el.tabIndex >= 0 || el.hasAttribute("tabindex")) el.focus({ preventScroll: true })
-  }, [ready, key])
 }
 
 // ─── The season picker ───────────────────────────────────────────
