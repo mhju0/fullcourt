@@ -15,7 +15,7 @@ test.describe("Install surface", () => {
     expect(res.status()).toBe(200);
     const body = (await res.json()) as { display: string; start_url: string };
     expect(body.display).toBe("standalone");
-    expect(body.start_url).toBe("/games");
+    expect(body.start_url).toBe("/");
   });
 
   test("the apple touch icon is a real PNG, not a screenshot fallback", async ({ request }) => {
