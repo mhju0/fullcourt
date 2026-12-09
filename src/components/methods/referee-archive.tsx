@@ -23,6 +23,7 @@ export function RefereeArchive({ hub = false }: { hub?: boolean }) {
   return <section id={hub ? "referees" : "archive"} aria-labelledby="referee-archive-title">
     <h2 id="referee-archive-title">Referee research archive</h2>
     <p>Across {timing.gamesCovered.toLocaleString("en-US")} regular-season games from <span className="fc-nb">{timing.firstSeason}</span> through <span className="fc-nb">{timing.lastSeason}</span>, the analysis compares timing and home-away differences. The play-by-play credits whole crews, so these records cannot establish an official’s bias.</p>
+    <p>Every game credits all three officials because the play-by-play does not identify who made each call. None of this is a fairness claim.</p>
     <div className="fc-stbl" tabIndex={0} role="region" aria-label="Archived referee checks and chance expectations, scrolls sideways">
       <table>
         <caption>Officials who stood out in each check, out of {timing.eligibleOfficials}</caption>
@@ -38,6 +39,7 @@ export function RefereeArchive({ hub = false }: { hub?: boolean }) {
       </table>
     </div>
     <p className="fc-caveat">Late-game variation does not exceed the chance expectation. The test cannot determine whether officials collectively pass up calls or whether any individual call was correct. These figures cannot isolate an individual’s contribution.</p>
+    <p>For shooting and personal fouls, more officials crossed the home-away threshold than expected by chance. The figures describe crews and games, and crew assignment and team behaviour limit what can be attributed to an individual.</p>
     <p className="fc-link-row">
       {hub ? <Link href="/behind-the-data/referees#archive" className="fc-textlink">Read the archived referee methods</Link> : null}
       <Link href="/officiating" className="fc-textlink">Close-game officiating reviews</Link>

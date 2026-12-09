@@ -79,7 +79,7 @@ export function HowItWasBuilt() {
         <Chapter index={0}>
           <p className={styles.lead}>“They looked tired” is easy to say after a loss. Checking that idea requires schedules, results and a fair comparison group.</p>
           <p className={styles.text}>FullCourt brings those records together so a fan can inspect the conditions and see how much the historical pattern actually supports.</p>
-          <p className={styles.note}><strong className="mono">Scope</strong>This is a research application. Its comparisons do not isolate what rest caused, and its fatigue score is not a complete forecast of a winner.</p>
+          <p className={styles.note}><strong className="mono">Scope</strong>{" "}This is a research application. Its comparisons do not isolate what rest caused, and its fatigue score is not a complete forecast of a winner.</p>
           <div className={styles.actions}><Link className="build-action" href="/">Inspect a game</Link><a className="build-action" href="#about-purpose">About the project</a><a className="build-action" href="https://github.com/mhju0/fullcourt">Source repository ↗</a></div>
         </Chapter>
         <Chapter index={1}>
@@ -105,7 +105,7 @@ export function HowItWasBuilt() {
           <ul className={styles.grid3}>
             {checks.map((check) => <li key={check.title} className={styles.card}><h4>{check.title}</h4><p>{check.text}</p></li>)}
           </ul>
-          <p className={styles.note}><strong className="mono">Not enough alone</strong>Passing automated tests is only part of verification: visible claims still need to match the source records.</p>
+          <p className={styles.note}><strong className="mono">Not enough alone</strong>{" "}Passing automated tests is only part of verification: visible claims still need to match the source records.</p>
           <a className={styles.link} href={`${repo}/docs/TESTING_AND_CICD.md`}>Verification workflow ↗</a>
         </Chapter>
         <Chapter index={4}>
@@ -120,7 +120,7 @@ export function HowItWasBuilt() {
             {limits.map((item) => <li key={item.subject}><strong>{item.subject}</strong><span>{item.limit}</span></li>)}
           </ul>
           <p className={styles.text}>FullCourt keeps those limits beside the findings and preserves tests that did not support a clear effect.</p>
-          <p className={styles.note}><strong className="mono">Next check</strong>Observation: can a first-time visitor find a game, interpret a comparison and locate its source without help?</p>
+          <p className={styles.note}><strong className="mono">Next check</strong>{" "}Observation: can a first-time visitor find a game, interpret a comparison and locate its source without help?</p>
           <Link className={styles.link} href="/behind-the-data">Read the evidence and limits →</Link>
         </Chapter>
     </div>

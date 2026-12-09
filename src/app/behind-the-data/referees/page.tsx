@@ -53,6 +53,9 @@ const CHANCE_TYPE_CELLS = Math.round(TYPE_CELLS / 20);
 const timing = timingData as RefereeTiming;
 const legends = legendsData as RefereeLegends;
 const floor = legends.noiseFloor;
+const { legend, makeupCalls, sameOfficialOtherPairs } = legends;
+const aboveExpected = sameOfficialOtherPairs.filter((pair) => pair.playerWon).length;
+const belowExpected = sameOfficialOtherPairs.length - aboveExpected;
 
 export default function RefereeMethodPage() {
   return (
@@ -150,6 +153,10 @@ shown  official has ${MIN_GAMES}+ games`}
         </Note>
       </Section>
 
+      <Section label="READING THE ARCHIVED SAMPLE" title="How to read a season in the archive" disclosure>
+        <Prose>The archive’s “since” field is the first season observed in the data, not a hire date. The archive starts at <span className="fc-nb">{style.firstSeason}</span>.</Prose>
+      </Section>
+
       <Section label="THE TEST THAT CARRIES THE VERDICT" title="Comparing officials with random assignments" disclosure>
         <Prose>
           Some officials will always clear a bar, so counting them proves nothing. The verdict
@@ -211,11 +218,24 @@ verdict   how often the null spread
           pairs). The famous pair is less extreme than that. The chance counts are the number of
           pairs times each cutoff.
         </Prose>
+        <Prose>
+          The most discussed pair had a record of {legend.wins}–{legend.losses} with {legend.expectedWins.toFixed(2)} wins expected (p = {legend.p}). Across {floor.pairsTested} pairs, chance alone puts the smallest p-value at about {floor.mostExtremePFromNoise}.
+        </Prose>
+        <Prose>
+          Among the other highlighted pairs with the same official, {aboveExpected} finished above their expected wins and {belowExpected} below. Comparing many pairs produces both positive and negative extremes. The table shows how many pairs crossed each cutoff alongside how many chance would put there.
+        </Prose>
         <Note>
           These are rough references, not a significance test. They assume independent pairs,
           and these pairs share games and players. One-sided and two-sided p-values also differ;
           the sweep is <strong>two-sided</strong>, so every pair is quoted two-sided too.
         </Note>
+      </Section>
+
+      <Section label="MAKE-UP CALLS" title="What the next foul shows" disclosure>
+        <Prose>
+          After a defensive foul, the next call switched teams {(makeupCalls.afterDefensiveFoul * 100).toFixed(1)}% of the time. After an offensive foul it switched {(makeupCalls.afterOffensiveFoul * 100).toFixed(1)}% of the time, below the shuffled chance benchmark of {(makeupCalls.shuffledNull * 100).toFixed(1)}%. The study used {makeupCalls.pairs.toLocaleString()} consecutive foul pairs.
+        </Prose>
+        <Note>The reversal after offensive fouls is consistent with possession changes. It weakens the simple make-up-call explanation but cannot rule out individual make-up calls.</Note>
       </Section>
 
       <Section label="FIXED BEFORE ANYTHING WAS RUN" title="Preregistered questions and decision rules" disclosure>

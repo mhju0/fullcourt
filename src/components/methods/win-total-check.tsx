@@ -43,7 +43,7 @@ export function WinTotalCheck() {
           The correlation between net edge games and finishing over the line is
           r&nbsp;=&nbsp;{signedNumber(benchmark.correlation.r, 4)} across{" "}
           {benchmark.correlation.n} team-seasons. The archive does not show a consistent
-          relationship between net edge and beating the line. The test does not establish that the line accounts for the schedule in full.
+          relationship between net edge and beating the line. That does not prove the market prices the schedule fully, or rule out every betting strategy.
         </Prose>
         <Note>
           Lines from the {benchmark.source}, {benchmark.firstSeason} through{" "}

@@ -27,7 +27,7 @@ export function PrivacyNotice() {
       </section>
       <section className={styles.chapter} aria-labelledby="privacy-use">
         <div className={styles.heading}><h3 id="privacy-use">What the figures are for</h3></div>
-        <p className={styles.text}>FullCourt publishes historical research about rest and scheduling. Its rates describe past games.</p>
+        <p className={styles.text}>FullCourt publishes historical research about rest and scheduling. Its rates describe past games. They are not betting advice.</p>
         <p className={styles.text}>FullCourt is an independent project. It is not affiliated with or endorsed by the NBA or its teams. Team names and logos belong to their owners.</p>
       </section>
       <section className={styles.chapter} aria-labelledby="privacy-contact">
