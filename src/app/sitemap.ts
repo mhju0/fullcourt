@@ -14,7 +14,7 @@ const SURFACES = [
   "/shooting",
   "/playoffs",
   "/availability",
-  "/shot-quality",
+  "/shot-value",
   "/officiating",
   "/about",
   "/how-it-was-built",

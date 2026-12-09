@@ -25,7 +25,7 @@ export const SHELL_TABS: readonly ShellTab[] = [
     key: "studies",
     href: "/studies",
     label: "Studies",
-    match: ["/studies", "/shooting", "/shot-quality", "/playoffs", "/availability", "/officiating", "/referees"],
+    match: ["/studies", "/shooting", "/shot-value", "/shot-quality", "/playoffs", "/availability", "/officiating", "/referees"],
   },
 ];
 
@@ -82,7 +82,7 @@ export const FIND_PAGES: readonly FindPage[] = [
   { href: "/history", label: "Does rest matter?", keywords: "history evidence model results analysis home court advantage home win rate over time" },
   { href: "/studies", label: "Studies", keywords: "research explore more studies" },
   { href: "/shooting", label: "Shooting by rest", keywords: "players shooting efg" },
-  { href: "/shot-quality", label: "Shot value", keywords: "shot quality court map expected" },
+  { href: "/shot-value", label: "Shot value", keywords: "shot quality court map expected" },
   { href: "/playoffs", label: "Playoffs", keywords: "playoff series rest" },
   { href: "/availability", label: "Absences", keywords: "injuries best player out availability" },
   { href: "/officiating", label: "Officiating", keywords: "referees l2m last two minute calls" },
@@ -102,7 +102,7 @@ export const PRODUCT_ROUTES: readonly string[] = [
   "/playoffs",
   "/availability",
   "/officiating",
-  "/shot-quality",
+  "/shot-value",
 ];
 
 /** The pages Find shows before anything is typed. */

@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
       { source: "/home-court", destination: "/history#home-court", permanent: false },
       // More studies (ADR 0017, D-173).
       { source: "/explore", destination: "/studies", permanent: false },
+      { source: "/shot-quality", destination: "/shot-value", permanent: false },
     ];
   },
   async headers() {

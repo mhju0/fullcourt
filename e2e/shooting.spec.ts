@@ -57,7 +57,7 @@ test.describe("More studies", () => {
     const tiles = page.locator(".fc-tile")
     await expect(tiles).toHaveCount(5)
     const hrefs = await tiles.evaluateAll((els) => els.map((el) => el.getAttribute("href")))
-    expect(hrefs).toEqual(["/shooting", "/playoffs", "/availability", "/shot-quality", "/officiating"])
+    expect(hrefs).toEqual(["/shooting", "/playoffs", "/availability", "/shot-value", "/officiating"])
     for (const tile of await tiles.all()) {
       await expect(tile.getByRole("heading", { level: 2 })).toHaveText(/\?$/)
       await expect(tile.locator(".fc-n")).not.toBeEmpty()

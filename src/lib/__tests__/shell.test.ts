@@ -19,6 +19,7 @@ describe("the five tabs", () => {
       ["/studies", "studies"],
       ["/explore", undefined],
       ["/shooting", "studies"],
+      ["/shot-value", "studies"],
       ["/shot-quality", "studies"],
       ["/officiating", "studies"],
       ["/behind-the-data", undefined],

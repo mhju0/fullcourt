@@ -164,7 +164,7 @@ export default async function DataStatusPage() {
         />
         <StatusCard
           title="Expected Shot Value"
-          href="/shot-quality"
+          href="/shot-value"
           coverage={currentShots ? `${currentShots.source.gameIds.length} observed games · ${currentShots.source.shotCount.toLocaleString()} source attempts` : shotSeason ? `League court surfaces through ${shotSeason}` : "Unavailable"}
           through={currentShots?.source.lastGameDate ?? shotSeason ?? "Unknown"}
           refresh={currentShots ? `Snapshot generated ${formatEasternTimestamp(currentShots.generatedAt) ?? "Not recorded"}. Latest check: ${shotStatus}.` : `Historical refresh not recorded. Latest current-season check: ${shotStatus}.`}

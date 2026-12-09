@@ -54,7 +54,7 @@ export const BEHIND_THE_DATA_SECTIONS = [
     href: "/behind-the-data/shot-value",
     label: "EXPECTED SHOT VALUE",
     title: "Expected Shot Value",
-    surfaceHrefs: ["/shot-quality"],
+    surfaceHrefs: ["/shot-value"],
   },
   {
     href: "/behind-the-data/availability",
@@ -111,6 +111,6 @@ export const RELATED_SURFACE_LABELS = {
   "/playoffs": "View Playoff Rest",
   "/shooting": "Compare Player Shooting by Rest",
   "/availability": "View Availability Cost",
-  "/shot-quality": "View Expected Shot Value",
+  "/shot-value": "View Shot value",
   "/officiating": "Browse Officiating",
 } satisfies Record<DocumentedSurfaceHref, string>;

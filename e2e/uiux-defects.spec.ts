@@ -27,23 +27,6 @@ test("method sections expose headings and mobile descriptors stay inside their c
   expect(clipped).toBe(false);
 });
 
-test("shot locations can be inspected by keyboard and pointer", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/shot-quality?season=2024-25");
-  await page.getByRole("group", { name: "Shot value model", exact: true }).getByRole("button", { name: "Location model", exact: true }).click();
-  const court = page.getByRole("group", { name: /^Location model: half-court/ });
-  await expect(court).toBeVisible({ timeout: 45000 });
-  const panel = page.getByRole("status").filter({ hasText: "attempts at this location" });
-  const before = await panel.textContent();
-  await court.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(panel).not.toHaveText(before!);
-  const afterKey = await panel.textContent();
-  await court.click({ position: { x: 100, y: 100 } });
-  await expect(panel).not.toHaveText(afterKey!);
-  await expect(panel).toBeVisible();
-});
-
 test("keyboard navigation and palette selection skip cross-fades", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {

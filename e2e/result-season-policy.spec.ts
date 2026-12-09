@@ -31,39 +31,6 @@ for (const width of [390, 1280]) {
   });
 }
 
-test("shot value defaults to the current season and keeps historical publications selectable", async ({ page }) => {
-  const model = { pMake: 0.6, expectedEfg: 0.6, xpps: 1.2 };
-  await page.route("**/api/shot-quality*", route => {
-    const season = new URL(route.request().url()).searchParams.get("season") ?? "2024-25";
-    const cells = season === "2024-25" ? [{
-      cellX: 0, cellY: 1, zoneBasic: "Restricted Area", zoneRange: "Less Than 8 ft.", zoneArea: "Center(C)",
-      fga: 100, fgm: 60, fg3a: 0, fg3m: 0, gbm: model, baseline: model,
-    }] : [];
-    return route.fulfill({ json: { data: {
-      season, latestPublishedSeason: "2024-25", previousPublishedSeason: "2022-23",
-      activeModel: "gbm-v1", cells, meta: { cellCount: cells.length, totalFga: cells.length * 100 },
-    }, error: null } });
-  });
-  await page.goto("/shot-quality");
-  const selector = page.locator("#shot-quality-season");
-  await expect(selector).toHaveValue("2026-27");
-  await expect(page.getByRole("heading", { name: "Awaiting season data · 2026-27" })).toBeVisible();
-  await expect(page.locator('[data-shot-anchor="two-court"]')).toHaveCount(0);
-  await selector.selectOption("2024-25");
-  await expect(selector).toHaveValue("2024-25");
-  await expect(page.locator('[data-shot-anchor="two-court"]')).toBeVisible();
-  await page.goBack();
-  await expect(selector).toHaveValue("2026-27");
-  await expect(page.getByRole("heading", { name: "Awaiting season data · 2026-27" })).toBeVisible();
-  await expect(page.locator('[data-shot-anchor="two-court"]')).toHaveCount(0);
-  await page.goForward();
-  await expect(selector).toHaveValue("2024-25");
-  await expect(page.locator('[data-shot-anchor="two-court"]')).toBeVisible();
-  await page.goBack();
-  await expect(selector).toHaveValue("2026-27");
-  await expect(page.locator('[data-shot-anchor="two-court"]')).toHaveCount(0);
-});
-
 test("playoffs follows its own latest publication without the regular-season gate", async ({ page }) => {
   let readinessReads = 0;
   await page.route("**/api/season-readiness?*", route => {

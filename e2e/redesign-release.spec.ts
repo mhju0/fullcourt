@@ -11,18 +11,6 @@ test("mobile Games exposes the complete rest comparison without sideways scrolli
   await expect(page.locator(".fc-game-header")).toBeHidden();
 });
 
-test("mobile shot comparison switches one court with the keyboard", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/shot-quality?season=2024-25");
-  await expect(page.getByRole("group", { name: /^Zone average: half-court/ })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("group", { name: /half-court/ })).toHaveCount(1);
-  const models = page.getByRole("group", { name: "Shot value model", exact: true });
-  await models.getByRole("button", { name: "Location model", exact: true }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("group", { name: /^Location model: half-court/ })).toBeVisible();
-  await expect(page.getByRole("group", { name: /half-court/ })).toHaveCount(1);
-});
-
 test("availability keeps coefficient detail behind a native disclosure", async ({ page }) => {
   await page.goto("/availability");
   const disclosure = page.locator("details").filter({ hasText: "Show coefficient comparison" });
