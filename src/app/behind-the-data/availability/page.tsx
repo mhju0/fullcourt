@@ -20,7 +20,7 @@ import {
 } from "@/lib/availability-facts";
 
 export const metadata: Metadata = {
-  title: "Availability Cost · Behind the Data",
+  title: "Absences · Behind the Data",
   description:
     "How missing rotation players are identified, valued using Game Score, and included in an analysis of final margin alongside schedule terms.",
 };
@@ -46,7 +46,7 @@ export default function AvailabilityMethodPage() {
     <BehindTheDataShell
       topic="availability"
       eyebrow="BEHIND THE DATA · AVAILABILITY COST"
-      title="Availability cost"
+      title="Absences"
       description="How missing rotation players relate to final margin. Absences are known only after a game is played, so nothing here forecasts tonight's lineup."
     >
       <Section label="WHAT COUNTS AS MISSING" title="Who counts as a missing player">

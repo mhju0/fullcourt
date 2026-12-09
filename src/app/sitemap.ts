@@ -3,26 +3,21 @@ import { BEHIND_THE_DATA_SECTIONS } from "@/lib/behind-the-data-sections";
 import { SITE_URL } from "@/lib/site-url";
 
 /**
- * Every published page, once. `/referees` and `/upcoming` are redirects and are left out, as is
+ * Every published page, once. `/referees`, `/explore`, `/upcoming`, `/games`, `/schedule` and `/season` are redirects and are left out, as is
  * the dense referee archive, which is reached from its method page.
  */
 const SURFACES = [
   "/",
-  "/games",
-  "/season",
-  "/schedule",
-  "/explore",
-  "/analysis",
-  "/home-court",
+  "/league",
+  "/studies",
+  "/history",
   "/shooting",
   "/playoffs",
   "/availability",
-  "/shot-quality",
+  "/shot-value",
   "/officiating",
   "/about",
-  "/how-it-was-built",
   "/data-status",
-  "/privacy",
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

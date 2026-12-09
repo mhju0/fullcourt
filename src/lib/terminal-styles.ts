@@ -59,10 +59,10 @@ export const TYPE = {
  * - **16px on a focusable control** — the iOS input-zoom floor, and a functional value rather
  *   than a typographic one. It must stay in the class layer to be responsive; see
  *   {@link termSelectClass}.
- * - **The brand wordmark** (`nav-bar.tsx`) — sized to the 52px brand bar, not to a text role.
+ * - **The 2.0 shell** (`shell.css`, `components/shell/`) — ADR 0017's own scale, which replaces this one.
  *   Changing it is a branding decision, not a scale cleanup.
  * - **`/` (the front door)** — a full-bleed editorial surface on its own fluid `clamp()` display
- *   scale, already exempt by name from `e2e/alignment-audit.spec.ts` for the same reason.
+ *   scale.
  * - **`opengraph-image.tsx`** — a fixed 1200×630 brand asset, not a page.
  * - **`components/ui/button.tsx`** — vendored shadcn; its sizes live inside `has-data-*`
  *   variant selectors.

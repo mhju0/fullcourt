@@ -1,0 +1,90 @@
+/**
+ * Every route the shell specs walk (shell, answer-first, accessibility, layout, truths), and the
+ * checks each route is known to fail until its screen is rebuilt.
+ *
+ * The 2.0 redesign lands one screen per PR (docs/redesign/PR_PLAN.md, PRs 5 to 13). The five
+ * specs run on every route from PR 4 on; a screen that predates the redesign may still fail one,
+ * so it is listed here with the reason. A known failure is checked the other way round: the test
+ * passes while the route still fails, and fails once the route is fixed, so the entry cannot
+ * outlive its reason. Each screen's PR deletes its own entries.
+ *
+ * `src/app/__tests__/page-contract.test.ts` fails when a page exists that is not listed here.
+ */
+
+export type Check =
+  /** truths.spec: no win probability, pick, odds or betting words. */
+  | "no-forecast-words"
+  /** answer-first.spec: the h1 is whole on the first 390×844 screen. */
+  | "answer-first"
+  /** accessibility.spec: axe finds nothing serious, light theme. */
+  | "axe-light"
+  /** accessibility.spec: axe finds nothing serious, dark theme. */
+  | "axe-dark"
+  /** accessibility.spec: every control is at least 44×44 CSS px. */
+  | "targets"
+  /** accessibility.spec: at 320 px with 200% text nothing scrolls sideways. */
+  | "reflow-200"
+  /** layout.spec: no element clips its own text. */
+  | "no-clipped-text"
+  /** layout.spec: no figure, date or unit breaks across lines, at any width. */
+  | "figures-whole"
+  /** layout.spec: the same, where it breaks only at 320 px. */
+  | "figures-whole-320"
+
+export interface Route {
+  path: string
+  /** The shell tab this route sits under, or null for reference pages. */
+  tab: "Tonight" | "Teams" | "League" | "History" | "Studies" | null
+  /** Known failures, each with its reason, until the screen's own redesign PR. */
+  known?: Partial<Record<Check, string>>
+}
+
+export const ROUTES: readonly Route[] = [
+  { path: "/", tab: "Tonight" },
+  { path: "/game", tab: "Tonight" },
+  { path: "/teams", tab: "Teams" },
+  { path: "/league", tab: "League" },
+  { path: "/history", tab: "History" },
+  { path: "/studies", tab: "Studies" },
+  { path: "/shooting", tab: "Studies" },
+  { path: "/shot-value", tab: "Studies" },
+  { path: "/playoffs", tab: "Studies" },
+  { path: "/availability", tab: "Studies" },
+  { path: "/officiating", tab: "Studies" },
+  { path: "/behind-the-data", tab: null },
+  { path: "/behind-the-data/rest-advantage", tab: null },
+  { path: "/behind-the-data/schedule-edge", tab: null },
+  { path: "/behind-the-data/time-zones", tab: null },
+  { path: "/behind-the-data/player-shooting", tab: null },
+  { path: "/behind-the-data/shot-value", tab: null },
+  { path: "/behind-the-data/availability", tab: null },
+  { path: "/behind-the-data/playoffs", tab: null },
+  { path: "/behind-the-data/officiating", tab: null },
+  { path: "/behind-the-data/referees", tab: null },
+  { path: "/behind-the-data/data-and-limits", tab: null },
+  { path: "/data-status", tab: null },
+  { path: "/about", tab: null },
+]
+
+/** Routes that only redirect: walked by shell.spec for their landing tab, not by the page checks. */
+export const REDIRECTS: readonly { from: string; to: string }[] = [
+  { from: "/referees", to: "/officiating" },
+  { from: "/upcoming", to: "/" },
+  { from: "/games", to: "/" },
+  { from: "/games/team", to: "/teams" },
+  { from: "/schedule", to: "/league" },
+  { from: "/season", to: "/league#so-far" },
+  { from: "/analysis", to: "/history" },
+  { from: "/home-court", to: "/history#home-court" },
+  { from: "/explore", to: "/studies" },
+  { from: "/shot-quality", to: "/shot-value" },
+  { from: "/how-it-was-built", to: "/about#how-it-was-built" },
+  { from: "/privacy", to: "/about#privacy" },
+  { from: "/behind-the-data/playoff-predictions", to: "/behind-the-data/playoffs" },
+  { from: "/behind-the-data/referees/archive", to: "/behind-the-data/referees#archive" },
+]
+
+/** Is `check` a known failure on `route`? */
+export function knownFailure(route: Route, check: Check): string | undefined {
+  return route.known?.[check]
+}

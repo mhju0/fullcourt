@@ -27,7 +27,7 @@ export function SeasonDataGuide({
         {previousHref && previousLabel ? (
           <a className="fc-text-link inline-flex min-h-11 items-center" href={previousHref}><span><KeepTogether>{previousLabel}</KeepTogether>{"\u00a0"}→</span></a>
         ) : null}
-        <a className="fc-text-link inline-flex min-h-11 items-center" href={`/schedule?season=${season}`}>
+        <a className="fc-text-link inline-flex min-h-11 items-center" href={`/league?season=${season}`}>
           <span>View <KeepTogether>{season}</KeepTogether> schedule{"\u00a0"}→</span>
         </a>
       </div>

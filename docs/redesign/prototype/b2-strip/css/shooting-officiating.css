@@ -1,0 +1,54 @@
+/* b2-strip: filters, long lists and per-game plays for the shooting and officiating pages. Tokens only. */
+.fform { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; align-items: end; margin-top: 1rem; max-width: 56rem; }
+.fform label { display: grid; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; min-width: 0; }
+.fform select, .fform input[type="search"] { min-height: 2.75rem; font: 0.9375rem var(--sans); font-weight: 400; color: var(--ink); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 0 0.625rem; width: 100%; min-width: 0; }
+.fform select:focus-visible, .fform input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fform .fact { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.fform .btn { min-height: 2.75rem; }
+.fform .textlink { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.count { font: 0.8125rem/1.4 var(--mono); color: var(--ink-2); margin-top: 0.75rem; }
+
+.players.pl5 li { grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); scroll-margin-top: 4rem; }
+.players.pl5 .c.est b.no { font-weight: 400; color: var(--ink-2); }
+@media (max-width: 52rem) {
+  .players.pl5 li { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem 0.75rem; }
+  .players.pl5 .nm { grid-column: 1 / -1; }
+  .players.pl5 li.hdr { display: none; }
+  .players.pl5 .c::before { content: attr(data-l); display: block; font: 600 0.6875rem var(--sans); color: var(--ink-2); }
+}
+.more { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 1rem; }
+.more .btn { text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin-top: 0.875rem; max-width: 48rem; }
+.pcell { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 0.75rem 0.875rem; }
+.pcell h3 { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); line-height: 1.35; }
+.pcell b { display: block; font: 700 1.5rem/1.2 var(--mono); letter-spacing: -0.02em; margin-top: 0.25rem; }
+.pcell span { display: block; font-size: 0.8125rem; color: var(--ink-2); }
+.pcell.est { border-style: dashed; border-color: var(--rule-strong); }
+
+/* officiating */
+.otbl th a, .otbl td a { display: inline-flex; min-width: 2.75rem; align-items: center; min-height: 2.75rem; font-weight: 600; }
+.otbl td.zero { color: var(--ink-2); }
+.glist { margin-top: 0.75rem; border-top: 1px solid var(--rule); }
+.glist li { border-bottom: 1px solid var(--rule); }
+.glist a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 1rem; align-items: center; min-height: 3rem; padding: 0.5rem 0.25rem; text-decoration: none; }
+.glist a:focus-visible { outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .glist a:hover { background: var(--surface); } }
+.glist .t { font-weight: 600; }
+.glist .t small { display: block; font: 400 0.8125rem var(--mono); color: var(--ink-2); }
+.glist .tally { font: 0.8125rem var(--mono); color: var(--ink-2); text-align: right; }
+.crew { margin-top: 0.5rem; max-width: 62ch; }
+.plays { margin-top: 0.75rem; border-top: 1px solid var(--rule); max-width: 62rem; }
+.plays > li { border-bottom: 1px solid var(--rule); padding: 0.75rem 0.25rem 0.75rem 0.75rem; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.25rem 1rem; }
+.plays .when { font: 0.8125rem/1.4 var(--mono); color: var(--ink-2); }
+.plays .what { font-weight: 600; }
+.plays .verdict { margin-top: 0.25rem; max-width: 62ch; overflow-wrap: anywhere; }
+.plays .watch { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; margin-top: 0.125rem; }
+.plays li.err { box-shadow: inset 3px 0 0 var(--ink); }
+.otbl th small { font: 400 0.75rem var(--sans); color: var(--ink-2); margin-left: 0.375rem; }
+.gtag { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 600; margin-left: 0.5rem; white-space: nowrap; }
+.gtag svg { width: 0.75rem; height: 0.75rem; flex: none; }
+.gtag .k-solid { fill: var(--ink); } .gtag .k-hollow { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.gtag.ok { color: var(--ink-2); font-weight: 500; }
+@media (max-width: 30rem) { .plays > li { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .glist a, .more .btn { transition: none; } }
+.stbl { position: relative; }

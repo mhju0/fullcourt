@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { createServer, request } from "node:http";
-import { releaseDates, releaseGame, releaseRawShotQuality } from "../../e2e/fixtures/release-data";
+import { releaseAnalysis, releaseDates, releaseGame, releaseGameDetail, releaseRawShotQuality } from "../../e2e/fixtures/release-data";
 
 const port = 3100;
 const appPort = 3101;
@@ -19,8 +19,11 @@ const server = createServer((req, res) => {
     let data: unknown;
     if (url.pathname === "/api/games/dates") data = releaseDates(url.searchParams.get("season") ?? "2024-25");
     else if (url.pathname === "/api/games/upcoming") data = [];
-    // The board guide reads the 3+ bucket's rate from here; with no bucket it omits the sentence.
-    else if (url.pathname === "/api/analysis") data = { thresholds: [] };
+    // Tonight and Game read each history line's rate and count from here.
+    else if (url.pathname === "/api/analysis") data = releaseAnalysis;
+    else if (/^\/api\/game\/\d+$/.test(url.pathname) && releaseGameDetail(Number(url.pathname.split("/").at(-1)))) {
+      data = releaseGameDetail(Number(url.pathname.split("/").at(-1)));
+    }
     else if (url.pathname === "/api/shot-quality") data = releaseRawShotQuality;
     else if (/^\/api\/games\/\d{4}-\d{2}-\d{2}$/.test(url.pathname)) {
       data = [releaseGame(url.pathname.split("/").at(-1)!)];

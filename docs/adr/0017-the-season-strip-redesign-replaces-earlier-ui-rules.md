@@ -1,8 +1,10 @@
 # ADR 0017: The Season strip redesign replaces every earlier UI rule
 
-Status: proposed, 2026-12-07. The owner approved the final prototype on 2026-12-07 ("looks good.
-keep going"). This record takes effect when the owner says go on the build plan in
-[PR plan](../redesign/PR_PLAN.md). Until then the current site and its rules stand.
+Status: accepted on the `redesign/v2` integration branch, 2026-12-07. The owner approved the final
+prototype ("looks good. keep going"), chose the polish pass's result and said go on the build
+("Keep going! Everything looks great"). On `main` this record takes effect with the 2.0.0 release,
+when `redesign/v2` merges; until then the live site and its rules stand. The prototype is kept in
+[docs/redesign/prototype](../redesign/prototype/README.md).
 
 ## Context
 

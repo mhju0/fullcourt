@@ -1,6 +1,6 @@
 {
   "name": "fullcourt",
-  "version": "1.7.1",
+  "version": "2.0.0",
   "private": true,
   "license": "UNLICENSED",
   "packageManager": "pnpm@11.8.0",
@@ -14,7 +14,6 @@
     "test:run": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "audit:alignment": "playwright test --config playwright.alignment.config.ts",
     "backfill:historical": "python3 scripts/backfill_historical.py",
     "docs:check": "node scripts/check-doc-links.mjs",
     "verify:release": "tsx scripts/verify_release.ts"
@@ -25,7 +24,6 @@
     "@supabase/supabase-js": "^2.120.0",
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
-    "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.88.0",

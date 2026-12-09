@@ -4,7 +4,7 @@ import AvailabilityPage from "@/app/behind-the-data/availability/page";
 import DataAndLimitsPage from "@/app/behind-the-data/data-and-limits/page";
 import OfficiatingPage from "@/app/behind-the-data/officiating/page";
 import PlayerShootingPage from "@/app/behind-the-data/player-shooting/page";
-import PlayoffPredictionsPage from "@/app/behind-the-data/playoff-predictions/page";
+import PlayoffMethodPage from "@/app/behind-the-data/playoffs/page";
 import RefereesPage from "@/app/behind-the-data/referees/page";
 import RestAdvantagePage from "@/app/behind-the-data/rest-advantage/page";
 import ScheduleEdgePage from "@/app/behind-the-data/schedule-edge/page";
@@ -21,7 +21,7 @@ const MAX_FORMULA_CHARS = 38;
 const PAGES = {
   "rest-advantage": RestAdvantagePage,
   "schedule-edge": ScheduleEdgePage,
-  "playoff-predictions": PlayoffPredictionsPage,
+  playoffs: PlayoffMethodPage,
   "player-shooting": PlayerShootingPage,
   "shot-value": ShotValuePage,
   availability: AvailabilityPage,

@@ -22,7 +22,7 @@ Evidence order: source/tests → Git → docs/DECISIONS.md → docs/ROADMAP.md �
 - API read routes return the `{ data, error }` envelope via `src/lib/api-route.ts`, except `health`, `player-rest` and `officiating/report`, which keep their bare published shapes; client-facing errors come only from `getPublicApiErrorMessage` (or a thrown `PublicApiError`).
 - Officiating is published at `/officiating` (`/referees` redirects, D-60). Publishing or unpublishing a route is a deliberate product act, never a side effect of a docs change. Quote a per-official figure only beside what chance produces at the same bar, with the caveat that three officials share every game.
 - New analytics modules are additive, isolated slices: their own scripts, tables, routes and page.
-- The app is light-only; `/` is the one dark surface, scoped with `fc-chrome-front`. Read docs/FRONTEND.md before any theme change.
+- The app has light and dark themes (ADR 0017), set before first paint from the device or the footer switch; tokens live in `src/app/shell.css`. Read docs/FRONTEND.md before any theme change.
 - Python: new code logs with `logging`; HTTP uses stdlib `urllib`; `httpx` is not a dependency. Run pipeline scripts from the repository root.
 - Docs: start at docs/README.md. A new page starts from docs/ADDING_A_SURFACE.md; a UI/UX pass starts from the open rows of docs/UIUX_CHECKLIST.md and flips its row in the same commit; domain terms in docs/GLOSSARY.md. `docs/agents/` and `docs/audit/` are local and gitignored.
 

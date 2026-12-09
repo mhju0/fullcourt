@@ -20,28 +20,28 @@ export const BEHIND_THE_DATA_SECTIONS = [
   {
     href: "/behind-the-data",
     label: "OVERVIEW",
-    title: "Behind the data",
+    title: "How it’s measured",
     surfaceHrefs: [],
   },
   {
     href: "/behind-the-data/rest-advantage",
     label: "REST ADVANTAGE",
     title: "Rest advantage",
-    /* The fatigue score, which the games board, MODEL RESULTS and SEASON REPORT all render.
-       MODEL RESULTS leads the list because it is where a reader is most likely to want the
-       method, but the order carries no meaning — a surface belongs to exactly one section. */
-    surfaceHrefs: ["/analysis", "/games", "/season", "/home-court"],
+    /* The fatigue score, which Tonight and Does rest matter? both render. Does rest matter?
+       leads the list because it is where a reader is most likely to want the method, but the
+       order carries no meaning: a surface belongs to exactly one section. */
+    surfaceHrefs: ["/history", "/"],
   },
   {
     href: "/behind-the-data/schedule-edge",
     label: "SCHEDULE EDGE",
     title: "Schedule edge",
-    surfaceHrefs: ["/schedule"],
+    surfaceHrefs: ["/league"],
   },
   {
-    href: "/behind-the-data/playoff-predictions",
-    label: "PLAYOFF REST",
-    title: "Playoff Rest",
+    href: "/behind-the-data/playoffs",
+    label: "PLAYOFFS",
+    title: "Playoffs",
     surfaceHrefs: ["/playoffs"],
   },
   {
@@ -54,12 +54,12 @@ export const BEHIND_THE_DATA_SECTIONS = [
     href: "/behind-the-data/shot-value",
     label: "EXPECTED SHOT VALUE",
     title: "Expected Shot Value",
-    surfaceHrefs: ["/shot-quality"],
+    surfaceHrefs: ["/shot-value"],
   },
   {
     href: "/behind-the-data/availability",
-    label: "AVAILABILITY COST",
-    title: "Availability cost",
+    label: "ABSENCES",
+    title: "Absences",
     surfaceHrefs: ["/availability"],
   },
   {
@@ -105,14 +105,12 @@ export function methodologyHrefFor(surfaceHref: string): string | null {
 type DocumentedSurfaceHref = typeof BEHIND_THE_DATA_SECTIONS[number]["surfaceHrefs"][number];
 
 export const RELATED_SURFACE_LABELS = {
-  "/analysis": "View Model Results",
-  "/games": "Browse Games",
-  "/season": "Read Season Report",
-  "/home-court": "View Home Court",
-  "/schedule": "Compare Schedule Edge",
-  "/playoffs": "View Playoff Rest",
+  "/history": "See whether rest mattered",
+  "/": "See tonight's games",
+  "/league": "See every team's schedule",
+  "/playoffs": "View Playoffs",
   "/shooting": "Compare Player Shooting by Rest",
-  "/availability": "View Availability Cost",
-  "/shot-quality": "View Expected Shot Value",
+  "/availability": "View Absences",
+  "/shot-value": "View Shot value",
   "/officiating": "Browse Officiating",
 } satisfies Record<DocumentedSurfaceHref, string>;

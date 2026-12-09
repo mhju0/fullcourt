@@ -17,15 +17,14 @@ describe("web app manifest", () => {
   it("starts at the games board, not the marketing page", () => {
     // The front door argues; the pinned app is for someone already convinced. Same contract
     // as the GAMES tab after the 2026-08-12 front-door swap.
-    expect(m.start_url).toBe("/games");
+    expect(m.start_url).toBe("/");
   });
 
-  it("stays on the committed light theme", () => {
-    // Both colors are --term-bg, and both must match viewport.themeColor in layout.tsx
-    // (#F3F8FC). The app is light-only ("Broadcast") — a manifest declaring anything else
-    // would flash the wrong chrome on launch.
-    expect(m.theme_color).toBe("#F3F8FC");
-    expect(m.background_color).toBe("#F3F8FC");
+  it("launches on the light theme's page colour", () => {
+    // A manifest holds one colour, so it takes the light theme's --bg, the same value
+    // layout.tsx gives viewport.themeColor for a light device (ADR 0017).
+    expect(m.theme_color).toBe("#ffffff");
+    expect(m.background_color).toBe("#ffffff");
   });
 
   it("ships both icon forms — SVG for Chromium, PNG for everything else", () => {

@@ -1,42 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FatigueDetailColumn, GameStatusRow, RaBadge } from "../matchup-parts";
 
-describe("game detail lifecycle label", () => {
-  it.each([[undefined, "FINAL"], [0, "FINAL"], [1, "FINAL/OT"], [2, "FINAL/2OT"], [5, "FINAL/5OT"]])("renders final overtime %s", (overtimePeriods, label) => {
-    const html = renderToStaticMarkup(createElement(GameStatusRow, { status: "final", homeScore: 141, awayScore: 135, overtimePeriods: overtimePeriods as number | undefined }));
-    expect(html).toContain(`>${label}</span>`);
-    expect(html).toContain("135");
-    expect(html).toContain("141");
-  });
-  it.each(["postponed", "cancelled"])("shows %s while suppressing stale provider scores", status => {
-    const html=renderToStaticMarkup(createElement(GameStatusRow,{status,homeScore:99,awayScore:98}));
-    expect(html).toContain(status.toUpperCase());
-    expect(html).not.toContain("99");
-    expect(html).not.toContain("98");
-    expect(html).not.toContain("LIVE");
-  });
-  it("keeps in-progress scores unpublished",()=>{
-    const html=renderToStaticMarkup(createElement(GameStatusRow,{status:"live",homeScore:99,awayScore:98}));
-    expect(html).toContain("LIVE");
-    expect(html).not.toContain("99");
-  });
-});
+import { WhenText } from "@/components/nights/game-parts";
+import type { GameResponse } from "@/types";
 
+// The game's status line on Tonight and Game (ADR 0017), the successor of the old explorer's
+// status row: the final score with its overtimes, held games with no stale score, and no
+// in-game score while a game is on.
+const TIP = "2026-11-01T23:30:00Z";
+const game = (over: Partial<GameResponse>) => ({
+  status: "scheduled", tipOffUtc: TIP, tipOffEt: "7:30 PM ET", homeScore: null, awayScore: null,
+  homeTeam: { abbreviation: "BOS", city: "Boston", name: "Celtics" }, awayTeam: { abbreviation: "POR", city: "Portland", name: "Trail Blazers" },
+  ...over,
+}) as unknown as GameResponse;
+const text = (g: GameResponse, now = Date.parse(TIP) + 60_000) =>
+  renderToStaticMarkup(createElement(WhenText, { game: g, now })).replace(/<[^>]+>/g, "");
 
-describe("Cup pending estimates", () => {
-  it("distinguishes pending estimates from absent fatigue data", () => {
-    const html = renderToStaticMarkup(createElement(FatigueDetailColumn, { label: "Home · BOS", fatigue: null, pending: true }));
-    expect(html).toContain("HOME · BOS · TBD");
-    expect(html).not.toContain("NO FATIGUE DATA");
+describe("game status line", () => {
+  it.each([[undefined, ""], [0, ""], [1, " (OT)"], [2, " (2OT)"], [5, " (5OT)"]])("writes a final with %s overtimes", (overtimePeriods, words) => {
+    expect(text(game({ status: "final", homeScore: 141, awayScore: 135, overtimePeriods: overtimePeriods as number | undefined }))).toBe(`Final: Portland 135, Boston 141${words}`);
   });
 
-  it("suppresses a stale numeric gap when the paired estimate is pending", () => {
-    const html = renderToStaticMarkup(createElement(RaBadge, { homeAbbr: "BOS", awayAbbr: "POR", pending: true,
-      restAdvantage: { differential: 7.8, advantageTeam: "home" } }));
-    expect(html).toContain("TBD");
-    expect(html).not.toContain("7.8");
-    expect(html).not.toContain("NO DATA");
+  it.each([["postponed", "Postponed"], ["cancelled", "Cancelled"]])("shows %s with no stale provider score", (status, label) => {
+    const line = text(game({ status, homeScore: 99, awayScore: 98 }));
+    expect(line).toBe(label);
+    expect(line).not.toMatch(/99|98|Live/);
+  });
+
+  it("keeps an in-progress score unpublished", () => {
+    const line = text(game({ status: "in_progress", homeScore: 99, awayScore: 98 }));
+    expect(line).toContain("Live");
+    expect(line).not.toContain("99");
   });
 });

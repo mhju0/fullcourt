@@ -44,7 +44,7 @@ describe("every renderer consumes the one table", () => {
   // the wordmark gets the same treatment. A renderer that types the word as a literal
   // has stopped reading the kerns — these fail before the drift ships.
   const renderers = [
-    "src/components/nav-bar.tsx",
+    "src/components/shell/site-header.tsx",
     "src/app/opengraph-image.tsx",
   ];
 

@@ -7,7 +7,7 @@ behind a published claim or a rejected model change.
 | Study / publication | Entry points | Evidence / output |
 | --- | --- | --- |
 | NBA Last Two Minute reports | `collect_l2m_season.py`, `analyze_l2m_season.py`, `compare_l2m_seasons.py`, `publish_officiating.py` | [Operations](../docs/OFFICIATING.md), [research index](../docs/research/README.md), `src/data/officiating.json`, public report JSON |
-| Playoff series model | `build_series_dataset.py`, `compute_series_features.py`, `train_series_model.py`, `predict_series.py` | [PHASE3_REPORT.md](PHASE3_REPORT.md); database series/prediction tables |
+| Playoff series model (stopped, D-175) | `build_series_dataset.py`, `compute_series_features.py`, `train_series_model.py`, `predict_series.py` | [PHASE3_REPORT.md](PHASE3_REPORT.md); database series/prediction tables. Kept as evidence; not run any more, and its stored history stays ([ADR 0012](../docs/adr/0012-playoff-data-revisions-preserve-model-history.md)) |
 | Previous-round workload | `compute_prior_grind.py`, `playoff_rest_report.py` | [PLAYOFF_REST_REPORT.md](PLAYOFF_REST_REPORT.md), `playoff_rest_facts.json` |
 | Availability | `availability_cost.py`, `availability_quality.py`, `availability_facts.py` | `availability_facts.json` and the pinned frontend facts |
 | Ratified-fatigue evaluation | `prepare_fatigue_dataset.py`, `fit_fatigue_weights.py`, `ablate_fatigue_terms.py`, `four_term_model.py`, `ceiling_test.py` | [ADR 0006](../docs/adr/0006-fatigue-weights-were-fitted-and-the-model-was-not-changed.md); no authorization to change coefficients |

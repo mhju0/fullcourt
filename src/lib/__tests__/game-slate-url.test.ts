@@ -18,7 +18,17 @@ describe("Games URL selection", () => {
     expect(read("?season=2024-25&date=2020-12-25")).toEqual({ season: "2024-25", date: null });
   });
   it("preserves density, unrelated parameters and anchors", () => {
-    expect(slateUrl("https://example.com/games?view=deep&x=1#matchups", "2024-25", "2024-12-24").href)
-      .toBe("https://example.com/games?view=deep&x=1&season=2024-25&date=2024-12-24#matchups");
+    expect(slateUrl("https://example.com/?view=deep&x=1#matchups", "2024-25", "2024-12-24").href)
+      .toBe("https://example.com/?view=deep&x=1&date=2024-12-24#matchups");
+  });
+
+  it("writes the date alone, keeps season only when the date cannot imply it, and leaves tonight bare", () => {
+    expect(slateUrl("https://example.com/?season=2024-25&date=2024-12-25", "2024-25", "2024-12-24").href)
+      .toBe("https://example.com/?date=2024-12-24");
+    // The 2020 bubble ran 2019-20 into October, where a date alone reads as the next season.
+    expect(slateUrl("https://example.com/", "2019-20", "2020-08-14").search).toBe("?date=2020-08-14");
+    expect(slateUrl("https://example.com/", "2019-20", "2020-10-11").search).toBe("?season=2019-20&date=2020-10-11");
+    expect(slateUrl("https://example.com/?game=5", "2026-27", "2026-10-20", "2026-10-20").href).toBe("https://example.com/?game=5");
+    expect(slateUrl("https://example.com/?date=2026-10-19&game=5", "2026-27", "2026-10-20", "2026-10-20").href).toBe("https://example.com/");
   });
 });

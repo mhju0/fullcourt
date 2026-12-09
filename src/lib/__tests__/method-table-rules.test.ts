@@ -1,12 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import AvailabilityPage from "@/app/behind-the-data/availability/page";
-import PlayoffPredictionsPage from "@/app/behind-the-data/playoff-predictions/page";
+import PlayoffMethodPage from "@/app/behind-the-data/playoffs/page";
 import RestAdvantagePage from "@/app/behind-the-data/rest-advantage/page";
-import ScheduleEdgePage from "@/app/behind-the-data/schedule-edge/page";
+import { WinTotalCheck } from "@/components/methods/win-total-check";
 import benchmark from "@/data/win-total-benchmark.json";
 import { AVAILABILITY_SCHEDULE_HOLDS_UP } from "@/lib/availability-facts";
-import { PLAYOFF_ROUND_SPLIT } from "@/lib/playoff-rest-facts";
+import { PLAYOFF_ENTRY_REST_BUCKETS } from "@/lib/playoff-rest-facts";
 import { RESTED_AT_HOME, RESTED_ON_ROAD, RESTED_ON_ROAD_BY_ERA } from "@/lib/rest-split-facts";
 import { signedNumber } from "@/lib/signed-number";
 
@@ -46,25 +46,23 @@ describe("Rest Advantage method tables", () => {
 
 describe("Schedule Edge market check", () => {
   it("writes overs over team-seasons under every share", () => {
-    const html = renderToStaticMarkup(ScheduleEdgePage());
+    const html = renderToStaticMarkup(WinTotalCheck());
     for (const b of benchmark.buckets) expect(html).toContain(count(b.overs, b.n));
   });
 });
 
-describe("Playoff Predictions comparisons", () => {
-  const html = renderToStaticMarkup(PlayoffPredictionsPage());
+describe("Playoffs method tables", () => {
+  const html = renderToStaticMarkup(PlayoffMethodPage());
 
-  it("colours the model's round accuracy against the home-court rule", () => {
-    const figures = coloured(html);
-    for (const slice of [PLAYOFF_ROUND_SPLIT.roundsTwoPlus, PLAYOFF_ROUND_SPLIT.roundOne]) {
-      const tone = slice.model > slice.baseline ? "better" : "worse";
-      expect(figures).toContainEqual([tone, slice.model.toFixed(1)]);
+  it("prints each measured rate with its series count", () => {
+    for (const row of PLAYOFF_ENTRY_REST_BUCKETS) {
+      expect(html).toContain(`data-fc-n="${row.n}">${row.winPct.toFixed(1)}`);
     }
   });
 
-  it("no longer paints a verdict blue", () => {
-    expect(html).not.toMatch(/term-blue-text[^>]*>[^<]*BETTER/);
-    expect(coloured(html).some(([tone, text]) => tone === "better" && text.endsWith("% BETTER"))).toBe(true);
+  it("keeps series history and retires model evaluation tables", () => {
+    expect(html).toContain("Accounting for team strength");
+    expect(html).not.toMatch(/accuracy|calibration|probability/i);
   });
 });
 

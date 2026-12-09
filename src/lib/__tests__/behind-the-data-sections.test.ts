@@ -4,7 +4,7 @@ import {
   methodologyHrefFor,
   RELATED_SURFACE_LABELS,
 } from "@/lib/behind-the-data-sections";
-import { PRIMARY_NAV_ITEMS } from "@/lib/primary-navigation";
+import { PRODUCT_ROUTES } from "@/lib/shell-nav";
 
 /**
  * `MethodLink` renders nothing when it finds no section, so a surface that documents itself
@@ -14,23 +14,17 @@ import { PRIMARY_NAV_ITEMS } from "@/lib/primary-navigation";
  */
 describe("methodologyHrefFor", () => {
   it("answers for every surface the fatigue score is rendered on", () => {
-    // The three that share one section. The games board is the case that was broken; it was
-    // `/` until the front-door swap on 2026-08-12 moved it to `/games`.
-    expect(methodologyHrefFor("/games")).toBe("/behind-the-data/rest-advantage");
-    expect(methodologyHrefFor("/analysis")).toBe("/behind-the-data/rest-advantage");
-    expect(methodologyHrefFor("/season")).toBe("/behind-the-data/rest-advantage");
-    expect(methodologyHrefFor("/home-court")).toBe("/behind-the-data/rest-advantage");
-  });
-
-  it("claims no section for the front door, which documents itself", () => {
-    expect(methodologyHrefFor("/")).toBeNull();
+    // The surfaces that share one section. The games board is the case that was broken; it moved
+    // from `/` to `/games` on 2026-08-12 and back to `/`, as Tonight, in the 2.0 redesign.
+    expect(methodologyHrefFor("/")).toBe("/behind-the-data/rest-advantage");
+    expect(methodologyHrefFor("/history")).toBe("/behind-the-data/rest-advantage");
   });
 
   it("answers for each single-surface section", () => {
-    expect(methodologyHrefFor("/schedule")).toBe("/behind-the-data/schedule-edge");
-    expect(methodologyHrefFor("/playoffs")).toBe("/behind-the-data/playoff-predictions");
+    expect(methodologyHrefFor("/league")).toBe("/behind-the-data/schedule-edge");
+    expect(methodologyHrefFor("/playoffs")).toBe("/behind-the-data/playoffs");
     expect(methodologyHrefFor("/shooting")).toBe("/behind-the-data/player-shooting");
-    expect(methodologyHrefFor("/shot-quality")).toBe("/behind-the-data/shot-value");
+    expect(methodologyHrefFor("/shot-value")).toBe("/behind-the-data/shot-value");
     expect(methodologyHrefFor("/availability")).toBe("/behind-the-data/availability");
     expect(methodologyHrefFor("/officiating")).toBe("/behind-the-data/officiating");
   });
@@ -40,7 +34,6 @@ describe("methodologyHrefFor", () => {
     // asserted the other way in "answers for each single-surface section" above, and what is
     // left are routes that genuinely have no method page and are not meant to.
     expect(methodologyHrefFor("/nope")).toBeNull();
-    expect(methodologyHrefFor("/")).toBeNull();
   });
 });
 
@@ -56,7 +49,7 @@ describe("the section table", () => {
   });
 
   it("only claims surfaces that are real product routes", () => {
-    const routes = new Set<string>(PRIMARY_NAV_ITEMS.map((item) => item.href));
+    const routes = new Set<string>(PRODUCT_ROUTES);
 
     for (const section of BEHIND_THE_DATA_SECTIONS) {
       for (const surface of section.surfaceHrefs) {
@@ -74,7 +67,7 @@ describe("the section table", () => {
    * which is the point — the exemption existed to be removed.
    */
   it("documents every published product surface", () => {
-    const undocumented = PRIMARY_NAV_ITEMS.map((item) => item.href).filter(
+    const undocumented = PRODUCT_ROUTES.filter(
       (href) => methodologyHrefFor(href) === null
     );
 
@@ -90,6 +83,6 @@ describe("related surface labels", () => {
         expect(RELATED_SURFACE_LABELS[href]).toMatch(/[A-Za-z]/);
       }
     }
-    expect(RELATED_SURFACE_LABELS["/home-court"]).toBe("View Home Court");
+    expect(RELATED_SURFACE_LABELS["/history"]).toBe("See whether rest mattered");
   });
 });

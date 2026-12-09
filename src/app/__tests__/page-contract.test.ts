@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DIRECT_NAV_ITEMS, EXPLORE_NAV_ITEMS } from "@/lib/primary-navigation";
+import { FIND_PAGES, SHELL_TABS } from "@/lib/shell-nav";
 
 /**
  * The contract a new page or tab has to satisfy, enforced rather than written down.
@@ -60,9 +60,8 @@ function resolve(spec: string): string | null {
  *
  * So: follow an import only when the page renders that component as JSX, and always follow a
  * dynamic `import("@/…")`, since that is the payload of a `lazyContent` wrapper and is exactly
- * what does get rendered. `/analysis` is two hops from its heading this way — page →
- * `analysis-lazy` → `analysis-content` — and every content-heavy page in this app is code-split
- * the same way.
+ * what does get rendered. A lazy page is two hops from its heading this way (page → its `-lazy`
+ * wrapper → its content), and the older content-heavy pages are code-split the same way.
  */
 function renders(file: string, pattern: RegExp, depth = 4, seen = new Set<string>()): boolean {
   if (depth === 0 || seen.has(file) || !existsSync(file)) return false;
@@ -87,24 +86,39 @@ function renders(file: string, pattern: RegExp, depth = 4, seen = new Set<string
 
 /**
  * `/` is the front door: a full-bleed editorial surface with its own fluid display scale, already
- * exempt by name from `e2e/alignment-audit.spec.ts` and from the type scale. It is the one page
+ * exempt by name from the type scale. It is the one page
  * that deliberately does not look like the product, because its job is to argue for it.
  */
 const NO_PAGE_HEADER = new Map([
-  ["/referees", "permanent redirect to /officiating"],
-  ["/", "the front door — a self-scoped editorial surface, exempt everywhere else too"],
+  ["/", "Tonight (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/game", "Game (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/teams", "Team (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/league", "League (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/history", "Does rest matter? (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/studies", "More studies (ADR 0017): its question tiles carry the page, on the 2.0 scale"],
+  ["/shooting", "Shooting by rest (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/shot-value", "Shot value (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/playoffs", "Playoffs (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/about", "About and privacy (ADR 0017): purpose first, followed by the walkthrough and notice"],
+  ["/data-status", "Data status (ADR 0017): the published coverage and freshness list"],
+  ["/behind-the-data", "How it’s measured (ADR 0017): the main finding, article list and sources"],
+  ["/behind-the-data/rest-advantage", "Methods (ADR 0017): Rest advantage lede"],
+  ["/behind-the-data/schedule-edge", "Methods (ADR 0017): Schedule edge lede"],
+  ["/behind-the-data/time-zones", "Methods (ADR 0017): Time zones lede"],
+  ["/behind-the-data/player-shooting", "Methods (ADR 0017): Player shooting lede"],
+  ["/behind-the-data/shot-value", "Methods (ADR 0017): Shot value lede"],
+  ["/behind-the-data/availability", "Methods (ADR 0017): Absences lede"],
+  ["/behind-the-data/playoffs", "Methods (ADR 0017): Playoffs lede"],
+  ["/behind-the-data/officiating", "Methods (ADR 0017): Officiating lede"],
+  ["/behind-the-data/referees", "Methods (ADR 0017): Referee archive lede"],
+  ["/behind-the-data/data-and-limits", "Methods (ADR 0017): Data and limits lede"],
+  ["/officiating", "Close-game reviews (ADR 0017): season and game answer lines"],
+  ["/availability", "Absences (ADR 0017): its answer line is the heading, on the 2.0 scale"],
 ]);
 
 /** Routes that are real pages but deliberately take no tab. */
 const NO_NAV_TAB = new Map([
-  ["/how-it-was-built", "engineering walkthrough, reached from About, footer and page palette"],
-  ["/about", "brand story, reached from the homepage and footer"],
-  ["/referees", "legacy redirect; Officiating owns the navigation entry"],
-  ["/", "the front door: reached by the wordmark and the footer, not by a tab"],
-  ["/behind-the-data", "the reference section, reached by its own right-aligned link"],
-  ["/data-status", "coverage reference reached from the footer on every page"],
-  ["/privacy", "privacy notice reached from the footer on every page"],
-  ["/games/team", "the Games page's BY TEAM view; the GAMES tab stays lit and the view tabs reach it"],
+  ["/game", "one game, reached from a game on Tonight, a team's season or Find; the Tonight tab marks it"],
 ]);
 
 describe("every page states what it is", () => {
@@ -123,15 +137,14 @@ describe("every page states what it is", () => {
     // `gap-12` (SPACE.chapter) between chapters — heading, controls, results. A uniform gap-4
     // gave a heading the same separation as two halves of one control panel.
     // Method articles use the approved compact 32px reading rhythm (D-64).
-    // Games (both views) and Shooting keep a compact mobile entry and a 24px desktop gap (D-66).
-    const column = ["/shooting", "/games", "/games/team"].includes(route) ? /flex flex-col gap-[23] sm:gap-6/
-      : route.startsWith("/behind-the-data/") ? /flex flex-col gap-(8|12)/ : /flex flex-col gap-12/;
+    const column = route.startsWith("/behind-the-data/") ? /flex flex-col gap-(8|12)/ : /flex flex-col gap-12/;
     expect(renders(file, column), `${route} has no page column`).toBe(true);
   });
 });
 
 describe("every page is reachable and measured", () => {
-  const NAV = [...DIRECT_NAV_ITEMS, ...EXPLORE_NAV_ITEMS].map((i) => i.href);
+  // The tabs and Find together reach every page (ADR 0017).
+  const NAV = [...SHELL_TABS.map((t) => t.href), ...FIND_PAGES.map((p) => p.href.split("#")[0])];
 
   it.each(ROUTES)("$route is in the nav or exempt with a reason", ({ route }) => {
     if (route.startsWith("/behind-the-data/")) return; // reached from the section's own index
@@ -149,27 +162,14 @@ describe("every page is reachable and measured", () => {
     for (const href of NAV) expect(real, `nav href ${href}`).toContain(href);
   });
 
-  it("every route with a PageHeader is in the header spec's route list", () => {
-    // The header's two-line measure is an e2e contract, and a route missing from that list is
-    // simply never measured. `/behind-the-data/referees` shipped that way on 2026-08-22 and was
-    // caught by eye rather than by the suite — the alignment audit had this guard and the header
-    // spec did not, which is the only reason one of them held and the other did not.
-    const spec = readFileSync(join(ROOT, "e2e", "page-headers.spec.ts"), "utf8");
-    const listed = [...spec.matchAll(/"(\/[a-z0-9/-]*)"/g)].map((m) => m[1]);
+  it("every route is in the shell specs' route manifest", () => {
+    // shell, answer-first, accessibility, layout and truths walk e2e/fixtures/routes.ts. A page
+    // missing from it is a page none of them checks.
+    const manifest = readFileSync(join(ROOT, "e2e", "fixtures", "routes.ts"), "utf8");
+    const listed = [...manifest.matchAll(/path: "(\/[a-z0-9/-]*)"/g)].map((m) => m[1]);
     for (const { route } of ROUTES) {
-      if (NO_PAGE_HEADER.has(route)) continue;
-      expect(listed, `${route} missing from page-headers.spec.ts`).toContain(route);
-    }
-  });
-
-  it("every route is in the alignment audit's route list", () => {
-    // A page absent from the instrument is a page nobody measures. `/` is out on purpose and
-    // says so in the spec; the error pages have no route of their own to visit.
-    const spec = readFileSync(join(ROOT, "e2e", "alignment-audit.spec.ts"), "utf8");
-    const listed = [...spec.matchAll(/"(\/[a-z0-9/-]*)"/g)].map((m) => m[1]);
-    for (const { route } of ROUTES) {
-      if (route === "/") continue;
-      expect(listed, `${route} missing from alignment-audit.spec.ts`).toContain(route);
+      if (NO_NAV_TAB.has(route) && route !== "/game") continue;
+      expect(listed, `${route} missing from e2e/fixtures/routes.ts`).toContain(route);
     }
   });
 });

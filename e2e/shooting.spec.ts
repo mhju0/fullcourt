@@ -1,325 +1,244 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Page } from "@playwright/test"
 
-/** Client-rendered (ssr: false) over a ~730 KB payload — allow a cold dev compile. */
-const READY = { timeout: 45_000 };
+import type { PlayerRestPayload } from "../src/lib/player-rest"
+import { open, sidewaysOverflow, smallTargets, type Theme } from "./fixtures/shell"
 
-async function open(page: import("@playwright/test").Page, name: string) {
-  await page.goto("/shooting?year=2025");
-  await page.getByTestId("player-row").first().waitFor(READY);
-  await page.getByRole("searchbox", { name: "Search player" }).fill(name);
-  await page.getByTestId("player-row").first().click();
+/**
+ * Shooting by rest and More studies (ADR 0017, PR 9; D-165, D-167, D-173): the career list with
+ * its filters in the URL, one page per player keyed by id, and the five study tiles. Replaces
+ * shooting, shooting-current-season and shooting-early-season (and the Shooting checks in e2e/legacy).
+ */
+
+const h1 = (page: Page) => page.getByRole("heading", { level: 1 })
+const rows = (page: Page) => page.getByTestId("player-row")
+const LIST = "No player stands out from luck."
+
+// Two seasons for one player, one season-only player in the season under way.
+const historical: PlayerRestPayload = {
+  generated: "2026-10-23", names: ["Test Player"], teams: ["BOS"], playerIds: ["nba:1"],
+  seasons: [
+    [0, 2024, 0, 24, 70, 1000, 50, 200, 48, 300, 52, 1000, 192, 312, 2000, 384, 624],
+    [0, 2025, 0, 25, 70, 1000, 50, 200, 46, 300, 54, 1000, 184, 324, 2000, 368, 648],
+  ],
+  shrunk: [[0, 4, 1.2, 0.4]],
+}
+const early: PlayerRestPayload = {
+  ...historical, names: [...historical.names, "Current Player"], playerIds: ["nba:1", "espn:9"], seasonOnlyPlayers: [1], overlayYears: [2026],
+  seasons: [...historical.seasons, [1, 2026, 0, 26, 1, 1, 150, 0, 0, 0, 0, 3, 0, 0, 9, 0, 0]],
+  publications: { "2026-27": { season: "2026-27", through: "2026-10-22", observedGames: 16, expectedGames: 16, missingGameIds: [] } },
 }
 
-test.describe("Player Shooting by Rest", () => {
-  /**
-   * The iOS input-zoom floor. Mobile Safari zooms the page when a focused control's font
-   * is under 16px and does not zoom back out on blur — this page and /analysis measured
-   * worst (docs/ROADMAP.md, 2026-08-04). The fix is raising the control to the threshold
-   * at phone widths, never `user-scalable=no`: that is what ESPN, NBA.com, Naver and KBL
-   * all ship, and it disables pinch-zoom for everyone to solve a styling problem.
-   *
-   * Asserted on this page because it carries both control kinds; termSelectClass covers
-   * every select that shares the mechanism. The desktop half keeps secondary filters aligned with the season selector.
-   */
-  test("season and secondary controls share 16px text across viewports", async ({ page }) => {
-    const fontOf = (sel: string) =>
-      page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontSize);
-
-    await page.setViewportSize({ width: 390, height: 700 });
-    await page.goto("/shooting?year=2025");
-    await expect(page.getByLabel("Search player")).toBeVisible({ timeout: 30_000 });
-    expect(await fontOf("select")).toBe("16px");
-    expect(await fontOf("input[type=search]")).toBe("16px");
-
-    await page.setViewportSize({ width: 1440, height: 900 });
-    expect(await fontOf("#pr-season")).toBe("16px");
-    expect(await fontOf("#pr-team")).toBe("16px");
-    expect(await fontOf("input[type=search]")).toBe("16px");
-  });
-
-  test("renders the heading and eyebrow", async ({ page }) => {
-    await page.goto("/shooting?year=2025");
-    await expect(page.getByRole("heading", { name: "Player Shooting by Rest" })).toBeVisible();
-    await expect(page.getByText("PLAYERS · eFG% BY REST")).toBeVisible();
-  });
-
-  /**
-   * The filters are controlled by the URL. When they read only Next's search params, which
-   * catch up with a pushState in a later transition, a changed select snapped back to its old
-   * value for a few hundred milliseconds and the table kept the old rows. Read in the same
-   * tick as the change, so a lagging re-render cannot pass by being waited for.
-   */
-  test("the sample toggle responds in the same tick and starts without a total-attempt floor", async ({ page }) => {
-    await page.goto("/shooting?year=2025");
-    await page.getByTestId("player-row").first().waitFor(READY);
-    await expect(page.getByRole("radio", { name: "Qualified players" })).toBeChecked();
-    await expect(page.locator("#pr-volume")).toHaveValue("0");
-
-    const result = await page.getByRole("radio", { name: "All players" }).evaluate((input: HTMLInputElement) => {
-      const rows = () => document.querySelectorAll("[data-testid=player-row]").length;
-      const before = rows();
-      input.click();
-      return { checked: input.checked, before, after: rows() };
-    });
-    expect(result.checked).toBe(true);
-    expect(result.after).toBeGreaterThan(result.before);
-  });
-
-  test("expands a player into his own seasons, under the same header", async ({ page }) => {
-    await open(page, "lebron");
-
-    await expect(page.getByTestId("season-row").first()).toBeVisible();
-    await expect(page.getByTestId("career-row")).toHaveCount(1);
-
-    // Expanded records share the browse table header and its column geometry.
-    await expect(page.locator("thead")).toHaveCount(1);
-    const headerCells = await page.locator("thead th:not([colspan])").count();
-    const seasonCells = await page.getByTestId("season-row").first().locator("td").count();
-    expect(seasonCells).toBe(headerCells);
-  });
-
-  test("the career row equals the seasons printed above it", async ({ page }) => {
-    await open(page, "lebron");
-    await expect(page.getByTestId("career-row")).toHaveCount(1);
-
-    const sum = await page.getByTestId("season-row").evaluateAll(rows => {
-      const attempts = (row: Element, column: number) => Number(row.children[column].textContent?.replace(/[^0-9]/g, "") ?? 0);
-      return [3, 5].map(column => rows.reduce((total, row) => total + attempts(row, column), 0));
-    });
-    const career = page.getByTestId("career-row");
-    for (const [index, column] of [4, 6].entries()) {
-      const attempts = await career.locator(`td:nth-child(${column})`).textContent();
-      expect(Number(attempts!.replace(/[^0-9]/g, ""))).toBe(sum[index]);
-    }
-  });
-
-  test("finds accented names typed without their accents", async ({ page }) => {
-    await page.goto("/shooting?year=2025");
-    await page.getByTestId("player-row").first().waitFor(READY);
-    await page.getByRole("searchbox", { name: "Search player" }).fill("jokic");
-    await expect(page.getByTestId("player-row").first()).toContainText("Jokić");
-  });
-
-  test("sorts by rest effect in both directions", async ({ page }) => {
-    await page.goto("/shooting?year=2025");
-    await page.getByTestId("player-row").first().waitFor(READY);
-
-    // The difference is the default sort (D-141), so the first press flips it.
-    const header = page.getByRole("columnheader", { name: /^eFG% Difference with Rest/ });
-    await expect(header).toHaveAttribute("aria-sort", "descending");
-    const top = await page.getByTestId("player-row").first().textContent();
-
-    await header.click();
-    await expect(header).toHaveAttribute("aria-sort", "ascending");
-    expect(await page.getByTestId("player-row").first().textContent()).not.toBe(top);
-  });
-
-  test("career view includes observed totals without requiring a model estimate", async ({ page }) => {
-    await page.goto("/shooting?year=career&sample=all&volume=0");
-    await page.getByTestId("player-row").first().waitFor(READY);
-    await page.getByRole("searchbox", { name: "Search player" }).fill("Sarunas Marciulionis");
-    await expect(page.getByTestId("player-row")).toHaveCount(1);
-    await page.getByTestId("player-row").getByRole("button").click();
-    await expect(page.getByTestId("career-row")).toBeVisible();
-    await expect(page.locator("main")).toContainText("No career estimate is available");
-    await expect(page.locator("main")).toContainText("150 attempts in each rest arm");
-  });
-
-  test("a ?player= link opens that player directly", async ({ page }) => {
-    await page.goto("/shooting?year=2025&player=" + encodeURIComponent("Nikola Jokić"));
-    await page.getByTestId("career-row").waitFor(READY);
-    await expect(page.getByTestId("player-row").first()).toContainText("Jokić");
-    await expect(page.getByTestId("season-row").first()).toBeVisible();
-  });
-
-  test("expanding a player writes him into the URL so the view can be shared", async ({ page }) => {
-    await open(page, "lebron");
-    await expect(page).toHaveURL(/player=LeBron\+James|player=LeBron%20James/);
-  });
-
-  test("the team filter narrows the table to one franchise's players", async ({ page }) => {
-    await page.goto("/shooting?year=2025");
-    await page.getByTestId("player-row").first().waitFor(READY);
-
-    const all = await page.getByTestId("player-row").count();
-    await page.getByText(/^Advanced filters \(/).click();
-    await page.selectOption("#pr-team", "OKC");
-    const okc = await page.getByTestId("player-row").count();
-    expect(okc).toBeGreaterThan(0);
-    expect(okc).toBeLessThan(all);
-    // Every visible team cell belongs to the franchise (the SEA arm matters only in pre-2008 seasons).
-    for (const cell of await page.getByTestId("player-row").locator("td:first-child small:first-of-type").allTextContents()) {
-      expect(cell).toMatch(/OKC|SEA/);
-    }
-  });
-});
-
- test("compact mobile rows preserve samples and keyboard expansion", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/shooting?year=2025");
-  const row = page.getByTestId("player-row").first();
-  await row.waitFor(READY);
-  await expect(page.locator("thead th:not([colspan])")).toHaveCount(6);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  // D-141: every shaded difference sits on a white plate, and a group under 50 shots keeps it grey.
-  const cells = await page.getByTestId("player-row").evaluateAll(rows => rows.map(row => {
-    const shade = row.children[1].querySelector("[data-shade]");
-    const shots = [3, 5].map(column => Number(row.children[column].textContent!.replaceAll(",", "")));
-    return { shade: shade?.getAttribute("data-shade") ?? null, plate: shade ? getComputedStyle(shade.firstElementChild!).backgroundColor : null, shots };
-  }));
-  expect(cells.some(cell => cell.shade !== null && cell.shade !== "0")).toBe(true);
-  for (const cell of cells) {
-    if (cell.shade === null) continue;
-    expect(cell.plate).toBe("rgb(255, 255, 255)");
-    expect(Math.abs(Number(cell.shade))).toBeLessThanOrEqual(6);
-    if (Math.min(...cell.shots) < 50) expect(cell.shade).toBe("0");
-  }
-  for (const column of [1, 2, 3, 4, 5, 6]) {
-    await expect(row.locator(`td:nth-child(${column})`)).toBeVisible();
-  }
-  for (const column of [4, 6]) await expect(row.locator(`td:nth-child(${column})`)).toHaveText(/^[\d,]+$/);
-  const control = row.getByRole("button");
-  await expect(control).toHaveAccessibleName(/^Expand .+ shooting details$/);
-  await expect(control.locator("svg")).toBeVisible();
-  const target = (await control.boundingBox())!;
-  expect(target.height).toBeGreaterThanOrEqual(44);
-  expect(target.width).toBeGreaterThanOrEqual(44);
-  await control.focus();
-  await page.keyboard.press("Enter");
-  await expect(control).toHaveAttribute("aria-expanded", "true");
-  await expect(control).toHaveAccessibleName(/^Collapse .+ shooting details$/);
-  await expect(page.getByTestId("season-row").first()).toBeVisible();
-  await page.keyboard.press("Space");
-  await expect(control).toHaveAttribute("aria-expanded", "false");
-  await page.getByRole("searchbox").fill("zzzzzzzz");
-  await expect(page.getByRole("status").filter({ hasText: "No players match your search" })).toBeVisible();
- });
-
-test("shooting filter and player links restore the same view", async ({ page }) => {
-  await page.goto("/shooting?year=2024&volume=0&q=jokic&certain=1&sort=effect&dir=asc");
-  await expect(page.locator("#pr-season")).toHaveValue("2024");
-  await expect(page.locator("#pr-volume")).toHaveValue("0");
-  await expect(page.getByLabel("Show gaps exceeding one observed standard error")).toBeChecked();
-  await page.locator("summary").filter({ hasText: /^Advanced filters/ }).click();
-  await page.getByLabel("Show gaps exceeding one observed standard error").uncheck();
-  await page.getByTestId("player-row").first().click();
-  await page.reload();
-  await expect(page.locator("#pr-season")).toHaveValue("2024");
-  await expect(page.getByRole("searchbox")).toHaveValue("jokic");
-  await expect(page.locator("tr.fc-open")).toHaveCount(1);
-  await page.getByLabel("SEASON", { exact: true }).selectOption("2023");
-  await page.goBack();
-  await expect(page.locator("#pr-season")).toHaveValue("2024");
-});
-
-for (const width of [320, 390, 430, 700, 701, 1440]) {
-  test(`six columns keep their headings contained and scroll internally at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, "lebron");
-    await expect(page.locator("thead tr")).toHaveCount(2);
-    expect(await page.locator("thead tr").first().locator("th").allTextContents()).toEqual(
-      ["Player", "eFG% Difference with Rest ↓eFG pts", "No rest", "2+ days rest"]);
-    // The sub-headings carry their group for assistive tech; the leaf header per column.
-    // In DOM order these are already column order: Player and With rest from the first row, then the four below.
-    const headers = page.locator("thead th:not([colspan])");
-    expect(await page.locator("thead tr").nth(1).locator("th").evaluateAll(nodes => nodes.map(node => node.querySelector("button")!.textContent))).toEqual([
-      "No rest eFG%", "No rest Shots", "2+ days rest eFG%", "2+ days rest Shots",
-    ]);
-    const scroll = page.locator(".fc-rest-table");
-    await page.getByRole("columnheader", { name: "No rest eFG%", exact: true }).click();
-    await expect(page.getByRole("columnheader", { name: /^No rest eFG%/ })).toHaveAttribute("aria-sort", "descending");
-    await expect(page).toHaveURL(/sort=noRestEfg/);
-    await page.waitForLoadState("networkidle");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await expect(async () => {
-      const sizes = await page.getByRole("columnheader").filter({ has: page.locator("button") }).evaluateAll(nodes => nodes.map(node => {
-        const button = node.querySelector("button")!;
-        return { nowrap: getComputedStyle(button).whiteSpace, fontSize: getComputedStyle(button).fontSize, textTransform: getComputedStyle(button).textTransform, fits: button.scrollWidth <= button.clientWidth + 1 };
-      }));
-      expect(sizes).toHaveLength(6);
-      expect(sizes.every((size, index) => size.nowrap === (index === 1 && width <= 700 ? "normal" : "nowrap") && size.fontSize === "12px" && size.textTransform === "none" && size.fits), JSON.stringify(sizes)).toBe(true);
-    }).toPass({ timeout: 5_000 });
-    const difference = await headers.nth(1).evaluate(header => {
-      const button = header.querySelector("button")!;
-      const range = document.createRange();
-      range.selectNodeContents(button);
-      const bounds = header.getBoundingClientRect();
-      const text = Array.from(range.getClientRects());
-      const label = document.createRange();
-      label.setStart(button, 0);
-      label.setEndBefore(button.lastElementChild!);
-      return {
-        lines: new Set(Array.from(label.getClientRects()).map(rect => Math.round(rect.top))).size,
-        fits: text.every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 && rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1),
-        height: bounds.height,
-      };
-    });
-    expect(difference.fits, JSON.stringify(difference)).toBe(true);
-    expect(difference.height).toBeLessThanOrEqual(78);
-    if (width <= 700) expect(difference.lines).toBeGreaterThan(1);
-    else expect(difference.lines).toBe(1);
-    await expect(scroll).toHaveCSS("mask-image", "none");
-    await scroll.evaluate(node => { node.scrollLeft = 0; });
-    expect(await scroll.evaluate(node => node.scrollLeft)).toBe(0);
-    const firstCountVisible = await page.getByTestId("player-row").first().locator("td").nth(1).evaluate(cell => {
-      const range = document.createRange();
-      range.selectNodeContents(cell);
-      const text = range.getBoundingClientRect();
-      const wrapper = cell.closest(".fc-rest-table")!;
-      const viewport = wrapper.getBoundingClientRect();
-      return text.left >= viewport.left && text.right <= viewport.left + wrapper.clientWidth;
-    });
-    expect(firstCountVisible).toBe(true);
-    const pinned = page.getByTestId("player-row").first().locator("td").first();
-    const before = (await pinned.boundingBox())!;
-    if (width <= 430) expect(before.width).toBeLessThanOrEqual(160);
-    await scroll.focus();
-    await page.keyboard.press("ArrowRight");
-    const overflows = await scroll.evaluate(node => node.scrollWidth > node.clientWidth);
-    if (width <= 430) expect(overflows).toBe(true);
-    if (overflows) {
-      await expect.poll(() => scroll.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
-      await scroll.evaluate(node => { node.scrollLeft = 300; });
-      await page.getByRole("searchbox").focus();
-      await expect(scroll).toHaveCSS("mask-image", "none");
-      await scroll.evaluate(node => { node.scrollLeft = node.scrollWidth; });
-      expect(Math.abs((await pinned.boundingBox())!.x - before.x)).toBeLessThan(1);
-    }
-    for (const id of ["player-row", "season-row", "career-row"]) {
-      const row = page.getByTestId(id).first();
-      await expect(row.locator("td")).toHaveCount(6);
-      const backgrounds = await row.locator("td").evaluateAll(nodes => [nodes[0], nodes[2]].map(node => getComputedStyle(node).backgroundColor));
-      // The pinned cell matches the row; the With rest cell carries its own shade.
-      expect(backgrounds[0]).toBe(backgrounds[1]);
-      const edges = await row.locator("td").evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().right)));
-      const headerEdges = await headers.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().right)));
-      expect(edges).toEqual(headerEdges);
-    }
-    await page.getByText("Rest definitions and uncertainty", { exact: true }).click();
-    await expect(page.locator("main")).not.toContainText(/2–29|30 or more|30\+|longer absences/);
-  });
+async function playerExport(page: Page, data: PlayerRestPayload | "error" = historical) {
+  await page.route("**/api/player-rest", (route) => data === "error"
+    ? route.fulfill({ status: 500, json: { error: "Unavailable" } })
+    : route.fulfill({ json: data }))
 }
 
-test("attempt columns sort independently and retain zero attempts without rates", async ({ page }) => {
-  await page.goto("/shooting?year=2025&sample=all&volume=0&sort=restedFga&dir=asc");
-  await page.getByTestId("player-row").first().waitFor(READY);
-  const row = page.getByTestId("player-row").first();
-  await expect(row.locator("td").nth(5)).toHaveText("0");
-  await expect(row.locator("td").nth(4)).toHaveText("—");
-  await expect(row.locator("td").nth(1)).toHaveText("—");
-  await row.getByRole("button").click();
-  await expect(page.getByTestId("career-row").locator("td").nth(5)).toHaveText(/^[\d,]+$/);
-  for (const [label, key, column] of [["No rest Shots", "noRestFga", 3], ["2+ days rest Shots", "restedFga", 5]] as const) {
-    const header = page.getByRole("columnheader", { name: new RegExp(`^${label.replace("+", "\\+")}`) });
-    await header.click();
-    await expect(page).toHaveURL(new RegExp(`sort=${key}`));
-    await page.reload();
-    await expect(header).toHaveAttribute("aria-sort", "descending");
-    const descending = await page.getByTestId("player-row").evaluateAll((nodes, col) => nodes.map(node => Number(node.children[col].textContent!.replaceAll(",", ""))), column);
-    expect(descending).toEqual([...descending].sort((a, b) => b - a));
-    await header.click();
-    await expect(header).toHaveAttribute("aria-sort", "ascending");
-    const ascending = await page.getByTestId("player-row").evaluateAll((nodes, col) => nodes.map(node => Number(node.children[col].textContent!.replaceAll(",", ""))), column);
-    expect(ascending).toEqual([...ascending].sort((a, b) => a - b));
+test.describe("routes", () => {
+  test("/explore redirects to More studies and keeps its query", async ({ request }) => {
+    const res = await request.get("/explore?from=nav", { maxRedirects: 0 })
+    expect(res.status()).toBe(307)
+    expect(res.headers().location).toBe("/studies?from=nav")
+  })
+
+  test("the Studies tab is current on Studies and on Shooting", async ({ page }) => {
+    for (const path of ["/studies", "/shooting"]) {
+      await page.goto(path)
+      await expect(page.getByRole("navigation").getByRole("link", { name: "Studies" }).first()).toHaveAttribute("aria-current", "page")
+    }
+  })
+})
+
+test.describe("More studies", () => {
+  test("five questions, each a figure with its count, each opening its study", async ({ page }) => {
+    await page.goto("/studies")
+    await expect(h1(page)).toHaveText("Five things the record shows.")
+    const tiles = page.locator(".fc-tile")
+    await expect(tiles).toHaveCount(5)
+    const hrefs = await tiles.evaluateAll((els) => els.map((el) => el.getAttribute("href")))
+    expect(hrefs).toEqual(["/shooting", "/playoffs", "/availability", "/shot-value", "/officiating"])
+    for (const tile of await tiles.all()) {
+      await expect(tile.getByRole("heading", { level: 2 })).toHaveText(/\?$/)
+      await expect(tile.locator(".fc-n")).not.toBeEmpty()
+    }
+    // Every rate on a tile carries its count; no tile shows odds or a pick.
+    for (const rate of await page.locator("[data-fc-rate]").all()) await expect(rate).toHaveAttribute("data-fc-n", /^\d+$/)
+    await expect(page.locator("main")).not.toContainText(/odds|probabilit|\bpick\b/i)
+  })
+
+  test("the shooting tile reads the published players, not a sample", async ({ page }) => {
+    await page.goto("/studies")
+    const tile = page.locator('[data-study="shooting"]')
+    await expect(tile.locator(".fc-k")).toContainText(/\d+ higher.*\d+ lower.*\d+ about the same/)
+    await expect(tile.locator(".fc-n")).toContainText(/\d{4}-\d{2} · \d+ players with 50\+ shots in both rest groups/)
+  })
+})
+
+test.describe("the list", () => {
+  test("careers since 1996-97 against luck, each figure with its shots", async ({ page }) => {
+    await page.goto("/shooting")
+    await expect(h1(page)).toHaveText(LIST)
+    await expect(page.locator(".fc-hero svg[role=img]")).toHaveAttribute("aria-label", /players beyond two margins|beyond two margins/)
+    await expect(page.getByRole("status").filter({ hasText: /of [\d,]+ players\. Showing 50\./ })).toBeVisible()
+    await expect(rows(page)).toHaveCount(50)
+    for (const rate of await page.locator(".fc-players [data-fc-rate]").all()) await expect(rate).toHaveAttribute("data-fc-n", /^\d+$/)
+  })
+
+  test("finds an accented name typed without its accents, and writes the filters into the URL", async ({ page }) => {
+    await page.goto("/shooting")
+    await page.getByLabel("Find a player or team").fill("jokic")
+    await page.getByRole("button", { name: "Apply" }).click()
+    await expect(page).toHaveURL(/\/shooting\?q=jokic/)
+    await expect(rows(page)).toHaveCount(1)
+    await expect(rows(page).first().getByRole("link")).toHaveText("Nikola Jokić")
+    await page.getByRole("link", { name: "Clear all" }).click()
+    await expect(page).toHaveURL(/\/shooting(#sh-h)?$/)
+    await expect(rows(page)).toHaveCount(50)
+  })
+
+  test("the team filter narrows to one franchise, old codes folded in", async ({ page }) => {
+    await page.goto("/shooting?team=OKC&vol=all")
+    await expect(page.getByRole("combobox", { name: /^Team/ })).toHaveValue("OKC")
+    const teams = await rows(page).locator(".fc-pnm small").allInnerTexts()
+    expect(teams.length).toBeGreaterThan(0)
+    for (const t of teams) expect(t).toMatch(/\b(OKC|SEA)\b/)
+  })
+
+  test("best and worst judge only players with enough shots, ahead of small samples", async ({ page }) => {
+    for (const sort of ["best", "worst"]) {
+      await page.goto(`/shooting?team=BOS&sort=${sort}&vol=all&n=400`)
+      await expect(rows(page).first()).toBeVisible()
+      const thin = await rows(page).evaluateAll((els) => els.map((el) => el.classList.contains("fc-thin")))
+      const firstThin = thin.indexOf(true)
+      expect(firstThin).toBeGreaterThan(0)
+      expect(thin.slice(firstThin).every(Boolean)).toBe(true)
+      // Players with a group under 20 shots have no difference to sort, so they are left out.
+      await expect(rows(page).locator('[data-l="Difference, points"] > [data-fc-missing]')).toHaveCount(0)
+    }
+  })
+
+  test("Show 50 more adds the next players and keeps the place in the URL", async ({ page }) => {
+    await page.goto("/shooting")
+    await page.getByRole("link", { name: "Show 50 more" }).click()
+    await expect(page).toHaveURL(/n=100#r50$/)
+    await expect(rows(page)).toHaveCount(100)
+  })
+
+  test("no match says so and offers the way back", async ({ page }) => {
+    await page.goto("/shooting?q=zzzzqq")
+    await expect(page.locator("main")).toContainText('No player matches "zzzzqq"')
+    await expect(page.getByRole("link", { name: "Clear all filters" })).toHaveAttribute("href", "/shooting#sh-h")
+  })
+})
+
+test.describe("one player", () => {
+  test("a player page by id: seasons, career and the numbers", async ({ page }) => {
+    await page.goto("/shooting?player=nba%3A2544")
+    await expect(h1(page)).toHaveText(/^LeBron James shot higher with 2\+ days off in \d+ of \d+ seasons and lower in \d+/)
+    await expect(page.locator(".fc-sx-plot[role=img]")).toHaveAttribute("aria-label", /^LeBron James, rested minus no rest/)
+    await expect(page.locator(".fc-pcell")).toHaveCount(3)
+    await expect(page.getByRole("region", { name: "LeBron James by season" }).locator("tbody tr")).not.toHaveCount(0)
+    await expect(page.getByRole("link", { name: "All players" })).toHaveAttribute("href", "/shooting")
+  })
+
+  test("a list name opens that player's page", async ({ page }) => {
+    await page.goto("/shooting?q=lebron")
+    await rows(page).first().getByRole("link", { name: "LeBron James" }).click()
+    await expect(page).toHaveURL(/\/shooting\?player=nba%3A2544$/)
+    await expect(h1(page)).toHaveText(/^LeBron James /)
+  })
+
+  test("two players who share a name keep two pages (D-167)", async ({ page }) => {
+    await page.goto("/shooting?player=nba%3A203183")
+    await expect(h1(page)).toHaveText(/^Tony Mitchell /)
+    const firstTable = await page.locator(".fc-stbl tbody").innerText()
+    await page.goto("/shooting?player=nba%3A203502")
+    await expect(h1(page)).toHaveText(/^Tony Mitchell /)
+    expect(await page.locator(".fc-stbl tbody").innerText()).not.toBe(firstTable)
+    // An old name link still works: a shared name asks which one.
+    await page.goto("/shooting?player=Tony+Mitchell")
+    await expect(h1(page)).toHaveText("2 players are named Tony Mitchell.")
+    const links = page.locator(".fc-pickone a")
+    await expect(links).toHaveCount(2)
+    expect(await links.evaluateAll((els) => els.map((el) => el.getAttribute("href")).sort()))
+      .toEqual(["/shooting?player=nba%3A203183", "/shooting?player=nba%3A203502"])
+  })
+
+  test("a unique old name link opens the player", async ({ page }) => {
+    await page.goto("/shooting?player=Stephen+Curry")
+    await expect(h1(page)).toHaveText(/^Stephen Curry shot /)
+  })
+
+  test("an unknown player says so and offers a search", async ({ page }) => {
+    await page.goto("/shooting?player=Nobody+Here")
+    await expect(h1(page)).toHaveText("We have no player named Nobody Here.")
+    await expect(page.getByRole("link", { name: 'Search for "Nobody Here"' })).toHaveAttribute("href", "/shooting?q=Nobody%20Here#sh-h")
+  })
+})
+
+test.describe("states", () => {
+  test("a group under 20 shots shows a dash, never a rate", async ({ page }) => {
+    await playerExport(page, { ...historical, seasons: [[0, 2025, 0, 25, 70, 1000, 50, 19, 60, 300, 52, 1000, 192, 312, 2000, 384, 624]] })
+    await page.goto("/shooting?vol=all")
+    const row = rows(page).first()
+    await expect(row.locator('[data-l="No rest"] [data-fc-missing]')).toBeVisible()
+    await expect(row.locator('[data-l="Difference, points"] [data-fc-missing]')).toBeVisible()
+    await expect(row.locator('[data-l="2+ days off"] [data-fc-rate]')).toHaveAttribute("data-fc-n", "300")
+  })
+
+  test("early in a season the current season stays out of careers and says so", async ({ page }) => {
+    await playerExport(page, early)
+    await page.goto("/shooting?vol=all")
+    await expect(rows(page)).toHaveCount(1)
+    await expect(page.locator("main")).toContainText("2026-27 is not in these career figures yet. After 16 games")
+    await page.goto("/shooting?player=espn%3A9")
+    await expect(h1(page)).toHaveText("Current Player has no season with enough shots in both groups.")
+    await expect(page.locator("main")).toContainText("there is no career line yet")
+  })
+
+  test("a joined player's season under way shows in the table as so far", async ({ page }) => {
+    await playerExport(page, { ...early, names: historical.names, playerIds: ["nba:1"], seasonOnlyPlayers: [],
+      seasons: [...historical.seasons, [0, 2026, 0, 26, 1, 1, 150, 0, 0, 0, 0, 3, 0, 0, 9, 0, 0]] })
+    await page.goto("/shooting?player=nba%3A1")
+    await expect(page.locator(".fc-stbl tbody tr").first()).toContainText("so far")
+    await expect(page.locator(".fc-sub").first()).toContainText("so far")
+  })
+
+  test("a failed load says so and retries", async ({ page }) => {
+    let fail = true
+    await page.route("**/api/player-rest", (route) => route.fulfill(fail ? { status: 500, json: { error: "Unavailable" } } : { json: historical }))
+    await page.goto("/shooting")
+    await expect(page.getByText("The player figures did not load")).toBeVisible()
+    fail = false
+    await page.getByRole("button", { name: "Try again" }).click()
+    await expect(rows(page)).toHaveCount(1)
+  })
+
+  test("while loading, the page is named and busy", async ({ page }) => {
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => { release = resolve })
+    await page.route("**/api/player-rest", async (route) => { await gate; await route.fulfill({ json: historical }) })
+    await page.goto("/shooting")
+    await expect(h1(page)).toHaveText("Shooting by rest")
+    await expect(page.locator(".fc-shooting[aria-busy=true]")).toBeVisible()
+    release()
+    await expect(rows(page)).toHaveCount(1)
+  })
+})
+
+test.describe("in both themes", () => {
+  for (const theme of ["light", "dark"] as Theme[]) {
+    for (const path of ["/studies", "/shooting?player=nba%3A2544", "/shooting?player=Tony+Mitchell"]) {
+      test(`${path} passes axe and keeps 44 px targets in ${theme}`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await open(page, path, theme)
+        await expect(h1(page)).toBeVisible()
+        const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()
+        expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([])
+        expect(await smallTargets(page)).toEqual([])
+        expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0)
+      })
+    }
   }
-});
+})

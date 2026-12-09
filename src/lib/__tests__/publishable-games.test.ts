@@ -47,9 +47,10 @@ const PUBLISHING_READERS = [
 /**
  * Readers that count physical schedule load rather than publishable rows. They must stay
  * unfiltered to agree with `fatigue-recent-games.ts`, which is also unfiltered — filtering one
- * side would render two contradictory density figures on the same card.
+ * side would render two contradictory density figures on the same card. The Season strip's days
+ * (`getStripRows`) are the same physical schedule drawn day by day.
  */
-const DENSITY_READERS = ["getTeamGameCountsInDaysBefore", "computeScheduleDensityMap"] as const;
+const DENSITY_READERS = ["getTeamGameCountsInDaysBefore", "computeScheduleDensityMap", "getStripRows"] as const;
 
 describe("publishableGames", () => {
   it.each(PUBLISHING_READERS)("%s applies the rule", (name) => {

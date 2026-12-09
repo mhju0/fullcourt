@@ -70,9 +70,10 @@ The suites cover routes, keyboard controls, source/error states, URL/history res
 responsive layout, motion, and axe accessibility scans. Run relevant checks after changes and
 review rendered screenshots. Physical-device and human screen-reader testing remain separate.
 
-`pnpm audit:alignment` is an advisory measurement report, not an assertion gate. Long-lived
-polling can prevent network idle. Regression assertions are in `alignment-law.spec.ts` and
-`layout-integrity.spec.ts`; do not report an unfinished advisory sweep as a pass.
+The 2.0 route checks (ADR 0017) are `shell.spec.ts`, `answer-first.spec.ts`,
+`accessibility.spec.ts`, `layout.spec.ts` and `truths.spec.ts`. They read one route list,
+`e2e/fixtures/routes.ts`, where an old screen that fails a check is listed as a known failure with
+its reason until its screen is rebuilt. Checks of single pre-2.0 screens wait in `e2e/legacy/`.
 
 ## Workflows and deployment
 

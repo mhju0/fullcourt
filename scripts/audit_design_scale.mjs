@@ -28,7 +28,7 @@
  *
  * Written to a file rather than stdout on purpose: this environment has masked numeric digits in
  * Bash stdout before (CLAUDE.md, Evidence discipline), and a scale audit read off a corrupted
- * stdout is worse than no audit. Same reason as e2e/alignment-audit.spec.ts.
+ * stdout is worse than no audit.
  */
 import { readdirSync, readFileSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -54,27 +54,17 @@ const SPACE_OK = new Set([...SPACE_SCALE, 0, 28]);
  */
 const EXEMPT = [
   { match: /^src\/components\/officiating\.module\.css$/, raw: /font-size:\s*clamp\(80px,\s*8vw,\s*112px\)/, why: "D-59 owner-approved big-stat Officiating hero; remaining styles use the shared scale" },
-  // A full-bleed editorial surface on its own fluid clamp() display scale. Exempt by name from
-  // e2e/alignment-audit.spec.ts for the same reason.
-  { match: /^src\/components\/home\.module\.css$/, why: "the front door: fluid clamp() display scale" },
   // A fixed 1200×630 brand asset, not a page.
   { match: /^src\/app\/opengraph-image\.tsx$/, why: "brand asset, not a page" },
   { match: /^src\/lib\/brand\//, why: "brand asset, not a page" },
   // Vendored shadcn; its sizes live inside has-data-* variant selectors.
   { match: /^src\/components\/ui\/button\.tsx$/, why: "vendored shadcn" },
-  // Line-level: everything else in this file is on the scale, so exempting the whole file would
-  // hide real drift. The wordmark is sized to the brand zone beside a 34px mark, not to a
-  // text role; resizing it is a branding decision.
-  {
-    match: /^src\/components\/nav-bar\.tsx$/,
-    raw: /fontSize: "22px"/,
-    why: "the brand wordmark, sized to the brand bar",
-  },
-  {
-    match: /^src\/app\/explore\/page\.tsx$/,
-    raw: /^\s*<ul aria-label="Basketball studies" className="grid grid-cols-1 gap-2\.5 sm:auto-rows-fr sm:grid-cols-2 sm:gap-4">\s*$/,
-    why: "D-134 owner-approved Explore mobile compact-card 10px gap",
-  },
+  // The 2.0 redesign (ADR 0017) brings its own type and spacing, ported from the approved
+  // prototype; this audit's scale is the pre-2.0 one it replaces, screen by screen.
+  { match: /^src\/app\/shell\.css$/, why: "ADR 0017: the 2.0 shell, on the prototype's scale" },
+  { match: /^src\/components\/shell\//, why: "ADR 0017: the 2.0 shell, on the prototype's scale" },
+  { match: /^src\/app\/nights\.css$/, why: "ADR 0017: Tonight and Game, on the prototype's scale" },
+  { match: /^src\/components\/nights\//, why: "ADR 0017: Tonight and Game, on the prototype's scale" },
   {
     match: /^src\/components\/study-link\.module\.css$/,
     raw: /^\s*padding: 14px 40px 14px 16px;\s*$/,

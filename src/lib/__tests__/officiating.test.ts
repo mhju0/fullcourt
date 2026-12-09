@@ -4,6 +4,10 @@ import {
   categoryLabel,
   filterReviews,
   reviewUrl,
+  missedShare,
+  reviewGameSeason,
+  reviewPageSize,
+  reviewTeams,
   summarizeSeasons,
   type ReviewSeason,
 } from "@/lib/officiating";
@@ -75,5 +79,26 @@ describe("officiating page payload", () => {
     expect(summaries.every((s) => !("games" in s))).toBe(true);
     // The page used to serialize all ~4,500 games (~1.6 MB) into its first load.
     expect(JSON.stringify(summaries).length).toBeLessThan(20_000);
+  });
+});
+
+describe("the close-game study", () => {
+  it("keeps the game season and page size bounded", () => {
+    expect(reviewGameSeason("0022300001")).toBe("2023-24");
+    expect(reviewGameSeason("0029900001")).toBe("2099-00");
+    expect(reviewGameSeason("0022300001/")).toBeNull();
+    expect(reviewPageSize("100")).toBe(100);
+    expect(reviewPageSize("Infinity")).toBe(50);
+    expect(reviewPageSize("99999")).toBe(2000);
+  });
+
+  it("counts each reviewed game and its errors for both teams, with a ten-error share floor", () => {
+    const games = data.seasons[0].games;
+    const rows = reviewTeams(games);
+    expect(rows.reduce((total, row) => total + row.games, 0)).toBe(games.length * 2);
+    expect(rows.reduce((total, row) => total + row.missed, 0)).toBe(data.seasons[0].missed * 2);
+    expect(rows.reduce((total, row) => total + row.wrong, 0)).toBe(data.seasons[0].wrong * 2);
+    expect(missedShare({ missed: 9, wrong: 0 })).toBeNull();
+    expect(missedShare({ missed: 9, wrong: 1 })).toBe(90);
   });
 });

@@ -337,13 +337,15 @@ function weekDateKeys(dateKey: string): string[] {
 export function seasonCalendarDays(state: SlateState): GameDateCount[] {
   if (state.daysStatus !== "ready" || state.days.length === 0) return [];
   const counts = new Map(state.days.map((day) => [day.date, day.gameCount]));
+  const indexed = new Map(state.days.map((day) => [day.date, day]));
   const dates = [...counts.keys()].sort();
   const result: GameDateCount[] = [];
   for (let date = dates[0]; date <= dates[dates.length - 1]; date = shiftDateKey(date, 1)) {
     // NBA suspended play after March 11 and resumed July 30, 2020:
     // https://www.nba.com/news/nba-suspends-season-following-tonights-games
     const suspended = state.season === "2019-20" && date >= "2020-03-12" && date < "2020-07-30";
-    if (!suspended || counts.has(date)) result.push({ date, gameCount: state.observedCounts[date] ?? counts.get(date) ?? 0 });
+    const day = indexed.get(date);
+    if (!suspended || counts.has(date)) result.push({ date, gameCount: state.observedCounts[date] ?? counts.get(date) ?? 0, clearHomeRested: day?.clearHomeRested ?? 0, measuredGames: day?.measuredGames ?? 0, ...(day?.projected ? { projected: true } : {}) });
   }
   return result;
 }
@@ -357,7 +359,7 @@ export function canShiftDay(state: SlateState, delta: -1 | 1): boolean {
 export function weekDays(state: SlateState): readonly (GameDateCount & { disabled?: boolean })[] {
   if (state.daysStatus !== "ready" || !state.selectedDate) return [];
   const days = new Map(seasonCalendarDays(state).map(day => [day.date, day]));
-  return weekDateKeys(state.selectedDate).map(date => days.get(date) ?? { date, gameCount: 0, disabled: true });
+  return weekDateKeys(state.selectedDate).map(date => days.get(date) ?? { date, gameCount: 0, clearHomeRested: 0, measuredGames: 0, disabled: true });
 }
 
 /** Only in-season dates, offset to their actual weekday in the month grid. */

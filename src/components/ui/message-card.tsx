@@ -6,7 +6,7 @@ import { termCardStyle, TRACK } from "@/lib/terminal-styles"
  *
  * Every content module used to decide this for itself, and they disagreed — five visual shapes
  * across eight sites, one discarding the error message entirely, and `role="alert"` on two of
- * them. This was already the right answer; it just lived inside shot-quality-content.
+ * them. This was already the right answer; it first lived inside the old Shot value screen.
  *
  * `role="alert"` on the error tone is the point of having one of these: a failure a sighted
  * reader sees replace the page was previously silent to a screen reader on six of eight

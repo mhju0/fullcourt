@@ -471,7 +471,7 @@ freshness = 0 while d ≤ ${K.freshnessPlateauDays}, then
           advantage ({gapRangeSpan(gapRangeByKey("large"))}) is a fatigue-score gap of at
           least {gapRangeByKey("large").min}, not {gapRangeByKey("large").min} days of rest.
           Each game falls into one of three gap sizes: small, medium or large.{" "}
-          <Link href="/analysis" className="underline underline-offset-4">Model Results</Link>{" "}
+          <Link href="/history" className="underline underline-offset-4">Does rest matter?</Link>{" "}
           has the live counts by gap size.
         </Prose>
         <Note>

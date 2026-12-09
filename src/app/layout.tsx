@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import Link from "next/link";
 import localFont from "next/font/local";
-import { PageSearchButton } from "@/components/page-search-button";
-import { BottomNav } from "@/components/bottom-nav";
-import { CommandPaletteMount } from "@/components/command-palette-mount";
 import { RouteTransitionLifecycle } from "@/lib/route-transition";
-import { NavBar } from "@/components/nav-bar";
+import { SiteHeader } from "@/components/shell/site-header";
+import { SiteFooter } from "@/components/shell/site-footer";
 import "./globals.css";
+import "./shell.css";
+import "./nights.css";
 import { SITE_URL } from "@/lib/site-url";
-import { REPORT_ERROR_HREF } from "@/lib/contact";
+import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme";
 
 // One family for body AND headings — the Front Office direction (docs/design/
 // mocks/08-front-office.html, adopted 2026-08-09) separates titles from prose by
@@ -45,10 +44,13 @@ const geistMono = localFont({
 const SITE_DESC =
   "NBA analytics for rest, travel, and schedule density, checked against games since 1985-86. Explore shooting, playoff series, availability, and officiating with methods and limitations.";
 
-// The app is committed light-only (globals.css sets color-scheme: light), so pin the
-// mobile browser chrome to --term-bg instead of letting Safari/Chrome pick a default.
+// The browser chrome takes each theme's --bg. The theme follows the device (ADR 0017, O4); a
+// theme pinned in the footer rewrites these on the client (theme-toggle.tsx).
 export const viewport: Viewport = {
-  themeColor: "#F3F8FC",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -87,65 +89,30 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // The head script sets data-theme before the first paint, so React must accept the attribute.
     <html
       lang="en"
       className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col font-sans text-foreground">
-        {/* First tab stop on every page (ESPN carries the same link; Naver's equivalent is
-            본문 바로가기). A keyboard or screen-reader visitor otherwise walks the full nav —
-            brand link, four tabs and a reference landmark — before every page's content.
-            `sr-only` until focused, so it costs the visual design nothing at rest. */}
-        <a
-          href="#main"
-          className="mono sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-[var(--term-radius)] focus:border focus:border-[var(--term-border)] focus:bg-[var(--term-surface)] focus:px-4 focus:py-2 focus:text-[12px] focus:font-semibold focus:text-[var(--term-text)]"
-        >
-          Skip to main content
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col font-sans">
+        {/* The first tab stop on every page. */}
+        <a href="#main" className="fc-skip">
+          Skip to content
         </a>
         <RouteTransitionLifecycle />
-        <NavBar />
+        <SiteHeader />
 
-        {/* tabIndex -1 so the skip link's fragment navigation actually moves focus here —
-            without it the URL changes and the next Tab starts from the nav anyway. */}
-        {/* At least one screen tall, so the footer starts below the fold: while a page waits on
-            its data the footer is never on screen, and loaded content cannot push it away (CLS). */}
-        <main id="main" tabIndex={-1} className="min-h-svh flex-1 outline-none">
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</div>
+        {/* tabIndex -1 lets the skip link move focus here. At least one screen tall, so the footer
+            starts below the fold and loading content cannot push it away. */}
+        <main id="main" tabIndex={-1} className="fc-main">
+          <div className="fc-wrap fc-main-in">{children}</div>
         </main>
 
-        <footer
-          className="mono"
-          style={{
-            background: "var(--term-surface-2)",
-            borderTop: "1px solid var(--term-border)",
-          }}
-        >
-          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-x-6 px-4 py-2 sm:px-6 lg:flex-row lg:items-center">
-            <nav aria-label="Footer" className="site-footer-links">
-              <Link href="/about">About FullCourt</Link>
-              <Link href="/behind-the-data">Methods</Link>
-              <Link href="/how-it-was-built">How it was built</Link>
-              <a href="https://github.com/mhju0/fullcourt">Source ↗</a>
-              <Link href="/data-status">Data status</Link>
-              <Link href="/privacy">Privacy</Link>
-              <a href={REPORT_ERROR_HREF}>Report an error</a>
-              <PageSearchButton />
-            </nav>
-          </div>
-          <p className="site-footer-notice mx-auto max-w-7xl px-4 pb-4 sm:px-6">
-            FullCourt is an independent project. It is not affiliated with or endorsed by the NBA or its teams. Team names and logos belong to their owners.
-          </p>
-        </footer>
-
-        {/* The phone dock and the ⌘K palette (2026-08-29 shell merge). Both are chrome, not
-            page content: the dock is fixed below `lg` (body reserves its height in
-            globals.css). What mounts here is the palette's *doorbell*, not the palette — ~1KB of
-            listeners, so ⌘K works on every route, while `cmdk` and the sixteen `@radix-ui/*`
-            packages behind it are fetched on the first summon (2026-09-01). Do not collapse this
-            back into a static `CommandPalette` import: that is the thing that was removed. */}
-        <BottomNav />
-        <CommandPaletteMount />
-
+        <SiteFooter />
         <Analytics />
       </body>
     </html>

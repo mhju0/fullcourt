@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LARGE_REST_EDGE_THRESHOLD, MEDIUM_REST_EDGE_THRESHOLD } from "@/components/matchup-parts";
+import { LARGE_REST_EDGE_THRESHOLD, MEDIUM_REST_EDGE_THRESHOLD } from "@/lib/rest-edge";
 import {
   GAP_RANGES,
   NEUTRAL_REST_ADVANTAGE_THRESHOLD,

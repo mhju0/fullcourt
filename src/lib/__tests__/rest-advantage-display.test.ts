@@ -7,7 +7,7 @@ import {
   homeWinRateWhenVisitorRested,
 } from "@/lib/rest-advantage-display";
 import { NEUTRAL_REST_ADVANTAGE_THRESHOLD } from "@/lib/rest-advantage-evidence";
-import { LARGE_REST_EDGE_THRESHOLD, MEDIUM_REST_EDGE_THRESHOLD } from "@/components/matchup-parts";
+import { LARGE_REST_EDGE_THRESHOLD, MEDIUM_REST_EDGE_THRESHOLD } from "@/lib/rest-edge";
 
 describe("formatRestAdvantageDisplay", () => {
   it("labels the away team when the API marks away as advantaged", () => {

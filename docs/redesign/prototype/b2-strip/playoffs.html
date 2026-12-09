@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FullCourt</title>
+<meta name="description" content="FullCourt prototype, b2 Season strip. Sample data.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="b2.css">
+<link rel="stylesheet" href="css/studies.css">
+<script>
+(function () {
+  var t = null;
+  try { t = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+  document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+  window.addEventListener("pagereveal", function (e) { window.__fcZoom = !!e.viewTransition; });
+})();
+</script>
+</head>
+<body data-page="playoffs">
+<noscript><p style="padding:1rem">This prototype needs JavaScript to draw its sample data.</p></noscript>
+<script src="../data.js"></script>
+<script src="data/studies.js"></script>
+<script src="synth.js"></script>
+<script src="core.js"></script>
+<script src="pages/playoffs.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

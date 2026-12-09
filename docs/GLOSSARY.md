@@ -19,7 +19,7 @@ a fixture requires a reviewed identity/tip-time operation. See [game lifecycle](
 
 **Neutral/no-call band**: An absolute rest advantage below `0.5`. The gap is compared at the fatigue scores' two decimals (`restAdvantageDifferential`, D-87), so a gap of 0.50 is a call and 0.49 is not. The site prints both cut to one decimal (0.5 and 0.4, D-98), which keeps the printed figure on the same side of 0.5. This band is unrelated to a neutral-site venue.
 
-**Rest edge size**: The size of an absolute rest advantage outside the neutral band: small from `0.5` to under `3`, medium from `3` to under `5`, large at `5` or more (D-101). A combined count of medium and large reads “3+ rest edges” on every tab (D-108). The label names the gap only; which games are counted is said beside it. The Games board and BY TEAM mark and count medium and large only when the rested team is at home off a neutral site (`restEdgeSize`), so their tiles say so beside the figure (“at home”, “rested team at home”). Schedule Edge counts them whichever team is at home and says so. “Big edge” is retired (D-108). /analysis charts the three sizes and filters its explorer by them (D-102).
+**Rest edge size**: The size of an absolute rest advantage outside the neutral band: small from `0.5` to under `3`, medium from `3` to under `5`, large at `5` or more (D-101). A combined count of medium and large reads “3+ rest edges” on every tab (D-108). The label names the gap only; which games are counted is said beside it. The Games board and BY TEAM mark and count medium and large only when the rested team is at home off a neutral site (`restEdgeSize`), so their tiles say so beside the figure (“at home”, “rested team at home”). Schedule Edge counts them whichever team is at home and says so. “Big edge” is retired (D-108). Does rest matter? (`/history`) reads the three sizes against home court (D-102, D-172).
 
 **Decidable**: A gap outside the neutral band, identifying a more-rested side. This is separate from whether the game is called or publishable.
 
@@ -83,23 +83,16 @@ a fixture requires a reviewed identity/tip-time operation. See [game lifecycle](
 
 ## Page headers and navigation
 
-Interior pages use `PageHeader`: eyebrow, plain title, concise description, then a method link where applicable. The eyebrow identifies subject and unit or scope. The description explains the comparison and any limitation needed to read it. Keep desktop descriptions within the tested two-line measure; let mobile text reflow. The front page uses its own hero.
+Each page opens with one heading that states the answer or identifies the task. Scales, sample sizes and limitations appear beside the comparison they explain. The shell has the same five tabs in both themes.
 
-| Navigation label | Route | Page title |
+| Navigation | Route | What it answers |
 | --- | --- | --- |
-| Games | `/games` | Games |
-| Season Report | `/season` | Season Report |
-| Schedule Edge | `/schedule` | Schedule Edge |
-| Model Results | `/analysis` | Model Results |
-| Home-court advantage | `/home-court` | Home-court advantage |
-| Playoff Rest | `/playoffs` | Playoff Rest |
-| Player Shooting | `/shooting` | Player Shooting by Rest |
-| Shot Value | `/shot-quality` | Expected Shot Value |
-| Availability Cost | `/availability` | Availability Cost |
-| Officiating | `/officiating` | Officiating |
-| Explore | `/explore` | Explore |
-| Behind the Data | `/behind-the-data` | Behind the data |
+| Tonight | `/`, `/game` | Which home teams have a clear rest gap on the selected night, and what explains it? |
+| Teams | `/teams` | How does one team's season schedule unfold? |
+| League | `/league` | How does schedule load compare across teams this season? |
+| Does rest matter? (History on narrow screens) | `/history` | What happened historically, compared with the home baseline? |
+| Studies | `/studies` | What do shooting, shot value, playoffs, absences and officiating show? |
 
-Games, Season Report, Schedule Edge, and Explore are the four primary destinations on desktop and mobile. Other analyses are reached through Explore. Behind the Data has a separate Reference landmark. The wordmark reaches `/`; `/about` contains the brand story. `/referees` redirects to Officiating; historical referee research remains in the methodology archive.
+Find and the footer also reach How it's measured, Data status and About. The wordmark reaches Tonight. Historical referee research is in the methods archive.
 
 FullCourt is the product; rest advantage is the metric. Internal module names such as Playoff Predictor, Shot Quality, and Schedule Disparity remain unchanged.

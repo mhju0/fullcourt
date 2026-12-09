@@ -2573,7 +2573,7 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
   그대로 두고, tau가 0일 때 /shooting은 이 선수의 휴식 효과를 평균과 구별할 수 없다고 쓴다.
 - 포지션 수정은 다음 `export_player_rest.py` 재생성 때 반영된다.
 
-## D-166 — Season strip 리디자인 승인과 빌드 계획 (2026-12-07, 제안)
+## D-166 — Season strip 리디자인 승인과 빌드 계획 (2026-12-07, 승인)
 
 - 소유자가 4단계 UI/UX 개편의 최종 프로토타입(B · Season strip, `.scratch/redesign/b2-strip`,
   17개 화면)을 승인했다("looks good. keep going"). 결정 기록은
@@ -2590,4 +2590,135 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 - 2026-12-07 소유자 답변: 주소 변경 전부 확인(O1), 슈팅 20샷 미만은 "—"(O2), 선수 판정은 저장된 표준오차의 2배 기준(O3), 테마는 기기 설정 + 토글(O4), 플레이오프 시리즈 모델은 중단하되 저장 이력은 유지(O5, ADR 0012), Split Ink 유지(O6), 프로토타입은 복사 데이터 없이 저장소에 보관(O7), 통합 브랜치에서 2.0.0 한 번에 출시(O8), Geist·Geist Mono 유지(O9), /privacy는 About으로 통합하고 리디렉션(O10).
 - 시작 승인 전에 소유자가 그래픽 다듬기, 글을 줄인 Studies, 흰 배경 검토를 요청했다.
 - 같은 날 소유자가 콘셉트 중 흰 배경(B)과 한눈에 읽히는 Studies(큰 숫자 하나와 그림 하나)를 골랐고, 슈팅 지도의 코트 도형만 더 다듬으라고 했다. 그래픽 규칙은 ADR 0017의 Graphics 절에 적었다. 이 다듬기가 끝나면 빌드를 진행한다.
-- 상태는 제안이다. 소유자가 시작을 승인하면 ADR 0017을 수용으로, ADR 0010을 대체됨으로 바꾼다.
+- 2026-12-07 소유자가 다듬기 결과를 보고 빌드 시작을 승인했다("Keep going! Everything looks great"). ESLint·Tailwind 제외(#293)를 main에 병합한 뒤 `redesign/v2`를 만들었다. ADR 0017은 이 통합 브랜치에서 수용, ADR 0010은 대체됨으로 바꿨고, main에는 2.0.0 출시 병합 때 반영된다. 그때까지 main의 규칙은 지금 서비스와 같다.
+
+## D-167 — 선수 검색과 선수 페이지의 키는 이름이 아니라 고정 선수 ID다 (2026-12-07)
+
+- Find의 선수 색인(`public/data/player-search.json`)은 `export_player_rest.py`의 `build_search_index`가 `player-rest.json`에서 만든다. 행은 이름, 마지막 팀, 첫·마지막 시즌, 고정 ID(`playerIds`, 예: `nba:203502`)다.
+- 이름과 시즌 범위로는 선수를 구별할 수 없다. 토니 미첼 두 명이 모두 2013-14 한 시즌만 뛰었다(DET, MIL). 프로토타입의 "이름 (시즌 to 시즌)" 키는 이 둘에서 겹치므로, 리디자인의 선수 페이지 주소와 검색은 ID를 키로 쓴다.
+- 색인은 데이터베이스 없이 `--search-index-only`로 다시 만들 수 있고, 테스트가 커밋된 두 파일이 서로 맞는지 확인한다.
+
+## D-168 — 2.0 셸의 임시 주소와 옛 화면의 다크 별칭 (2026-12-08, PR 4)
+
+- 다섯 탭은 새 화면이 생길 때까지 지금 있는 페이지를 가리킨다: Tonight `/games`, Teams `/games/team`, League `/schedule`, Does rest matter? `/analysis`, Studies `/explore`. 각 화면 PR(5~13)이 자기 탭의 주소를 바꾼다. Find의 선수 결과도 선수 페이지(PR 9)가 생길 때까지 `/shooting?year=career&q=<이름>`으로 간다. 색인의 키는 계속 선수 ID다(D-167).
+- 다크 테마에서 옛 `--term-*`와 shadcn 토큰은 새 토큰(`--bg`, `--ink`, `--rule` 등)의 별칭이 된다. 밝은 테마에서는 옛 값을 그대로 둔다. 별칭은 임시이고, 화면이 다시 만들어질 때마다 그 화면의 옛 토큰 사용이 사라진다. 다크 별칭의 글자 대비는 `theme-tokens.test.ts`가 AA로 확인한다.
+- 옛 화면이 새 e2e 검사(셸, 정답 먼저, 접근성, 레이아웃, 사실 규칙)를 통과하지 못하면 고치지 않고 `e2e/fixtures/routes.ts`에 경로별 이유와 함께 알려진 실패로 둔다. 알려진 실패는 반대로 확인되므로, 화면이 고쳐지면 그 줄을 지워야 테스트가 통과한다. 한 화면만 보는 옛 검사는 그 화면의 PR까지 `e2e/legacy/`에 남는다.
+- 헤더는 고정하지 않는다(`--term-chrome-h: 0px`).
+
+## D-169 — Tonight과 Game의 주소, 예측 표시, 과거 밤의 표시 (2026-12-08, PR 5)
+
+- `/`가 Tonight이다. `/games`와 `/upcoming`은 `/`로 리디렉션하고 쿼리(`date`, `game`)를 그대로 넘긴다. Tonight 탭의 임시 주소(D-168)도 `/`로 바뀌었다.
+- Tonight의 주소는 날짜 하나다. 오늘 밤은 `/`, 다른 밤은 `/?date=YYYY-MM-DD`이고, 시즌은 날짜에서 정한다. 날짜만으로 시즌이 정해지지 않을 때(2020 버블의 10월)만 `season`을 함께 쓴다. `season`과 `date`를 함께 가진 옛 링크도 그대로 열리고 짧은 형태로 바뀐다. `?game=<id>`는 그 경기를 화면 가운데로 가져오고 표시한다.
+- 단일 경기 페이지는 `/game?id=<id>&date=<날짜>`다(`&team=<코드>`이면 그 팀 시즌으로 돌아가는 링크가 생긴다). 경로 대신 쿼리를 쓰는 이유는 `routes.ts`의 경로 목록이 고정 경로만 다루기 때문이다. `id`가 없으면 그 밤(없으면 그 전의 가장 가까운 밤)에서 Tonight 순서의 첫 경기를 연다.
+- 날짜 색인(`/api/games/dates`)에 날짜별 `projected`가 생겼다. 그 시즌의 첫 미경기일 이후 날짜이면 참이다(`isProjectedFatigue`). 날짜 선택기와 Tonight의 제목은 이것과 경기의 `projectedFatigue`로 "예측" 표시를 한다. 측정 경기가 0인 밤은 0이 아니라 "—"다.
+- 과거 밤에는 경기별 승패 표시가 없다. 최종 점수는 중립 문장("Final: Brooklyn 100, Boston 110")으로만 보이고, 밤 전체의 합계("More-rested home teams won X of Y. One night proves nothing.")만 둔다. Game 페이지의 최근 5경기는 팀 폼이라 W/L을 둔다. 금지 대상은 휴식한 쪽이 이겼는지를 경기마다 표시하는 것이다.
+- 컵 일정이 확정되지 않은 경기(`cupSchedulePending`)는 예전 휴식 수치가 남아 있어도 호출하지 않고 숫자도 보이지 않는다.
+- 옛 홈의 연구 결과 요약은 History(PR 8), League(PR 7), Data status에서 다시 보인다. 그 사이에는 사이트에 없다. "어젯밤" 절도 이 PR에서 만들지 않았다.
+
+## D-170 — Team의 주소와 시즌 스트립, 단일 경기 승패 없음 (2026-12-09, PR 6)
+
+- `/teams`가 Team이다. `/games/team`은 `/teams`로 리디렉션하고 `team`과 `season`을 그대로 넘긴다. Teams 탭, Find의 팀 결과, 10일 스트립의 팀 코드, Game의 "Back to <팀>'s season", League의 팀 링크, 404 페이지가 모두 `/teams`를 가리킨다.
+- `team` 없이 열면 팀을 고르라는 화면(선택 상자와 30팀)을 보여 준다. 프로토타입은 기본 팀(DEN)을 열었지만, 탭이 임의의 한 팀으로 가는 것보다 고르게 하는 편이 정직하다고 판단했다. 모르는 팀 코드는 "We don't know that team."과 같은 선택 화면이다.
+- 시즌 스트립의 표시는 Tonight과 같은 규칙이다(`restReading`, `restEdgeSize`). 그 팀이 홈에서 3 이상 더 쉬었을 때만 청록, 그런 홈 팀을 상대하는 원정일 때만 주황이고, 나머지(작은 차이, 휴식한 원정팀, 중립 경기장)는 잉크색이다. 컵 일정이 정해지지 않은 경기는 남은 휴식 수치가 있어도 CUP만 보인다(D-169). 첫 미경기일 이후 경기는 "Projected from the schedule"로 읽힌다.
+- 단일 경기에는 이긴 경기, 진 경기 표시가 없다(ADR 0017, 소유자 확인 2026-12-09). 프로토타입의 스트립은 경기마다 W/L을 붙이고 읽기 문장에 "Won 110-100"을 썼지만, 그 자리는 비우고 끝난 경기는 중립 점수 문장("Final: Boston 100, Denver 110")으로만 읽는다. 같은 날 소유자가 Game의 최근 5경기 W/L은 팀 폼으로 유지한다고 확인했다(D-169).
+- 휴식별 성적 표는 홈과 원정을 나눠 각각 아무 홈 팀, 아무 원정팀이 이기는 비율(경기 수 포함)과 나란히 읽는다. 경기가 없는 칸은 0이 아니라 "—"다. 중립 경기장 경기와 휴식 수치가 없는 경기는 세지 않고 그 수를 적는다.
+- D-164의 2주 달력은 시즌 스트립이 맡는다. 상대 코드에 원정은 `@`, 중립 경기장은 `*`, 읽기 문장에 경기장 도시, 휴식일·백투백·6일 4경기, 오늘 선(경기가 없으면 "Today, no game")이 들어간다. 날짜마다 칸을 그리지는 않는다.
+- 프로토타입의 "10일 확대"는 문서 간 뷰 전환이다. 클라이언트 이동에서는 일어나지 않고 Team의 데이터도 나중에 오므로, 10일 스트립의 팀 링크가 표시를 남기면 시즌 스트립이 도착할 때 한 번 커지는 대체 애니메이션(감속 동작 설정 시 없음)을 쓴다.
+- `matchup-parts.tsx`는 지웠다. 이 PR 전에도 Explore의 경기 모달과 Season이 쓰고 있었으므로, 검사가 붙은 로직은 그대로 `src/lib/rest-edge.ts`(`restEdgeRates`, `REST_EDGE_LABEL`)와 `src/lib/matchup-flags.ts`로, 쓰이는 컴포넌트는 `explore-game-parts.tsx`(PR 9에서 사라짐)와 `team-logo.tsx`(PR 7에서 사라짐)로 옮겼다. 쓰이지 않던 `RestEdgeBadge`는 지웠다.
+- "Big gaps coming up"의 표시는 이제 `restEdgeSize`가 정한다. 다가오는 경기 응답에 `neutralCity`를 더했다(읽기 전용).
+
+
+## D-171 — League의 주소, 시즌 하나, 시즌별 공개 보류, 빠진 것 (2026-12-09, PR 7)
+
+- `/league`가 League다. `/schedule`은 `/league`로, `/season`은 `/league#so-far`로 임시 리디렉션(307)하며 `season`을 포함한 쿼리를 그대로 넘긴다. Next는 목적지의 해시를 따로 붙이므로 `/season?season=2024-25`는 `/league?season=2024-25#so-far`에 도착하고, 데이터가 그려진 뒤 그 절로 스크롤한다. League 탭, Find, Team의 "See all 30 schedules", 사이트맵, Data status, Home court 표의 시즌 링크, 시즌 데이터 안내의 링크가 모두 `/league`를 가리킨다. Team의 "How a schedule is measured"는 방법 설명 글(`/behind-the-data/schedule-edge`)을 그대로 가리킨다.
+- 한 화면은 한 시즌이다. 주소에 시즌이 없으면 Season Report처럼 공개 확인(`/api/season-report-publication`)을 기다렸다가 공개된 가장 최근 시즌을 보여 주고, 현재 시즌이 공개 전이면 "Showing X. Y results are awaiting publication."이라고 적는다. 주소가 공개 전 시즌을 지정하면 그 시즌의 일정 순위는 보이고(일정만으로 계산되므로), 경기 결과로 읽는 것(지금까지의 시즌, 팀별 이동·시간대·가치·성적, 붐비는 날)은 보류하고 직전 공개 시즌으로 가는 링크를 준다. 공개 확인이 실패하면 "Check again"을 보여 주고 공개되지 않았다고 말하지 않는다.
+- 순위는 Team과 같은 경쟁 순위(동점은 같은 순위, 다음은 건너뜀)다. 2019-20은 팀마다 경기 수가 달라 순위를 매기지 않지만(`/api/schedule-disparity`가 거절), 지금까지의 시즌과 비정상 시즌 안내는 보인다. 2020-21과 2011-12는 순위와 함께 비정상 시즌 안내를 단다.
+- 팀별 시즌 스트립은 팀마다 `/api/games/team`을 30번 부르지 않고, `/api/schedule-disparity` 응답의 팀 행에 짧은 문자열(`strip`, `stripNext`, `src/lib/league-strip.ts`)을 더해 받는다(읽기 전용, SQL 변경 없음). 표시는 Team과 같은 `sideMark` 규칙이고, 컵 일정 미정 경기는 CUP, 중립 경기장은 잉크색이다.
+- 붐비는 날은 `SeasonReportDay`에 그날 백투백 두 번째 밤을 치른 팀 수(`backToBacks`)를 더해 그린다.
+- 팀별 성적(더 쉰 홈 팀, 더 지친 원정팀)은 20경기 미만이면 비율 대신 경기 수와 "Too few to read"를 보이고, 비율은 아무 홈 팀·아무 원정팀이 이기는 비율과 나란히 읽는다. 셀 수 없는 값은 0이 아니라 "—"다. 가치 삼각형은 표시 규칙(청록·주황은 홈에서 3 이상 더 쉰 팀과 그 원정팀만)에 따라 잉크색이다.
+- 빠진 것: Schedule의 승수 시장 점검(`win-total-market-check.tsx`)과 Season Report의 "가장 큰 차이 5경기"(`loudestCalls`)는 `/schedule`, `/season`과 함께 사라졌다. 승수 점검은 REMOVALS.md대로 PR 13의 방법 허브에서 다시 만든다. audit-season-schedule의 "옛 응답 형태에서 비교 불가" 점검은 옮기지 않았다(League는 그 형태를 받지 않는다). `/api/season-readiness`와 그 훅·라이브러리·알림은 쓰는 화면이 없어 지웠다. `seasonExpectedTiming`은 남은 시즌 데이터 안내가 쓰므로 `src/lib/season-readiness.ts`에 남긴다.
+- 덧붙여, Game과 Team의 제목 아래 줄(`fc-metarow`)이 `<p>` 안에 "How this works" 대화상자(h2 포함)를 품어 하이드레이션 오류를 냈으므로 `<div>`로 바꿨다.
+
+## D-172 — Does rest matter?의 주소, 두 출처, 쉬운 판정, 빠진 것 (2026-12-09, PR 8)
+
+- `/history`가 Does rest matter?(History 탭)다. `/analysis`는 `/history`로, `/home-court`는 `/history#home-court`로 임시 리디렉션(307)하며 쿼리를 그대로 넘긴다. History 탭, Find, 사이트맵, Data status, Explore의 두 카드, rest-advantage 글의 링크가 모두 `/history`를 가리킨다. `#home-court`는 데이터가 그려진 뒤 그 절로 스크롤한다(League의 `useHashTarget`을 `src/hooks/useHashTarget.ts`로 옮겨 함께 쓴다).
+- 출처는 두 가지이고 각각 자기 경기 수와 범위를 적는다. 홈에서 더 쉰 팀(간격 크기별), 홈 기준선, 시즌별 홈 승률은 Tonight·Game·Team·League와 같은 `/api/analysis`(실시간 백테스트)에서 읽어, 기록 줄을 따라온 독자가 같은 숫자를 본다. 더 쉰 원정팀의 간격별·시대별 행과 홈 우위 점검 표는 공개된 측정(`ml/rest_split_facts.json`, `ml/home_rest_confound_facts.json`, 1985-86~2025-26)에만 있으므로 그것을 읽는다.
+- 쉬운 판정은 95% Wilson 구간(`winRateInterval`)으로 정한다. 500경기 미만은 "Too few games to say", 구간이 0을 걸치면 "About the same as any home/visiting team", 아니면 "Clearly more/fewer …, about N more wins per 100"이다. 기준선 대비 수치는 출력된 두 비율의 차다(`liftOverBaseline`, D-93). 구간과 표준오차는 "How sure is each row?"와 "Show the likely ranges" 안에만 있다.
+- 시즌별 홈 승률은 0부터 시작하는 막대로 모든 시즌을 그리고, 진행 중인 시즌은 속이 빈 막대와 고리로 표시하며 최고·최저에서 뺀다. 홈 수치가 없는 시즌은 0이 아니라 비어 있다.
+- 빌더의 선택, 소유자 확인 필요: (1) 판정 최소 경기 수 500은 프로토타입 값이다. `THIN_SAMPLE_GAMES`(200)는 바꾸지 않았다. 200이면 248경기인 크게 더 쉰 원정팀 행이 "Clearly more"로 읽힌다. (2) 답 문장(h1)과 원정·시대 행은 서버 HTML에 있고, 실시간 수치는 클라이언트가 받는다. 페이지가 렌더할 때마다 전체 경기 읽기를 하지 않기 위해서다. (3) 옛 화면의 홈 5시즌 시대 차트, 시즌별 큰 간격 선택 표시, 시즌 조회 선택 상자는 프로토타입에 없어 옮기지 않았다. 시즌별 표("Every season, with the rested home team")가 시즌마다 홈 승률과 더 쉰 홈 팀의 승률을 경기 수와 함께 보인다.
+- 빠진 것: `/analysis`의 경기 탐색기(변경 3, 과거 밤은 Tonight에서 본다)와 그 모달, `/api/games/search`(REMOVALS.md). 검색 서버 함수(`searchHistoricalGameEvidence`)와 `/api/home-court`, `home-court-study` 라이브러리는 테스트가 있는 읽기 전용 코드라 남겼다. `explore-game-parts.tsx`는 이제 테스트만 쓰며 PR 9에서 지운다.
+
+## D-173 — More studies와 Shooting by rest: 주소, 선수 id, 판정 규칙, 타일 수치 (2026-12-09, PR 9)
+
+- `/studies`가 More studies(Studies 탭)다. `/explore`는 `/studies`로 임시 리디렉션(307)하며 쿼리를 그대로 넘긴다. Studies 탭, Find, Find 시작 목록, 사이트맵이 `/studies`를 가리킨다. 다섯 타일은 질문, 큰 수치, 작은 그림, 개수 줄을 갖고 지금의 연구 주소(`/shooting`, `/playoffs`, `/availability`, `/shot-quality`, `/officiating`)로 간다. 서버 컴포넌트이고 `revalidate = 60`이다.
+- 타일 수치는 모두 공개된 출처에서 온다(`src/lib/studies.ts`, 단위 테스트 있음). Shooting은 마지막 역사 시즌에 두 휴식 그룹 모두 50개 이상 슛을 쏜 선수를 ±0.5점으로 higher/lower/about the same으로 센다. Playoffs는 `PLAYOFF_GRIND_MATRIX`의 두 칸(상대가 긴 시리즈를 치른 경우와 일찍 끝낸 경우)과, 네 칸을 시리즈 수로 가중한 전체 기준선이다. Absences는 `AVAILABILITY_EFFECTS`, Officiating은 검토 경기 50개 이상인 가장 최근 시즌의 놓친 판정 비율이다. 확률, 배당, 픽은 없다.
+- `/shooting`은 경력 목록이고 `/shooting?player=<id>`가 선수 한 명의 페이지다. 키는 안정적인 선수 id다(D-167). 2013-14의 두 Tony Mitchell(nba:203183, nba:203502)은 다른 페이지를 연다. 옛 `?player=<이름>` 링크는 이름이 하나뿐이면 그 선수를 열고, 같은 이름이 여럿이면 팀과 시즌으로 고르게 한다. Find의 선수 결과(`playerHref`)도 id 페이지로 간다. 필터(q, team, pos, vol, sort, n)는 URL에 있고 기본값은 URL에서 빠진다.
+- 판정 규칙: 한 그룹 슛이 20개 미만이면 그 수치와 차이를 "—"로 보인다(O2). 경력 판정 "better/worse with rest"는 차이가 저장된 표준오차의 2배를 넘을 때만이고, 저장된 표준오차가 없으면 "too few shots to judge"다(O3). 차이는 반올림 전 분자로 계산한다. 50개 미만은 small sample로 흐리게 보이며, best/worst 정렬에서는 판정 가능한 선수 뒤에 온다.
+- tau가 0이면(지금 데이터) 경력 추정치가 모든 적격 선수에게 같은 풀 평균이라는 것을 페이지가 그대로 말한다(D-165). 제목 "No player stands out from luck."과 히스토그램(선수별 z값 대 정규분포)은 tau = 0일 때만 쓴다.
+- 진행 중인 시즌은 경력에 넣지 않고 선수 표에 "so far"로 보인다. 아직 두 그룹을 다 채운 선수가 없으면 목록이 그렇다고 말한다. 갱신 실패는 "Showing the last verified figures"로 알린다.
+- 옛 테스트의 행방: shooting, shooting-current-season, shooting-early-season 스펙은 새 `e2e/shooting.spec.ts`(26개)로 옮겼다(악센트 없는 검색, 팀 필터, 양방향 정렬, `?player=` 링크, URL 공유, 현재 시즌, 로드 실패 재시도, 20개 미만 "—"). 옮기지 않은 것: 시즌 선택 상자와 그 16px 검사, 펼치는 행, 여섯 열 표와 열별 정렬, "1 PLAYER IN 2025-26" 단수 문구, 모바일 첫 화면에 첫 선수 행이 보여야 한다는 검사(새 디자인은 히스토그램이 먼저이고, answer-first.spec이 첫 화면 답을 맡는다). `game-status-row.test.ts`는 새 `WhenText`(Final, OT, Postponed, Live) 테스트로 바꿨다. 옛 탐색기 부품의 Cup 대기(TBD) 테스트와 uiux-defects의 "mobile player identity" 검사는 그 부품·표와 함께 지웠다.
+- 지운 것: `explore-game-parts.tsx`, `player-rest-content.tsx`, `player-rest-lazy.tsx`, `player-rest.module.css`, `study-season-guide.tsx`, 옛 `/explore` 페이지. `study-link.tsx`는 About과 How it's measured가 아직 써서 PR 13까지 남긴다.
+- 부호 숫자는 공용 `signedNumber`로 찍는다(`signed`는 소수 자릿수만 정하는 얇은 감싸개). 반올림해 0이 되는 음수는 그 규칙대로 "−0.0"이다.
+- `.fc-textlink`에 호버 표시(밑줄 2px)를 더했다. History의 방법론 링크가 포인터에 반응하지 않던 것(legacy navigation-screens 검사)을 고친다.
+- 빌더의 선택, 소유자 확인 필요: (1) Shooting 타일은 프로토타입의 better/worse 대신 higher/lower로 쓴다. 한 시즌의 차이는 판정이 아니라서다. (2) Shot value 타일은 표본 지도를 쓰지 않고 "The shot map" 안내만 둔다(가짜 수치 금지). (3) Officiating 타일은 검토 경기 50개 이상이면 진행 중인 시즌(지금 2026-27, 105경기)도 쓴다. (4) Playoffs 타일의 기준선은 네 칸의 시리즈 가중 평균이다. (5) 선수 페이지 주소는 새 경로가 아니라 `/shooting?player=<id>`다(옛 링크 호환).
+
+## D-174 — Shot value: 두 모델, 차이, 두 시즌 나란히 (2026-12-09, PR 10)
+
+- `/shot-value`가 Shot value 화면이다. `/shot-quality`는 `/shot-value`로 임시 리디렉션(307)하며 쿼리를 그대로 넘긴다. 옛 쿼리도 읽는다: `season`은 시즌 A, `mode=diff`는 Difference, `model=gbm-v1`은 Location model. 새 URL은 `model`(zone이 기본이라 빠짐), `a`, `b`다. Studies 타일, Studies 탭 매칭, Find, 사이트맵, Data status 링크, How it's measured의 surface 링크가 새 주소를 가리킨다. 데이터는 그대로 `/api/shot-quality`다(새 API 없음).
+- 화면은 프로토타입 `pages/shot-value.js`를 실제 격자에 옮긴 것이다: 답 한 줄, Model(Zone average / Location model / Difference), Season, Compare with, 한 변 1피트 칸의 하프코트(크기는 시도 수, 색은 값), 범례, 구역 칩과 읽기 줄, 같은 수치의 구역 표(시도 수와 함께, 모델이 없으면 "—"), "What the two models are". 두 시즌은 한 색 척도를 쓰고, 폰에서는 A/B로 하나씩 본다. 계산은 `src/lib/shot-value.ts`(단위 테스트 있음).
+- 구역은 출처의 `zoneBasic`(Restricted Area, In The Paint (Non-RA), Mid-Range, Left/Right Corner 3, Above the Break 3, Backcourt)을 다섯 구역으로 묶고, 출처 구역이 없는 현재 시즌 스냅샷은 칸 중심 좌표로 정한다(프로토타입의 `zoneOf`). 구역 수치는 시도 수 가중 평균이다. 지도는 골대에서 34피트까지만 그리고, 표와 합계에는 모든 시도가 들어간다.
+- 시즌 상태: 격자가 없으면 none(1996-97 이전) 또는 unpublished(최신 공개 시즌 이후), 모델 값이 없으면 attempts(회색 칸, 값은 "—"), 위치 모델이 일부 칸에 없으면 partial(테두리 칸, Difference는 "Model comparison incomplete"), 나머지는 full. 기본 시즌은 공개된 최신 시즌이다(D-133).
+- 옛 테스트의 행방: `shot-quality.spec.ts`, `shot-quality-early-season.spec.ts`와 다른 스펙의 Shot value 검사(release-smoke의 raw Shot Value, recruiter-polish 두 개와 October rollover의 슛 부분, result-season-policy, uiux-defects의 키보드 검사, redesign-release의 모바일 모델 전환)는 새 `e2e/shot-value.spec.ts`(8개)로 옮겼다: Studies 타일에서 현재 시즌, 모델과 시즌의 URL과 뒤로 가기, 수치마다 시도 수, 두 시즌 비교와 폰 A/B, partial, unpublished와 알 수 없는 시즌, 옛 링크, 로드 실패 재시도. 옮기지 않은 것: 칸 하나를 화살표 키와 포인터로 살피는 읽기(새 디자인은 구역 칩과 읽기 줄로 바꿨다), 복사 버튼, 모드 이름(SHOT ATTEMPTS, EXPECTED eFG%). `shot-quality-update-status.test.ts`와 holds 테스트의 Shot value 부분은 `shot-value-screen.test.ts`로 옮겼다.
+- 지운 것: `shot-quality-content.tsx`, `shot-quality-lazy.tsx`, `src/lib/shot-court-area.ts`(와 테스트), 옛 `/shot-quality` 페이지. `court-mark.tsx`는 사이트 로고라 남긴다(REMOVALS의 "court drawing reused if it fits"는 해당 없음).
+- 빌더의 선택, 소유자 확인 필요: (1) Difference의 답 한 줄은 프로토타입처럼 칸 하나의 최대 차이가 아니라 구역 평균 차이 중 가장 큰 것을 쓴다. 실제 2025-26에서 칸 하나는 31.7점까지 벌어져 소음이 크다(구역 평균은 골밑 9.3점). (2) Difference 색 척도의 끝은 시도 수가 충분한 칸의 차이 90번째 백분위(3~15점으로 제한)로, 옛 화면과 같다. (3) Location model의 답 한 줄은 20개 이상 시도한 골밑 칸의 범위만 쓴다. (4) 지도 범위는 34피트, 칸 하나를 살피는 읽기는 구역 칩으로 대신했다. (5) 실제 데이터에서 위치 모델이 골밑을 구역 평균보다 9.3점 낮게 본다. 공개된 수치 그대로이며 손대지 않았다.
+
+## D-175 — Playoffs와 Absences: 시리즈 픽 제거, 시리즈 모델 중단 (2026-12-09, PR 11)
+
+- `/playoffs`는 프로토타입 `pages/playoffs.js`를 옮긴 연구 화면이다: 2라운드부터, 홈코트 팀의 시리즈 승률을 양쪽 직전 시리즈의 길이로 나눠 본다. 모든 비율은 시리즈 가중 기준선(Studies 타일과 같은 `playoffFacts()`)과 시리즈 수와 함께 나온다. 네 조합, Game 1 전 휴식일, 비슷한 전력끼리의 확인. 수치는 `ml/playoff_rest_facts.json`(정적), 계산은 `src/lib/playoff-study.ts`(단위 테스트). 브래킷, 모델 픽, 확률, 맞음/틀림 표시, 시즌 선택, 복사 버튼이 사라졌다(ADR 0017 변경 2). 옛 `?season=` 링크는 같은 연구 화면에 닿는다.
+- `/availability`는 주소를 그대로 두고 제목을 Absences로 바꿨다(REMOVALS). 프로토타입 `pages/absences.js`를 옮겼다: 최고 선수 결장을 최종 점수 차로, 홈코트와 일정 효과와 0에서 시작하는 한 축에, 얼마나 자주, 시즌별 한 점(측정 안 된 시즌은 빈칸), 결장을 넣었을 때 일정 효과의 변화. 계산은 `src/lib/absences.ts`(단위 테스트). 시즌 목록은 연구 첫 시즌부터 `NBA_SEASONS`의 마지막까지라 빈 시즌이 그대로 보인다.
+- 시리즈 모델 중단(O5): 저장소에 이 모델을 돌리는 예약 작업은 없었다. `daily-update.yml`의 "predictions" 단계는 정규시즌 경기 예측(D-155)이라 O5 범위 밖이고 손대지 않았다. `.github/workflows/*`, `vercel.json`, `package.json`, `scripts/run-daily.ts`, 게시 스크립트 어디에도 `fetch_playoffs`, `build_series_dataset`, `compute_series_features`, `train_series_model`, `predict_series`가 없다. 그래서 중단은 손으로 돌리지 않는 것이며, `DATA_PIPELINE.md`, `ml/README.md`, `GENERATED_ARTIFACTS.md`에 중단으로 적었다. 테이블과 게시된 revision은 ADR 0012대로 그대로다. 작업이나 SQL 변경은 없다. 소유자 확인 사항: 저장소 밖(Supabase pg_cron, 외부 스케줄러)에 이 모델이 걸려 있지 않은지 읽기 전용으로 확인.
+- 옛 테스트의 행방: `playoffs.spec.ts`(새로 씀)와 `playoff-labels.spec.ts`는 새 `e2e/playoffs.spec.ts`로: 결과가 먼저, 네 칸의 시리즈 수, 기준선, 픽·확률·맞음/틀림·시즌 선택이 없음, 옛 링크. `availability.spec.ts`와 `availability-effect-signs.test.ts`는 `e2e/absences.spec.ts`와 `absences.test.ts`로: 머리 수치와 단서, 효과별 부호(홈코트만 +), 시즌마다 한 점과 시즌별 수치와 팀-경기 수, 방법 링크, 탭이 아닌 Studies 경로. 다른 스펙에서 지운 것: result-season-policy와 recruiter-polish의 Playoff Rest 시즌·복사 검사 셋, redesign-release의 Availability 계수 비교 공개, season-navigation의 `/playoffs` 시즌 선택. 옮기지 않은 것: 시즌 선택과 선택된 해의 읽기(정적 점과 "Every season's figure" 표로 대신), 계수 비교 표.
+- 지운 것: `playoffs-content.tsx`, `playoffs-lazy.tsx`, `playoff-rest-sections.tsx`, `playoff-grind-gap.tsx`, `availability-content.tsx`, `availability-trend.tsx`, `copy-finding-button.tsx`(REMOVALS, 이제 쓰는 곳 없음). 공용 부품을 넓혔다: `OfBars`에 단위(`series`)와 막대가 아닌 기준선, `StripKey`에 점 표시와 작은 표본 문구.
+- 빌더의 선택, 소유자 확인 필요: (1) 픽 없는 브래킷(시리즈 결과 목록)도 옮기지 않았다. 프로토타입과 ADR 0017 표에 없다. (2) `/api/playoffs`, `playoff-bracket.ts`, `playoff-seasons.ts`, `playoff-model-*`는 남겼다. 읽는 화면은 없지만 API는 저장된 예측을 여전히 돌려준다(공개 여부는 소유자 결정). 방법 글 `/behind-the-data/playoff-predictions`는 PR 13에서 바뀐다. (3) Absences의 효과 막대 값은 부호를 붙여 쓴다(−3.03 pts, +2.70 pts). 프로토타입은 크기만 썼지만 옛 화면의 부호 규칙과 테스트를 지킨다. (4) 시즌별 수치는 닫힌 "Every season's figure" 표에 팀-경기 수와 함께 둔다(작은 표본은 회색, 측정 안 됨은 "—"). (5) 1997-98(210 팀-경기)은 작은 표본으로 속이 빈 점이다. (6) 문구 "it picks no one"을 "it names no winners"로 바꿨다(금지어 검사를 피하려는 것이 아니라 "pick"이라는 말 자체를 화면에서 뺐다).
+
+## D-176 — 오피시에이팅 2.0 (2026-12-10, PR 12)
+
+- `/officiating`에서 NBA 라스트 투 미닛 보고서를 시즌, 팀, 경기별로 읽는다. 팀 표는 양쪽 팀에 경기와 오류를 각각 집계한다. 어떤 팀이 판정으로 이득을 봤는지는 이 수치로 알 수 없다.
+- 경기 화면에는 심판진, NBA 판정 등급과 근거, 제공된 영상을 싣는다. 개별 심판 수치는 이 화면에 싣지 않는다. 2017-18년 심사 기준 변경과 2014-15년 불완전한 표본을 표시한다.
+- 공개 자료와 보고서 조회는 기존 배포 해시와 원본 검증을 유지한다. 날짜가 있는 단일 경기 링크에서 시즌을 추론하고, 기존 `type` 쿼리는 목록 필터로 읽는다.
+- 구현자 선택, 오너 확인 필요 (builder's choice, owner to confirm). 콜 유형 막대는 최신 종료 시즌을 사용한다. 시즌과 팀 표의 비율은 오류가 10건 이상일 때 표시하며, 기간이 짧거나 검토 경기가 50건 미만인 시즌은 옅은 막대로 나타낸다. 공유는 주소로 하며 목록 페이지 크기는 50건이다.
+- 검증은 `officiating.spec.ts`로 옮겼다. 단일 페이지의 선택 상자 자체를 비교하던 이전 테스트를 제거했고, 심판 연구 보관소 검증은 PR 13에서 옮긴다.
+
+## D-177 — 방법, 데이터 상태, About과 개인정보 안내 (2026-12-10, PR 13)
+
+- How it’s measured에서 열 개 주제 글과 휴식 점수 설명을 읽는다. 윈토털 검증은 Schedule edge에서 허브로 옮겼고, 기사에 있던 앵커는 허브로 이어진다. 심판 연구는 허브와 심판 글에서 같은 표를 쓴다. 열 개 검증과 커리어 차이의 관측치 옆에 같은 기준의 우연 기대치를 표시한다.
+- 기존 글의 비교, 출처, 한계를 보존했다. Playoffs는 완료된 시리즈의 비교를 설명한다. 승자 선택, 모델 정확도, 확률 검증 표는 공개 글에서 제외했다. Absences와 데이터 설명의 제목을 실제 화면과 맞췄다.
+- About에 기술 글 여섯 장과 개인정보 공지를 옮겼다. 개인정보 공지에서 기기에 저장되는 테마 설정을 설명한다. 이전 About 관련 주소와 두 연구 주소는 쿼리를 보존하는 307로 새 페이지나 섹션으로 연결된다.
+- 구현자 선택, 오너 확인 필요 (builder's choice, owner to confirm). 심판 보관소는 개인별 순위 대신 프로토타입의 관측치와 우연 기대치 표를 쓴다. 기존 연구의 동일한 최근 200경기 표본, 최초 관측 시즌의 한계, 양쪽 방향의 극단값과 메이크업 콜 검증은 글에서 읽을 수 있다. 오해를 줄이기 위해 이름별 순위와 공식 이름이 붙은 비교 표는 옮기지 않았다. Data status 목록은 기존 공개 시점과 커버리지 조회를 사용하며, 프로토타입의 예시 날짜로 만든 스트립은 옮기지 않았다. Playoffs는 저장된 연구 결과로 표시한다.
+- 기존 방법 및 심판 브라우저 검증은 `methods.spec.ts`, 심판 검증별 우연 기준은 렌더링 단위 테스트로 옮겼다.
+
+## D-178 — 이전 주소와 릴리스 스모크 (2026-12-10, PR 14)
+
+- 기존 주소 14개를 Next.js의 임시 리다이렉트로 통일했다. 이전 쿼리의 빈 값과 중복 키를 보존하며, `/season`, `/home-court`, About 및 심판 방법의 링크는 해당 절로 간다.
+- Games 보드와 이전 탐색을 대상으로 한 검사는 현재 화면의 검사로 대체했다. 날짜와 게임 이동은 Tonight, 오래된 요청 폐기와 날짜 재시도는 슬레이트 상태 머신, 일정 밀도와 고도는 Game API, 드문 심판 유형 링크는 Officiating, 포인터 피드백은 공통 탐색에서 다시 확인한다. 방법 표는 첫 열과 마지막 열의 안쪽 여백이 가운데 열과 같은지 검사한다. Officiating 팀 필터는 Show를 누르면 적용되므로 이전 즉시 적용 검사는 새 폼 검사로 대체했다. PWA 설치 시작 주소는 Tonight이다. League의 시즌 성적 대기 상태는 보조 기술에 상태 메시지로 제공한다.
+- 구현자 선택, 오너 확인 필요 (builder's choice, owner to confirm). 릴리스 스모크는 합성 데이터로 Tonight·Game·Find의 키보드 및 모션 동작을 검사하고, 별도로 전체 공개 화면의 응답과 주요 제목, 이전 주소의 HTTP 동작을 검사한다. 데스크톱과 모션을 줄인 휴대폰에서 수행한다.
+
+
+## D-179 — FullCourt 2.0.0 릴리스 후보 (2026-12-10, PR 15)
+
+- `redesign/v2`를 대상으로 2.0.0 후보를 준비한다. ADR 0017에 맞춰 프런트엔드와 새 화면 작업 지침을 갱신했다. 메인 병합, 태그, GitHub 릴리스는 오너가 프리뷰를 확인하고 승인한 뒤 진행한다.
+- 구현자 선택, 오너 확인 필요 (builder's choice, owner to confirm). README는 2025-11-03 Tonight의 완료 경기와 홈에서 더 쉰 팀의 세 경기 카드를 보여준다. 캡처는 로컬 후보가 실제 공개 데이터로 렌더링한 화면이다.
+
+## D-180 — 2.0.0 릴리스 판정: 구현자 선택 확정 (2026-12-10, PR 15)
+
+- 오너가 최종 검토와 진행 여부를 위임했다(2026-12-10). 아래는 D-172~D-179의 "owner to confirm" 항목에 대한 판정이다. 근거는 ADR 0017, O1~O10, 제품 원칙(픽·확률 없음, 홈 기준선, "—", 비율마다 개수)이다.
+- D-172 History: 모두 채택. 판정 최소 500경기는 `THIN_SAMPLE_GAMES`(200)보다 보수적이고, 248경기 원정 행을 "Clearly more"로 말하지 않게 한다. 제목과 정적 행의 서버 렌더, 옛 홈 5시즌 차트·선택 상자 생략도 채택한다(시즌별 표가 같은 수치를 경기 수와 함께 보인다).
+- D-173 Studies·Shooting: 모두 채택. higher/lower 표기, 표본 지도 대신 안내, 검토 50경기 이상이면 진행 중 시즌도 쓰는 Officiating 타일, 시리즈 가중 기준선, `/shooting?player=<id>` 주소.
+- D-174 Shot value: 모두 채택. 구역 평균 차이를 답에 쓰고(칸 하나 31.7점은 소음), 색 척도 90번째 백분위(3~15점), 20개 이상 골밑 칸, 34피트 지도 범위(표·합계는 전체 시도). 공개 수치 −9.3pp는 그대로 둔다.
+- D-175 Playoffs·Absences: 모두 채택. `/api/playoffs`는 화면이 읽지 않지만 v1부터 공개된 저장 예측을 계속 돌려준다. API 제거는 공개 인터페이스 변경이라 2.0에 넣지 않고 후속 결정으로 남긴다(ROADMAP 후보). 저장소 밖 시리즈 모델 확인(읽기 전용, 2026-12-10): Supabase에 pg_cron 확장이 설치돼 있지 않다(`installed_version` 없음). Vercel cron은 `/api/cron/update`뿐이고 시리즈 코드를 부르지 않는다. GitHub 예약 워크플로(daily-update, season-publications, maintenance-health)에도 없다. 이 Mac의 crontab은 비어 있고 LaunchAgent는 백업뿐이다. 확인하지 못한 범위: Supabase Edge Function 일정, 다른 저장소나 클라우드 루틴. 2.0 화면은 시리즈 예측을 읽지 않으므로 릴리스를 막지 않는다.
+- D-176 Officiating: 채택. 최신 종료 시즌의 콜 유형, 오류 10건 이상일 때 비율, 50경기 미만 시즌은 옅은 막대, 목록 50건.
+- D-177 Methods: 채택. 심판 보관소는 관측치와 우연 기대치 표(이름별 순위 없음), Data status는 실제 공개 시점과 커버리지.
+- D-178 스모크 범위와 D-179 README 캡처(2025-11-03 Tonight): 채택.
+- 2026-27 ESPN 공개 행의 LeBron James `PHI`(18경기), Giannis Antetokounmpo `MIA`(20경기)는 ESPN 선수 API의 현재 팀과 같다. 출처 그대로 둔다. 프로즈 간격 검사의 `76ers` 예외는 정확히 그 단어만 허용하므로 유지한다.
+- Methods 320px: 표준 200% 루트 글꼴 확대는 통과했다. 모든 요소의 계산 글꼴을 두 배로 만드는 별도 캡처(텍스트 전용 확대에 가까운, WCAG 1.4.4보다 엄격한 조건)에서 `sportsoddshistory.com`이 21px 넘쳤다. `Note`에 `overflow-wrap: anywhere`를 더해 고쳤다.
+- 릴리스 후보에 `main`의 #298(Next 16.5.1, Sentry 11.23, Playwright 1.65.2)을 병합했다. lockfile은 main의 해석에서 redesign이 지운 `cmdk`만 빠진다. 검증은 이 병합 후보에서 다시 했다.

@@ -9,8 +9,8 @@ are authoritative for individual fields, optional values, and units.
 
 | GET endpoint | Input | Result | Cache policy |
 | --- | --- | --- | --- |
-| `/api/games/[date]` | Path date in `YYYY-MM-DD` form, interpreted as Eastern calendar date | Regular-season, regime-filtered (`publishableGames()`) games for that date: teams, scores, stored fatigue scores plus schedule-density flags (`is3In4`, `is4In6`, `gamesInLast30Days`) computed live from the schedule, and `projectedFatigue`; each game carries `tipOffEt` (clock string), `tipOffUtc` (ISO instant), per-team `seasonOpeners` from the regular-season schedule, and `neutralCity` (null unless the game is at a neutral site, where the host is scored as a road team) | No explicit edge-cache policy |
-| `/api/games/dates` | Required browsable `season`; optional integer `month` 1–12 | Date/count index for Games | `inSeason` |
+| `/api/games/[date]` | Path date in `YYYY-MM-DD` form, interpreted as Eastern calendar date | Regular-season, regime-filtered (`publishableGames()`) games for that date: teams, scores, stored fatigue scores plus schedule-density flags (`is3In4`, `is4In6`, `gamesInLast30Days`) computed live from the schedule, and `projectedFatigue`; each game carries `tipOffEt` (clock string), `tipOffUtc` (ISO instant), per-team `seasonOpeners` from the regular-season schedule, `neutralCity` (null unless the game is at a neutral site, where the host is scored as a road team), and `recentDays` for the Season strip: per side, each game in the 9 days before (`date`, `home`, `neutralCity`, `miles` flown into it by the fatigue model's leg rule, `played`, `overtime` for a final that went to overtime) and `tonightMiles`, read from the physical schedule like the density flags | No explicit edge-cache policy |
+| `/api/games/dates` | Required browsable `season`; optional integer `month` 1–12 | Date index for Games: per date, `gameCount` (publishable games) and `clearHomeRested`, the games the board marks (`restEdgeSize`: `isCalledSide` and a gap of 3 or more), from the same rest advantage the board shows | `inSeason` |
 | `/api/games/team` | Required browsable `season`; required `team`, one of the thirty current abbreviations (case-insensitive) | One team's regular-season games (`publishableGames()`), in slate order, from that team's side: opponent, home/away/neutral, the team's and opponent's scores, `tipOffEt`, `tipOffUtc`, `projectedFatigue`, and the home-relative `restAdvantage` the board shows (D-99) | `seasonCachePolicy(season)` |
 | `/api/games/upcoming` | Optional browsable `season`, nonnegative `minRA`, integer `limit` 3–30, `order=strongest|soonest` | Called games only (rested team at home, `isCalledSide`) that have an open prediction, are not final and have not tipped off. Rested visitors never appear | `CACHE.inSeason` |
 | `/api/game/[id]` | Positive integer database ID | Game and contextual detail; 404 if absent | No explicit edge-cache policy |
@@ -21,7 +21,7 @@ are authoritative for individual fields, optional values, and units.
 | `/api/season-report-publication` | No parameters | Ordered seasons with a published valid final and both fatigue sides; result-page discovery only | `inSeason` |
 | `/api/season-readiness` | Required browsable `season` | `{ season, ready, expectedAfterDate }`; operational current-season availability, independent of fatigue evidence and publication coverage | `inSeason` |
 | `/api/schedule-disparity` | Optional rankable `season` | Relative team schedule measures and pricing; separate fixture coverage and unsettled-result status | Current/upcoming: `inSeason`; historical: `historical` |
-| `/api/playoffs` | Optional `season` | Bracket, series, prediction records, and latest published season | `inSeason` |
+| `/api/playoffs` | Optional `season` | Bracket, series, stored prediction records, and latest published season. No page reads it since D-175; kept read-only pending an owner decision | `inSeason` |
 | `/api/officiating/[season]` | Path `season` with published L2M reports; optional pinned `publication` hash | That season's reviewed games from the validated daily publication, with bundled fallback. `/officiating` carries every season's totals and fetches only the selected season's list. 400 for a season with no reports; 404 for a missing pinned publication | `inSeason` |
 | `/api/shot-quality` | Optional `season`; optional `model` (`gbm-v1`, `baseline-zone-v1`) | Validated daily observed grids or historical database surfaces, display-model hint, publication health, and latest published season | `inSeason` |
 
@@ -31,7 +31,7 @@ when allowed by that helper. Schedule Edge applies its own rankable-season exclu
 `CACHE.inSeason` and `CACHE.historical` define exact TTLs in source; the names do not mean that
 all returned games have been played.
 
-Without an explicit season, Playoff Rest and Expected Shot Value resolve their latest usable
+Without an explicit season, `/api/playoffs` and Expected Shot Value resolve their latest usable
 publication from database records. They do not advance to an empty research season merely
 because the calendar changed. A valid explicit season remains authoritative, including an
 empty result; a failed publication lookup remains an error. See [season rollover](SEASON_ROLLOVER.md).
@@ -98,7 +98,7 @@ Officiating loads validated daily publications with `src/data/officiating.json` 
 fallback. Daily report expansions use the matching pinned `/api/officiating/report` publication;
 bundled reports retain their `/data/officiating/<season>/<report>.json` detail paths.
 These publications do not query the application database. `/referees` redirects to
-`/officiating`; the old analysis lives at `/behind-the-data/referees/archive`.
+`/officiating`; the old analysis lives at `/behind-the-data/referees#archive`.
 
 ## Operational endpoints
 

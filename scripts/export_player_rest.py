@@ -5,6 +5,10 @@ player's OWN rest situation, and writes one compact JSON file:
 
     public/data/player-rest.json
 
+and, beside it, the small index Find searches (`build_search_index`):
+
+    public/data/player-search.json
+
 The historical baseline is rebuilt deliberately. Daily current-season snapshots
 are collected separately and verified before serving alongside this baseline.
 
@@ -30,6 +34,7 @@ the whole league pool, and its inputs are carried with it.
 
 Usage:
     DATABASE_URL=... python scripts/export_player_rest.py
+    python scripts/export_player_rest.py --search-index-only   # player-search.json only, no database
 """
 
 from __future__ import annotations
@@ -101,6 +106,34 @@ def atomic_write_payload(dest: Path, payload: dict) -> None:
             temporary.unlink(missing_ok=True)
 
 
+def build_search_index(payload: dict) -> dict:
+    """The player index Find searches, derived from the shooting payload and written beside it.
+
+    One row per player: [name, last team, first season start year, last season start year, id].
+    The id is the payload's stable `playerIds` entry ("nba:203502"), the key a player's page uses:
+    names and seasons are not unique (two Tony Mitchells played only 2013-14). Newest players
+    first, then by name. Never written by hand.
+    """
+    names, teams, ids = payload["names"], payload["teams"], payload["playerIds"]
+    span: dict[int, tuple[int, int, int]] = {}
+    for row in payload["seasons"]:
+        p, year, t = row[0], row[1], row[2]
+        first, last, last_team = span.get(p, (year, year, t))
+        if year >= last:
+            last, last_team = year, t
+        span[p] = (min(first, year), last, last_team)
+
+    players = [[names[p], teams[t], first, last, ids[p]] for p, (first, last, t) in span.items()]
+    players.sort(key=lambda r: (-r[3], r[0].casefold(), r[4]))
+    return {
+        "version": "1.0.0",
+        "generated": payload["generated"],
+        "source": "public/data/player-rest.json",
+        "fields": ["name", "team", "firstYear", "lastYear", "id"],
+        "players": players,
+    }
+
+
 def positions_for(nix: dict[str, int], roster: dict[str, str], rows: list[dict]) -> list[str]:
     """One position per exported player: roster first, then modal start from reliable seasons."""
     pos_count: dict[str, Counter] = defaultdict(Counter)
@@ -125,7 +158,14 @@ def main() -> int:
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--through-year", type=int, help="Freeze a historical baseline through this season start year")
     parser.add_argument("--output", type=Path, default=DEST)
+    parser.add_argument("--search-index-only", action="store_true",
+                        help="Rebuild player-search.json from the existing --output payload; no database")
     args = parser.parse_args()
+    if args.search_index_only:
+        search_dest = args.output.with_name("player-search.json")
+        atomic_write_payload(search_dest, build_search_index(json.loads(args.output.read_text())))
+        print(f"-> {search_dest}  {search_dest.stat().st_size / 1024:.0f} KB")
+        return 0
     if args.cache:
         import analyze_player_shooting
         analyze_player_shooting.CACHE = args.cache
@@ -253,6 +293,8 @@ def main() -> int:
         "shrunk": shrunk,
     }
     atomic_write_payload(dest, payload)
+    search_dest = dest.with_name("player-search.json")
+    atomic_write_payload(search_dest, build_search_index(payload))
 
     yrs = sorted({r[1] for r in seasons})
     print(f"{len(names):,} players · {len(seasons):,} player-seasons · "
@@ -265,6 +307,7 @@ def main() -> int:
           f"({'2019-20 present' if 2019 in yrs else 'WARNING: 2019-20 missing'})")
     print(f"league mean rest effect {mean:+.3f} pp, tau {math.sqrt(tau2):.2f}")
     print(f"-> {dest}  {dest.stat().st_size / 1024:.0f} KB")
+    print(f"-> {search_dest}  {search_dest.stat().st_size / 1024:.0f} KB")
     return 0
 
 

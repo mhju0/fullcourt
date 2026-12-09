@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import OfficiatingPage from "@/app/officiating/page";
 
-vi.mock("@/components/officiating-content", () => ({ OfficiatingContent: () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/officiating-publication-server", () => ({
   loadOfficiatingPublication: vi.fn(async () => ({
     seasons: [], publication: { status: "published", checkedAt: "2026-10-29T17:06:25.271Z" },

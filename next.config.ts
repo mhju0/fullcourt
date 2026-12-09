@@ -49,10 +49,29 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // The old upcoming view now lives in Games. Keep this redirect reversible.
+  // The old board and upcoming views now live in Tonight. Keep these redirects reversible.
   async redirects() {
     return [
-      { source: "/upcoming", destination: "/games", permanent: false },
+      // `/` is Tonight (ADR 0017). The query is carried over, so `date` and `game` survive.
+      { source: "/referees", destination: "/officiating", permanent: false },
+      { source: "/games", destination: "/", permanent: false },
+      { source: "/upcoming", destination: "/", permanent: false },
+      // Team (ADR 0017). `team` and `season` ride along with the query.
+      { source: "/games/team", destination: "/teams", permanent: false },
+      // League (ADR 0017). `season` rides along with the query; Next puts it before the hash, so
+      // `/season?season=2024-25` lands on `/league?season=2024-25#so-far` (league.spec checks it).
+      { source: "/schedule", destination: "/league", permanent: false },
+      { source: "/season", destination: "/league#so-far", permanent: false },
+      // Does rest matter? (ADR 0017). Any query rides along; home court is a section of it.
+      { source: "/analysis", destination: "/history", permanent: false },
+      { source: "/home-court", destination: "/history#home-court", permanent: false },
+      // More studies (ADR 0017, D-173).
+      { source: "/explore", destination: "/studies", permanent: false },
+      { source: "/shot-quality", destination: "/shot-value", permanent: false },
+      { source: "/how-it-was-built", destination: "/about#how-it-was-built", permanent: false },
+      { source: "/privacy", destination: "/about#privacy", permanent: false },
+      { source: "/behind-the-data/playoff-predictions", destination: "/behind-the-data/playoffs", permanent: false },
+      { source: "/behind-the-data/referees/archive", destination: "/behind-the-data/referees#archive", permanent: false },
     ];
   },
   async headers() {

@@ -31,7 +31,7 @@ Budget: while working run typecheck, ESLint on changed files, covering Vitest fi
 - Rest advantage is the metric; keep its identifiers when rebranding. Don't hand-edit generated artifacts (src/data, public/data, model-facts).
 - Use shared helpers (nba-season.ts, signedNumber(), MessageCard/errMsg); API routes return `{ data, error }` via api-route.ts.
 - Officiating route publishing is a product act; quote per-official figures only beside the chance baseline.
-- App is light-only except `/` (`fc-chrome-front`); read docs/FRONTEND.md before theme changes.
+- Light and dark are available on every page (ADR 0017). The theme follows the device until changed in the footer. Tokens live in `src/app/shell.css`. Read docs/FRONTEND.md before theme changes.
 - Python: `logging`, stdlib `urllib`, no `httpx`; run pipelines from repo root.
 - Releases: bump package.json, dated CHANGELOG.md entry, immutable tag + GitHub release; never move published tags.
 - Memory: read `.memory/README.md` at session start; update `.memory/handoff.md` before ending; durable rules go here.
