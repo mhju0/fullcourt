@@ -120,3 +120,33 @@ test("a projected game says so", async ({ page }) => {
   await page.goto("/game?id=4&date=2026-11-05")
   await expect(page.locator(".fc-metarow .fc-tag")).toHaveText("Projected from the schedule")
 })
+
+test("schedule facts distinguish four nights, and altitude is tonight's venue only", async ({ request }) => {
+  const response = await request.get("/api/games/2026-04-12");
+  expect(response.ok()).toBeTruthy();
+  const { data } = (await response.json()) as { data: GameResponse[] };
+  const detroit = data.find((game) => game.awayTeam.abbreviation === "DET");
+  expect(detroit).toBeDefined();
+  expect(detroit?.awayFatigue?.is3In4).toBe(false);
+  const prior = await Promise.all(["2026-04-09", "2026-04-10", "2026-04-11"].map(async date => {
+    const result = await request.get(`/api/games/${date}`);
+    expect(result.ok()).toBeTruthy();
+    return ((await result.json()) as { data: GameResponse[] }).data;
+  }));
+  let denseTeams = 0;
+  for (const game of data) {
+    for (const side of ["home", "away"] as const) {
+      const teamId = game[`${side}Team`].id;
+      const count = 1 + prior.flat().filter(g => g.homeTeam.id === teamId || g.awayTeam.id === teamId).length;
+      const dense = count >= 3;
+      if (dense) denseTeams++;
+      expect(game[`${side}Fatigue`]?.is3In4, `team ${teamId}: ${count} games in four nights`).toBe(dense);
+    }
+  }
+  expect(denseTeams).toBeGreaterThan(0);
+  const oklahoma = data.find((game) => game.homeTeam.abbreviation === "OKC");
+  // The Thunder came home from altitude: no carryover charge, so no altitude flag.
+  expect(oklahoma).toBeDefined();
+  expect(oklahoma?.homeFatigue?.altitudePenalty).toBe(false);
+  expect(oklahoma?.homeFatigue?.altitudeArenaLabel).toBeNull();
+});

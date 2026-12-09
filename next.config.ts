@@ -53,6 +53,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // `/` is Tonight (ADR 0017). The query is carried over, so `date` and `game` survive.
+      { source: "/referees", destination: "/officiating", permanent: false },
       { source: "/games", destination: "/", permanent: false },
       { source: "/upcoming", destination: "/", permanent: false },
       // Team (ADR 0017). `team` and `season` ride along with the query.

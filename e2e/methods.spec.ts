@@ -15,6 +15,8 @@ test("the hub lists all ten addressable articles in the footer’s reference are
   await footer.getByRole("link", { name: "How it's measured", exact: true }).click();
   await expect(page).toHaveURL(/\/behind-the-data$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How the rest reading is built.");
+  await expect(page.getByText(/Where a study uses uncertainty styling/)).toBeVisible();
+  await expect(page.getByText("Muted differences have not cleared", { exact: false })).toHaveCount(0);
   const sections = page.getByRole("navigation", { name: "Reference sections" });
   await expect(sections.getByRole("link")).toHaveCount(articles.length);
   for (const { href } of articles) await expect(sections.locator(`a[href="${href}"]`)).toBeVisible();

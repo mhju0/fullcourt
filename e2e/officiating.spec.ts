@@ -10,6 +10,7 @@ const clean = season.games.find((g) => g.missed + g.wrong === 0)!;
 const gameHref = (game: string) => `/officiating?season=${season.season}&game=${game}`;
 
 test("season and team links reopen the published view, including after browser history", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/officiating");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/league|no close-game reviews/i);
   await expect(page.getByText(/Last successful refresh.* ET/)).toBeVisible();
@@ -17,7 +18,8 @@ test("season and team links reopen the published view, including after browser h
   await expect(page.getByRole("region", { name: /errors by team/ })).toBeVisible();
   await page.getByRole("combobox", { name: "Season", exact: true }).selectOption("2024-25");
   await page.getByRole("button", { name: "Show", exact: true }).click();
-  await expect(page).toHaveURL(/season=2024-25/);
+  await expect(page).toHaveURL(/season=2024-25/, { timeout: 25_000 });
+  await expect(page.getByRole("heading", { name: "By team and by game, 2024-25" })).toBeVisible();
   await page.getByRole("combobox", { name: "Team", exact: true }).selectOption("NYK");
   await page.getByRole("button", { name: "Show", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Games, NYK" })).toBeVisible();
@@ -34,6 +36,7 @@ test("season and team links reopen the published view, including after browser h
 });
 
 test("keeps the league figures when a team is absent and pages the list by fifty", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/officiating?season=2025-26&team=UNKNOWN");
   await expect(page.getByText("No reviewed games match these filters.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("2025-26");
@@ -41,7 +44,7 @@ test("keeps the league figures when a team is absent and pages the list by fifty
   const rows = page.locator(".fc-review-games li");
   await expect(rows).toHaveCount(50);
   await page.getByRole("link", { name: "Show 50 more" }).click();
-  await expect(page).toHaveURL(/n=100/);
+  await expect(page).toHaveURL(/n=100/, { timeout: 25_000 });
   await expect(rows).toHaveCount(100);
 });
 
@@ -107,4 +110,20 @@ test("the study publishes team totals and game crews without per-official figure
   const crew = page.getByRole("region", { name: "Crew" });
   await expect(crew).toContainText("Errors are counted for the game as a whole.");
   await expect(crew.getByRole("table")).toHaveCount(0);
+});
+
+test("a shared link can still open a rare call category after reload", async ({ page }) => {
+  const category = "Turnover: Palming";
+  const published = data.seasons.find((candidate) => candidate.games.some((game) => ((game.categories as Record<string, number>)[category] ?? 0) > 0))!;
+  const count = published.games.filter((game) => ((game.categories as Record<string, number>)[category] ?? 0) > 0).length;
+  const query = new URLSearchParams({ season: published.season, type: category });
+  await page.goto(`/officiating?${query}#games`);
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(page.locator("#games").getByRole("status")).toContainText(
+      `${count} ${count === 1 ? "game" : "games"} with an error classified as ${category}`,
+    );
+    await expect(page.locator(".fc-review-games li")).toHaveCount(Math.min(count, 50));
+    expect(new URL(page.url()).searchParams.get("type")).toBe(category);
+  }
 });

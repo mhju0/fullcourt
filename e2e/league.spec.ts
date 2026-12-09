@@ -201,10 +201,19 @@ test.describe("early season", () => {
     const report = { ...buildSeasonReport("2025-26", []), basis: "played", scheduledGames: 1230,
       completedGames: 10, latestFinalDate: "2025-10-24", seasonComplete: false,
       homeRate: { games: 10, homeWins: 7, winPct: 70 } }
-    await page.route("**/api/season-report?*", route => route.fulfill({ json: { data: report, error: null } }))
+    const { promise: releaseReport, resolve } = Promise.withResolvers<void>()
+    await page.route("**/api/season-report?*", async (route) => {
+      await releaseReport
+      await route.fulfill({ json: { data: report, error: null } })
+    })
     await page.route("**/api/analysis*", route => route.fulfill({ status: 503, json: { data: null, error: "Unavailable" } }))
     await page.goto("/league?season=2025-26")
     const result = page.locator("section#so-far")
+    try {
+      await expect(result.getByRole("status")).toHaveText("Loading the season so far")
+    } finally {
+      resolve()
+    }
     await expect(result).toContainText("Any home team won 70 of 100 (7 of 10)", { timeout: 60_000 })
     await expect(result).toContainText("No home team has had more rest yet.")
     await expect(result.locator("[data-fc-rate]")).toHaveCount(1)

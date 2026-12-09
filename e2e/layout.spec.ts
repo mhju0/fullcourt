@@ -72,3 +72,27 @@ test("the header and the page share one left edge", async ({ page }) => {
     expect(Math.abs(brand!.x - title!.x), `${width} px`).toBeLessThanOrEqual(1)
   }
 })
+
+test("methods tables use the same inset at the edges and between columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, "/behind-the-data/rest-advantage")
+  const insets = await page.locator("table.fc-table").evaluateAll((tables) =>
+    tables.flatMap((table) => {
+      const header = [...table.querySelectorAll("thead tr")]
+        .sort((a, b) => b.children.length - a.children.length)[0]
+      const cells = [...(header?.children ?? [])]
+      if (cells.length < 3) return []
+      return [{
+        first: getComputedStyle(cells[0]).paddingInlineStart,
+        inner: getComputedStyle(cells[1]).paddingInlineStart,
+        last: getComputedStyle(cells[cells.length - 1]).paddingInlineEnd,
+      }]
+    }),
+  )
+  expect(insets.length).toBeGreaterThan(0)
+  for (const { first, inner, last } of insets) {
+    expect(first).toBe(inner)
+    expect(last).toBe(inner)
+    expect(parseFloat(inner)).toBeGreaterThan(0)
+  }
+})

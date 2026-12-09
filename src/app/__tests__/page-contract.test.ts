@@ -90,7 +90,6 @@ function renders(file: string, pattern: RegExp, depth = 4, seen = new Set<string
  * that deliberately does not look like the product, because its job is to argue for it.
  */
 const NO_PAGE_HEADER = new Map([
-  ["/referees", "permanent redirect to /officiating"],
   ["/", "Tonight (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/game", "Game (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/teams", "Team (ADR 0017): its answer line is the heading, on the 2.0 scale"],
@@ -120,7 +119,6 @@ const NO_PAGE_HEADER = new Map([
 /** Routes that are real pages but deliberately take no tab. */
 const NO_NAV_TAB = new Map([
   ["/game", "one game, reached from a game on Tonight, a team's season or Find; the Tonight tab marks it"],
-  ["/referees", "legacy redirect; Officiating owns the navigation entry"],
 ]);
 
 describe("every page states what it is", () => {

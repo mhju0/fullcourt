@@ -525,7 +525,11 @@ function SoFar({ season, report, held, publication, retryPublication, previousPu
         action={<button type="button" className="fc-btn" aria-disabled={retrying} onClick={() => { if (!retrying) retryReport() }}>{retrying ? "Trying again…" : "Try again"}</button>} />
     )
   } else if (!report) {
-    body = <div className="fc-skel fc-skel-card" aria-busy="true" aria-label="Loading the season so far" />
+    body = (
+      <div className="fc-skel fc-skel-card" role="status">
+        <span className="sr-only">Loading the season so far</span>
+      </div>
+    )
   } else if (!report.completedGames || report.basis === "schedule") {
     body = <p>No {season} game has been played yet, so there is nothing to compare with home court. This fills in once the season is under way.</p>
   } else {

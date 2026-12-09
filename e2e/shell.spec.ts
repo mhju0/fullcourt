@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 
 import { REDIRECTS, ROUTES } from "./fixtures/routes"
 import { open } from "./fixtures/shell"
@@ -249,3 +249,30 @@ test.describe("the way in and the way back", () => {
     await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(?:\?|$)/)
   })
 })
+
+const paintOf = (el: Locator) =>
+  el.evaluate((n) => {
+    const cs = getComputedStyle(n);
+    return `${cs.color} | ${cs.backgroundColor} | ${cs.textDecorationThickness}`;
+  });
+
+async function answersThePointer(page: Page, el: Locator) {
+  await el.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  const rest = await paintOf(el);
+  await el.hover();
+  await expect.poll(() => paintOf(el)).not.toBe(rest);
+}
+
+test("the method link visibly answers the pointer", async ({ page }) => {
+  await page.goto("/history");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 60_000 });
+  await answersThePointer(page, page.locator("main").locator('a[href^="/behind-the-data"]').first());
+});
+
+test("the footer's links visibly answer the pointer", async ({ page }) => {
+  await page.goto("/history");
+  const footer = page.getByRole("navigation", { name: "More pages" });
+  await answersThePointer(page, footer.getByRole("link", { name: "Data status", exact: true }));
+  await answersThePointer(page, footer.getByRole("link", { name: "How it's measured", exact: true }));
+});
