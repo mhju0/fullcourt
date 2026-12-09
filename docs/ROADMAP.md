@@ -3,13 +3,13 @@
 Current commitments, updated in place. Completed work belongs in Git/release records and
 rationale in [Decisions](DECISIONS.md), not another running implementation log.
 
-## Season strip redesign — 2.0.0 candidate
+## Season strip redesign — 2.0.0
 
 The owner approved the Season strip prototype on 2026-12-07 ([D-166](DECISIONS.md),
 [ADR 0017](adr/0017-the-season-strip-redesign-replaces-earlier-ui-rules.md)). The screen ports,
-methods, redirects and smoke suite are integrated on `redesign/v2`. The remaining step in the
-[build plan](redesign/PR_PLAN.md) is the owner's preview and production go. Publication follows
-the production merge, the immutable tag and the GitHub release.
+methods, redirects and smoke suite were integrated on `redesign/v2` and ship as 2.0.0 after the
+delegated release review ([D-180](DECISIONS.md)). Follow-up, not scheduled: decide whether
+`/api/playoffs` keeps returning stored series predictions now that no screen reads them.
 
 ## Historical recalculation — released in v1.0.3
 

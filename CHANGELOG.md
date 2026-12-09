@@ -6,6 +6,7 @@
 - All screens share five tabs, Find and device-aware light and dark themes. Dates, teams, players, seasons and reports can be opened from shared links. Legacy page addresses carry their queries to the new screens.
 - Studies brings together shooting by rest, shot value, completed playoff series, absences and NBA close-game reviews. Shot value compares two seasons. Officiating links to the underlying play assessments. The Playoffs study shows completed series results.
 - How it's measured brings the source articles, win-total check and referee archive together. Data status reports coverage and refreshes, and About contains the engineering walkthrough and privacy notice.
+- Long source names in method notes wrap on narrow screens with enlarged text. Includes the dependency updates merged after 1.7.1 (Next.js 16.5.1, Sentry 11.23, Playwright 1.65.2).
 
 ## 1.7.1 — 2026-12-03
 
