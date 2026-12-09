@@ -45,17 +45,8 @@ export const ROUTES: readonly Route[] = [
   { path: "/teams", tab: "Teams" },
   { path: "/league", tab: "League" },
   { path: "/history", tab: "History" },
-  { path: "/explore", tab: "Studies" },
-  {
-    path: "/shooting",
-    tab: "Studies",
-    known: {
-      "axe-light": "the player-name cells have a visible label that is not part of its accessible name (WCAG 2.5.3); the player screen (PR 9) replaces them",
-      "axe-dark": "the player-name cells have a visible label that is not part of its accessible name (WCAG 2.5.3); the player screen (PR 9) replaces them",
-      "targets": "the filter checkboxes are 13 px wide and the name link 21 px tall; the player screen (PR 9) replaces them",
-      "figures-whole-320": "a season (2019-20) splits at its hyphen; the player screen (PR 9) replaces the table",
-    },
-  },
+  { path: "/studies", tab: "Studies" },
+  { path: "/shooting", tab: "Studies" },
   {
     path: "/shot-quality",
     tab: "Studies",
@@ -121,6 +112,7 @@ export const REDIRECTS: readonly { from: string; to: string }[] = [
   { from: "/season", to: "/league" },
   { from: "/analysis", to: "/history" },
   { from: "/home-court", to: "/history" },
+  { from: "/explore", to: "/studies" },
 ]
 
 /** Is `check` a known failure on `route`? */

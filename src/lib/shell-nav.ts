@@ -23,9 +23,9 @@ export const SHELL_TABS: readonly ShellTab[] = [
   { key: "history", href: "/history", label: "Does rest matter?", shortLabel: "History", match: ["/history"] },
   {
     key: "studies",
-    href: "/explore",
+    href: "/studies",
     label: "Studies",
-    match: ["/explore", "/shooting", "/shot-quality", "/playoffs", "/availability", "/officiating", "/referees"],
+    match: ["/studies", "/shooting", "/shot-quality", "/playoffs", "/availability", "/officiating", "/referees"],
   },
 ];
 
@@ -80,7 +80,7 @@ export const FIND_PAGES: readonly FindPage[] = [
   { href: "/teams", label: "Teams", keywords: "team season calendar games by team schedule" },
   { href: "/league", label: "League", keywords: "schedule edge friendliest toughest travel miles time zones worth season report so far" },
   { href: "/history", label: "Does rest matter?", keywords: "history evidence model results analysis home court advantage home win rate over time" },
-  { href: "/explore", label: "Studies", keywords: "research explore" },
+  { href: "/studies", label: "Studies", keywords: "research explore more studies" },
   { href: "/shooting", label: "Shooting by rest", keywords: "players shooting efg" },
   { href: "/shot-quality", label: "Shot value", keywords: "shot quality court map expected" },
   { href: "/playoffs", label: "Playoffs", keywords: "playoff series rest" },
@@ -106,7 +106,7 @@ export const PRODUCT_ROUTES: readonly string[] = [
 ];
 
 /** The pages Find shows before anything is typed. */
-export const FIND_START_PAGES: readonly string[] = ["/", "/teams", "/league", "/history", "/explore", "/shooting"];
+export const FIND_START_PAGES: readonly string[] = ["/", "/teams", "/league", "/history", "/studies", "/shooting"];
 
 /** A team's page, in one season when it is given. */
 export function teamHref(abbreviation: string, season?: string): string {
@@ -119,10 +119,9 @@ export function leagueHref(season?: string, hash?: string): string {
 }
 
 /**
- * A player's page. Until Shooting gets its player pages keyed by id (PR 9, D-167), this opens
- * Shooting's career view filtered to the name. Two players can share a name, so the filter may
- * show both; the id stays the key everywhere else.
+ * A player's page on Shooting by rest, keyed by the player's stable id (D-167), so two players
+ * who share a name open different pages. The name is only a fallback for a row with no id.
  */
 export function playerHref(player: { id: string; name: string }): string {
-  return `/shooting?year=career&q=${encodeURIComponent(player.name)}`;
+  return `/shooting?player=${encodeURIComponent(player.id || player.name)}`;
 }

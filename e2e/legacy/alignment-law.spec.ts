@@ -32,7 +32,6 @@ import { test, expect } from "@playwright/test";
 const ROUTES = [
   "/games",
   "/playoffs",
-  "/shooting",
   "/shot-quality",
   "/availability",
   "/behind-the-data",
@@ -76,7 +75,7 @@ test.describe("The outer rail is one vertical line", () => {
  * an interior one rather than pinning a literal, so the rule survives a change to the value.
  */
 test.describe("A table's cells sit on one inset, edges included", () => {
-  for (const route of ["/shooting?year=2025", "/behind-the-data/rest-advantage"]) {
+  for (const route of ["/behind-the-data/rest-advantage"]) {
     test(`no edge cell pads differently from its neighbours on ${route}`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(route, { waitUntil: "networkidle" });
@@ -135,25 +134,4 @@ test("a few-column numeric table sizes to its content, not to the cap", async ({
   // The shared cap is 760. Landing at the cap means `w-full` came back; landing well below
   // it means the columns are sized by their content.
   expect(box!.width, `the numeric table is ${box!.width}px wide`).toBeLessThan(700);
-});
-
-test("expanding a /shooting player does not shift its row sideways", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/shooting?year=2025", { waitUntil: "networkidle" });
-
-  const firstRow = page.locator("table.fc-table tbody tr").first();
-  await expect(firstRow).toBeVisible();
-
-  const nameCellBefore = await firstRow.locator("td").nth(1).boundingBox();
-  await firstRow.click();
-  // The expanded seasons render as rows of the same table, so the clicked row stays put.
-  await expect(page.locator('[data-testid="season-row"]').first()).toBeVisible();
-  const nameCellAfter = await firstRow.locator("td").nth(1).boundingBox();
-
-  expect(nameCellBefore).not.toBeNull();
-  expect(nameCellAfter).not.toBeNull();
-  expect(
-    Math.abs(nameCellAfter!.x - nameCellBefore!.x),
-    `expanding moved the row from x=${nameCellBefore!.x} to x=${nameCellAfter!.x}`
-  ).toBeLessThanOrEqual(0.5);
 });

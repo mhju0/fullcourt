@@ -1,11 +1,12 @@
 // Held from the pre-2.0 suite; each screen's PR moves or retires its checks. Tonight (PR 5)
 // retired the Games date-strip and calendar checks here; tonight.spec.ts carries the night picker.
 // League (PR 7) dropped /season and /schedule from the season-control check: league.spec.ts covers its picker.
+// Shooting (PR 9) has no season control: its careers span every season, and each player page shows them all.
 import { expect, test } from "@playwright/test";
 
 test("season controls share dimensions and typography across studies", async ({ page }) => {
   const styles = [];
-  for (const [route, id] of [["/shooting", "pr-season"], ["/officiating", "officiating-season"], ["/shot-quality", "shot-quality-season"], ["/playoffs", "playoffs-season"]]) {
+  for (const [route, id] of [["/officiating", "officiating-season"], ["/shot-quality", "shot-quality-season"], ["/playoffs", "playoffs-season"]]) {
     await page.goto(route);
     const control = page.locator('.fc-season-selector select').first();
     await expect(control, id).toBeVisible();

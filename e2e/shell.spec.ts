@@ -79,7 +79,7 @@ test.describe("tabs and the menu", () => {
       const menu = page.getByRole("navigation", { name: "Main menu" })
       await expect(menu.getByRole("link")).toHaveText(TABS, { useInnerText: true })
       await menu.getByRole("link", { name: "Studies" }).click()
-      await expect(page).toHaveURL(/\/explore(?:\?|$)/)
+      await expect(page).toHaveURL(/\/studies(?:\?|$)/)
       await expect(menu).toBeHidden()
       await expect(page.locator(".fc-menu > summary")).toHaveAttribute("aria-label", "Menu, now on Studies")
     })
@@ -180,7 +180,9 @@ test.describe("Find", () => {
     const ids = await find(page).getByRole("option").evaluateAll((nodes) => nodes.map((n) => n.id))
     expect(new Set(ids).size).toBe(ids.length)
     await option.click()
-    await expect(page).toHaveURL(/\/shooting\?year=career&q=Nikola\+Joki|\/shooting\?year=career&q=Nikola%20Joki/)
+    // The player's own Shooting page, keyed by id (D-167).
+    await expect(page).toHaveURL(/\/shooting\?player=nba%3A203999$/)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Nikola Jokić /, { timeout: 30_000 })
   })
 
   test("says plainly when nothing matches", async ({ page }) => {

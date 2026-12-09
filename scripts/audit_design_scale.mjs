@@ -66,11 +66,6 @@ const EXEMPT = [
   { match: /^src\/app\/nights\.css$/, why: "ADR 0017: Tonight and Game, on the prototype's scale" },
   { match: /^src\/components\/nights\//, why: "ADR 0017: Tonight and Game, on the prototype's scale" },
   {
-    match: /^src\/app\/explore\/page\.tsx$/,
-    raw: /^\s*<ul aria-label="Basketball studies" className="grid grid-cols-1 gap-2\.5 sm:auto-rows-fr sm:grid-cols-2 sm:gap-4">\s*$/,
-    why: "D-134 owner-approved Explore mobile compact-card 10px gap",
-  },
-  {
     match: /^src\/components\/study-link\.module\.css$/,
     raw: /^\s*padding: 14px 40px 14px 16px;\s*$/,
     why: "D-134 owner-approved Explore mobile compact-card padding",

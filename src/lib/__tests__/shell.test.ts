@@ -16,7 +16,8 @@ describe("the five tabs", () => {
       ["/teams", "teams"],
       ["/league", "league"],
       ["/history", "history"],
-      ["/explore", "studies"],
+      ["/studies", "studies"],
+      ["/explore", undefined],
       ["/shooting", "studies"],
       ["/shot-quality", "studies"],
       ["/officiating", "studies"],
@@ -58,6 +59,11 @@ describe("Find", () => {
     expect(tonys.map((i) => i.id)).toEqual(["nba:203183", "nba:203502"]);
   });
 
+  it("opens each player's own Shooting page by id, never by the shared name (D-167)", () => {
+    const tonys = search("tony mitchell", players).items;
+    expect(tonys.map((i) => i.href)).toEqual(["/shooting?player=nba%3A203183", "/shooting?player=nba%3A203502"]);
+  });
+
   it("puts a name that starts with the query before one that only contains it", () => {
     const names = search("bos", players).items.map((i) => i.name);
     expect(names[0]).toBe("Boston Celtics");
@@ -74,7 +80,7 @@ describe("Find", () => {
       "/teams",
       "/league",
       "/history",
-      "/explore",
+      "/studies",
       "/shooting",
     ]);
   });

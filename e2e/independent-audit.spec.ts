@@ -53,21 +53,6 @@ test("mobile games keep season, month and date visible", async ({ page }) => {
   await expect(page.getByRole("button", { name: "MAR", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("mobile shooting exposes a player before optional definitions", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/shooting?year=2025");
-  const first = page.getByTestId("player-row").first();
-  await expect(first).toBeInViewport({ ratio: 1 });
-  const row = await first.boundingBox();
-  // No bottom bar since 2.0 (ADR 0017): the row has to fit the first screen itself.
-  expect(row!.y + row!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-  await page.getByRole("searchbox", { name: "Search player" }).fill("LeBron");
-  await page.getByTestId("player-row").first().click();
-  await expect(page.getByTestId("career-row")).toBeVisible();
-  await page.getByText("Rest definitions and uncertainty", { exact: true }).click();
-  await expect(page.getByText(/not a 95% significance threshold/)).toBeVisible();
-});
-
 test("homepage introduction stays concise and builder walkthrough is reachable", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Understand the schedule behind an NBA game. Compare rest and travel, then check what happened.", { exact: true })).toBeVisible();

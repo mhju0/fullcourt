@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-// Held from navigation.spec.ts until About and Studies are rebuilt (PRs 9 and 13).
+// Held from navigation.spec.ts until About is rebuilt (PR 13); Studies (PR 9) now has its tiles.
 // The shell's own checks moved to shell.spec.ts.
 
 const paintOf = (el: Locator) =>
@@ -40,7 +40,7 @@ test("Studies reaches Shot Value and stays the current tab", async ({ page }) =>
   await page.goto("/");
   const studies = page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Studies", exact: true });
   await studies.click();
-  await page.locator("main").getByRole("link", { name: /Expected Shot Value/ }).click();
+  await page.locator("main").getByRole("link", { name: /Where are shots worth the most\?/ }).click();
   await expect(page).toHaveURL(/\/shot-quality$/);
   await expect(studies).toHaveAttribute("aria-current", "page");
 });

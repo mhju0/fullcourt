@@ -31,6 +31,7 @@
 .fc-quiet { margin-top: 0.75rem; max-width: 62ch; color: var(--ink-2); }
 .fc-why { margin-top: 0.75rem; }
 .fc-textlink { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+@media (hover: hover) and (pointer: fine) { .fc-textlink:hover, .fc-pnm a:hover { text-decoration-thickness: 2px; } }
 .fc-explain { max-width: 62ch; font-size: 0.9375rem; color: var(--ink-2); }
 .fc-howrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; margin-top: 0.75rem; }
 .fc-dash { color: var(--ink-2); }
@@ -647,4 +648,143 @@ table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-we
 
 @media (prefers-reduced-motion: reduce) {
   .fc-night *, .fc-night *::before, .fc-night *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── More studies and Shooting by rest (css/studies.css, css/shooting-officiating.css). The tile
+   tints only tell the five studies apart; they never carry rested or tired meaning. ── */
+:root { --t1: #eef4fb; --t2: #f3f0fa; --t3: #f6f3ea; --t4: #eef6f1; --t5: #f9eff1; }
+:root[data-theme="dark"] { --t1: #13202c; --t2: #1c1a2b; --t3: #232014; --t4: #112219; --t5: #271a1e; }
+.fc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr)); gap: 0.875rem; margin-top: 1.25rem; }
+.fc-night .fc-tiles > li { display: flex; }
+.fc-night .fc-tile { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 2.75rem; border-radius: 14px; padding: 0.875rem 1rem; color: var(--ink); text-decoration: none; background: var(--tint, var(--sunk)); transition: transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out); }
+.fc-tile.t1 { --tint: var(--t1); } .fc-tile.t2 { --tint: var(--t2); } .fc-tile.t3 { --tint: var(--t3); } .fc-tile.t4 { --tint: var(--t4); } .fc-tile.t5 { --tint: var(--t5); }
+.fc-night .fc-tile .fc-q { margin: 0; font: 600 0.8125rem/1.3 var(--sans); color: var(--ink-2); padding-right: 2.25rem; letter-spacing: 0; }
+.fc-night .fc-tile .fc-big { font: 700 2rem/1.05 var(--mono); letter-spacing: -0.02em; margin-top: 0.375rem; overflow-wrap: anywhere; }
+.fc-night .fc-big small { font: 600 0.875rem/1.2 var(--sans); letter-spacing: 0; color: var(--ink-2); margin-left: 0.25rem; }
+.fc-tile .fc-vz { margin-top: 0.625rem; }
+.fc-night .fc-tile .fc-k, .fc-night .fc-hero .fc-k { display: flex; flex-wrap: wrap; gap: 0.125rem 0.75rem; margin-top: 0.375rem; font-size: 0.75rem; color: var(--ink-2); }
+.fc-night .fc-tile .fc-one { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.4; }
+.fc-night .fc-tile .fc-n { margin-top: auto; padding-top: 0.375rem; font: 0.75rem/1.35 var(--mono); color: var(--ink-2); }
+.fc-tile .fc-go { position: absolute; top: 0.625rem; right: 0.625rem; display: grid; place-items: center; width: 2rem; height: 2rem; }
+.fc-tile .fc-go svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.7; transition: transform 0.16s var(--ease-out); }
+.fc-night .fc-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 14px; }
+@media (hover: hover) and (pointer: fine) { .fc-tile:hover { box-shadow: inset 0 0 0 1px var(--rule-strong); } .fc-tile:hover .fc-go svg { transform: translateX(3px); } }
+.fc-tile:active { transform: scale(0.992); }
+.fc-night .fc-k i { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 2px; margin-right: 0.3125rem; vertical-align: -0.05em; }
+.fc-night .fc-k i.fc-k-line { height: 0; border-top: 2px solid var(--ink); border-radius: 0; background: none; }
+
+/* The small pictures: counts as squares, bars from zero, the histogram under its luck curve. */
+.fc-vz { display: block; width: 100%; height: auto; overflow: visible; }
+.fc-vz-t { font: 11px var(--sans); fill: var(--ink-2); }
+.fc-vz-t.ink { fill: var(--ink); font-size: 12px; }
+.fc-vz-n { font: 700 13px var(--mono); fill: var(--ink); }
+.fc-vz-track { fill: var(--ink); fill-opacity: 0.07; }
+.fc-vz-ref { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.fc-vz-axis { stroke: var(--rule-strong); stroke-width: 1; }
+.fc-vz-bar { fill: var(--rule-strong); fill-opacity: 0.7; }
+.fc-vz-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.fc-night .f-ink, .fc-night .w-ink { fill: var(--ink); background: var(--ink); }
+.fc-night .f-grey, .fc-night .w-grey { fill: var(--rule-strong); background: var(--rule-strong); }
+.fc-night .w-rest { fill: var(--rest); background: var(--rest); }
+.fc-night .w-tired { fill: var(--tired); background: var(--tired); }
+.fc-night .w-hollow { fill: none; stroke: var(--ink); stroke-width: 1; background: none; border: 1px solid var(--ink); }
+
+/* The season strip: one mark a season on a line through 0. */
+.fc-sx { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); grid-template-areas: "y plot" ". x"; max-width: 40rem; margin-top: 0.75rem; }
+.fc-sx-y { grid-area: y; position: relative; font: 0.6875rem/1 var(--mono); color: var(--ink-2); }
+.fc-sx-y span { position: absolute; right: 0.375rem; transform: translateY(-50%); white-space: nowrap; }
+.fc-sx-plot { grid-area: plot; position: relative; min-width: 0; }
+.fc-sx-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fc-sx-x { grid-area: x; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5rem; margin-top: 0.25rem; font: 0.6875rem/1.3 var(--mono); color: var(--ink-2); }
+.fc-sx-x span:nth-child(2) { flex: 1 1 0; min-width: 0; text-align: center; font-family: var(--sans); }
+.fc-sx-grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.fc-sx-zero { stroke: var(--rule-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fc-sx-stem { stroke-width: 1.5; stroke-linecap: round; }
+.fc-sx-stem.up { stroke: var(--rest); } .fc-sx-stem.down { stroke: var(--tired); } .fc-sx-stem.plain { stroke: var(--ink-2); }
+.fc-sx-tri.up { fill: var(--rest); } .fc-sx-tri.down { fill: var(--tired); }
+.fc-sx-dot { fill: var(--ink); }
+.fc-sx-flat { fill: var(--ink-2); }
+.fc-sx-thin { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 1.6 1.6; }
+.fc-sx-none { fill: none; stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 1.5 2; stroke-linecap: round; }
+.fc-sx-ring { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.fc-skey { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.625rem; font-size: 0.8125rem; color: var(--ink-2); }
+.fc-night .fc-skey { margin-top: 0.625rem; }
+.fc-skey li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.fc-skey svg { width: 1rem; height: 1rem; flex: none; }
+.fc-skey .k-up { fill: var(--rest); } .fc-skey .k-down { fill: var(--tired); } .fc-skey .k-flat { fill: var(--ink-2); }
+.fc-skey .k-thin { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 1.8 1.8; }
+.fc-skey .k-ring { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.fc-skey .k-none { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 1.5 2; }
+:root[data-theme="dark"] .fc-skey .k-thin, :root[data-theme="dark"] .fc-skey .k-none,
+:root[data-theme="dark"] .fc-sx-thin, :root[data-theme="dark"] .fc-sx-none { stroke: var(--ink); stroke-width: 1.6; }
+.fc-night .fc-xnote { margin-top: 0.375rem; max-width: 62ch; font: 0.75rem/1.4 var(--mono); color: var(--ink-2); }
+
+/* A study's first screen: the picture, then three counts. */
+.fc-hero { margin-top: 1.25rem; max-width: 36rem; }
+.fc-stat3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.875rem; max-width: 36rem; }
+.fc-stat3 > div { background: var(--sunk); border-radius: 10px; padding: 0.5rem 0.625rem; min-width: 0; }
+.fc-stat3 b { display: block; font: 700 1.25rem/1.15 var(--mono); }
+.fc-stat3 span { display: block; margin-top: 0.125rem; font-size: 0.75rem; line-height: 1.3; color: var(--ink-2); }
+@media (max-width: 24rem) { .fc-stat3 { grid-template-columns: minmax(0, 1fr); } }
+.fc-night .fc-caveat { margin-top: 1rem; max-width: 62ch; padding: 0.125rem 0 0.125rem 0.75rem; border-left: 3px solid var(--rule-strong); font-size: 0.9375rem; }
+.fc-more .fc-eq { margin-top: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 6px; background: var(--sunk); font: 0.9375rem/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.fc-night .fc-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: 1.25rem; }
+.fc-night .fc-notice { margin-top: 0.75rem; max-width: 62ch; }
+.fc-shooting .fc-src { max-width: 62ch; margin-top: 1rem; }
+.fc-shooting .fc-msg { margin-top: 1.25rem; max-width: 40rem; }
+.fc-skel-shoot { min-height: 18rem; margin-top: 1.25rem; max-width: 36rem; }
+
+/* The filter form and the player list. */
+.fc-fform { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0.75rem; align-items: end; margin-top: 1rem; max-width: 56rem; }
+.fc-fform label { display: grid; gap: 0.25rem; min-width: 0; font-size: 0.875rem; font-weight: 600; }
+.fc-fform select, .fc-fform input[type="search"] { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0 0.625rem; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: 400 0.9375rem var(--sans); }
+.fc-fform .fc-fact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.fc-fform .fc-btn { min-height: 2.75rem; }
+.fc-night .fc-count { margin-top: 0.75rem; font: 0.8125rem/1.4 var(--mono); color: var(--ink-2); }
+.fc-players { margin-top: 0.75rem; border-top: 1px solid var(--rule); }
+.fc-night .fc-players > li { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 0.25rem 0.75rem; align-items: start; padding: 0.5rem 0.25rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 4rem; }
+.fc-night .fc-players > li.fc-phdr { align-items: end; font-size: 0.75rem; font-weight: 600; color: var(--ink-2); }
+.fc-pnm a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 650; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.fc-pnm small, .fc-pc small { display: block; font-size: 0.8125rem; color: var(--ink-2); }
+.fc-pnm a + small { margin-top: -0.375rem; }
+.fc-pc { min-width: 0; padding-top: 0.625rem; font-family: var(--mono); }
+.fc-pc b { font-weight: 700; }
+.fc-pc small { font-family: var(--sans); }
+.fc-players li.fc-thin .fc-pc b, .fc-players li.fc-thin .fc-pnm a { color: var(--ink-2); }
+.fc-diffbar { position: relative; display: block; height: 0.25rem; margin-top: 0.25rem; max-width: 8rem; background: var(--sunk); border-radius: 2px; }
+.fc-diffbar::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--rule-strong); }
+.fc-diffbar i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.fc-diffbar i.up { left: 50%; background: var(--rest); }
+.fc-diffbar i.down { right: 50%; background: var(--tired); }
+@media (max-width: 52rem) {
+  .fc-night .fc-players > li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc-night .fc-players > li.fc-phdr { display: none; }
+  .fc-pnm { grid-column: 1 / -1; }
+  .fc-pc { padding-top: 0; }
+  .fc-pc::before { content: attr(data-l); display: block; font: 600 0.6875rem var(--sans); color: var(--ink-2); }
+}
+.fc-showmore { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1rem; }
+.fc-showmore .fc-btn { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.fc-night .fc-pickone { margin-top: 1rem; }
+
+/* One player: the career cells and the season table. */
+.fc-pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin-top: 0.875rem; max-width: 48rem; }
+.fc-pcell { padding: 0.75rem 0.875rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.fc-night .fc-pcell h3 { margin: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.35; color: var(--ink-2); }
+.fc-pcell b { display: block; margin-top: 0.25rem; font: 700 1.5rem/1.2 var(--mono); letter-spacing: -0.02em; }
+.fc-pcell [data-fc-missing] { display: block; margin-top: 0.25rem; }
+.fc-pcell small { display: block; font-size: 0.8125rem; color: var(--ink-2); }
+.fc-stbl { position: relative; max-width: 100%; margin-top: 0.625rem; overflow-x: auto; }
+.fc-stbl table { min-width: 100%; border-collapse: collapse; font: 0.8125rem/1.4 var(--mono); }
+.fc-stbl th, .fc-stbl td { padding: 0.375rem 0.5rem; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
+.fc-stbl th:first-child, .fc-stbl td:first-child { text-align: left; font-weight: 600; }
+.fc-stbl thead th { vertical-align: bottom; font: 600 0.75rem var(--sans); color: var(--ink-2); }
+.fc-stbl tr.fc-thin td, .fc-stbl tr.fc-thin th { color: var(--ink-2); }
+.fc-stbl td small, .fc-stbl th small { display: block; font: 0.6875rem/1.3 var(--sans); color: var(--ink-2); }
+.fc-stbl td b { font-weight: 700; }
+@media (max-width: 30rem) { .fc-stbl th, .fc-stbl td { padding: 0.375rem 0.25rem; font-size: 0.75rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-night .fc-tile, .fc-tile .fc-go svg { transition: none; }
+  .fc-tile:active { transform: none; }
 }
