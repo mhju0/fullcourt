@@ -7,6 +7,7 @@ import type { ReactNode } from "react"
 
 import { CmpBars, PairBars, Waffle } from "@/components/studies/charts"
 import { of100 } from "@/lib/night-answer"
+import { defaultNbaSeason } from "@/lib/nba-season"
 import type { StudiesFacts } from "@/lib/studies"
 
 
@@ -96,13 +97,14 @@ function OfficiatingTile({ facts }: { facts: StudiesFacts["officiating"] }) {
   }
   const total = facts.missed + facts.wrong
   const m = Math.round((facts.missed / total) * 100)
+  const seasonLabel = facts.season === defaultNbaSeason() ? `${facts.season} so far` : facts.season
   return (
     <Tile id="officiating" href="/officiating" tint="t5" q="What do the NBA's close-game reviews find?"
       big={<><span data-fc-rate="" data-fc-n={total}>{m}</span> <small>of 100 errors were missed calls</small></>}
       pic={<Waffle parts={[{ n: m, cls: "w-ink" }, { n: 100 - m, cls: "w-hollow" }]} cols={25} size={9.6} gap={2.4}
         label={`Of every 100 errors in ${facts.season}, ${m} were missed calls and ${100 - m} wrong whistles.`} />}
       keyRow={<><Key cls="w-ink">missed call</Key><Key cls="w-hollow">wrong whistle</Key></>}
-      n={<><span className="fc-nb">{facts.season}</span> · {num(total)} errors in {num(facts.games)} reviewed endings</>} />
+      n={<><span className="fc-nb">{seasonLabel}</span> · {num(total)} errors in {num(facts.games)} reviewed endings</>} />
   )
 }
 
