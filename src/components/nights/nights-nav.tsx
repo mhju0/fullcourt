@@ -102,7 +102,7 @@ export function NightsNav({ selected, todayKey, days, contextFor }: {
   const focusDate = cells.includes(selected) ? selected : cells.includes(todayKey) ? todayKey : cells[0]
 
   return (
-    <section className="fc-nights" aria-labelledby="nt-h">
+    <section className="fc-nights fc-panel" aria-labelledby="nt-h">
       <div className="fc-nights-head">
         <h2 id="nt-h">Browse nights</h2>
         <div className="fc-nights-nav">

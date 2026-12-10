@@ -233,10 +233,10 @@ export function TonightScreen() {
           <p className="fc-note fc-why">Rest has shown up most reliably when the rested team is at home and the gap is big.</p>
           {kind === "past" && allFinal ? <PastTotals games={games} /> : null}
           {rows.length ? (
-            <section aria-labelledby="rest-h">
+            <section className="fc-panel" aria-labelledby="rest-h">
               <h2 id="rest-h">{rowsTitle}</h2>
               <p>{rowsIntro}</p>
-              <ul className="fc-rows">{rows.map((g) => <GameRow key={g.id} game={g} now={now} target={g.id === targetId} />)}</ul>
+              <ul className="fc-rows fc-mrows">{rows.map((g) => <GameRow key={g.id} game={g} now={now} target={g.id === targetId} />)}</ul>
             </section>
           ) : null}
         </>
@@ -246,11 +246,11 @@ export function TonightScreen() {
   }
 
   return (
-    <div className="fc-night">
+    <div className="fc-night fc-tonight">
       <Suspense fallback={null}><RouteObserver onSearch={onSearch} /></Suspense>
       {body}
-      {nav}
       {upcoming ? <UpcomingGaps excludeDate={selected} /> : null}
+      {nav}
       {topic}
     </div>
   )
