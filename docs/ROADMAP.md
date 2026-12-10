@@ -8,8 +8,8 @@ rationale in [Decisions](DECISIONS.md), not another running implementation log.
 The owner approved the Season strip prototype on 2026-12-07 ([D-166](DECISIONS.md),
 [ADR 0017](adr/0017-the-season-strip-redesign-replaces-earlier-ui-rules.md)). The screen ports,
 methods, redirects and smoke suite were integrated on `redesign/v2` and ship as 2.0.0 after the
-delegated release review ([D-180](DECISIONS.md)). Follow-up, not scheduled: decide whether
-`/api/playoffs` keeps returning stored series predictions now that no screen reads them.
+delegated release review ([D-180](DECISIONS.md)). `/api/playoffs` stays read-only with its stored
+series predictions ([D-183](DECISIONS.md)).
 
 ## Historical recalculation — released in v1.0.3
 
