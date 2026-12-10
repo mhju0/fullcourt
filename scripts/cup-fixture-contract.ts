@@ -194,6 +194,16 @@ export function providerStartedIds(manifest: CupManifest, events: readonly CupPr
   return events.filter(e => ids.has(e.espnId) && e.status !== "scheduled").map(e => e.espnId).sort();
 }
 
+/**
+ * ESPN IDs of manifest fixtures the provider shows as final. Only these may be inserted after the
+ * fact, and only with `--late-finals`: the row goes in as scheduled and `sync_scores_espn.ts` then
+ * writes the score, the same path every other final takes. A live game is never inserted.
+ */
+export function providerFinalIds(manifest: CupManifest, events: readonly CupProviderEvent[]): string[] {
+  const ids = new Set(manifest.fixtures.map(f => f.espnId));
+  return events.filter(e => ids.has(e.espnId) && e.status === "final").map(e => e.espnId).sort();
+}
+
 /** The manifest must still describe what the provider publishes right now. */
 export function checkCupProvider(manifest: CupManifest, events: readonly CupProviderEvent[]): string[] {
   const problems: string[] = [];
@@ -229,9 +239,11 @@ export function planCupIngest(
   manifest: CupManifest,
   stored: readonly CupStoredGame[],
   startedEspnIds: readonly string[] = [],
+  lateFinalEspnIds: readonly string[] = [],
 ): { plan: CupIngestPlan; problems: string[] } {
   const problems = validateCupManifest(manifest);
-  const started = new Set(startedEspnIds.map(id => `espn-${id}`));
+  const lateFinals = new Set(lateFinalEspnIds.map(id => `espn-${id}`));
+  const started = new Set(startedEspnIds.map(id => `espn-${id}`).filter(id => !lateFinals.has(id)));
   const rows = manifest.fixtures.map(f => toIngestRow(manifest.season, f));
   const byId = new Map(stored.map(game => [game.externalId, game]));
   const nbaIds = new Set(manifest.fixtures.map(f => f.nbaId));
