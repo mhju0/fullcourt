@@ -73,6 +73,15 @@ const CURRENT_TEAM_DEFAULTS: Record<string, { name: string; city: string }> = {
   WAS: { name: "Wizards", city: "Washington" },
 };
 
+/**
+ * The place name a team is known by ("Utah", "Golden State", "Minnesota", "Indiana"). The stored
+ * `teams.city` is the arena's coordinate anchor ("Salt Lake City", "San Francisco") and is never
+ * shown as the team's name. An abbreviation with no brand entry keeps its stored city.
+ */
+export function teamPlaceName(abbreviation: string, storedCity: string): string {
+  return CURRENT_TEAM_DEFAULTS[abbreviation.trim().toUpperCase()]?.city ?? storedCity;
+}
+
 /** The thirty current franchises, by the abbreviation every season's games are stored under. */
 export const CURRENT_TEAM_ABBREVIATIONS: readonly string[] = Object.freeze(Object.keys(CURRENT_TEAM_DEFAULTS));
 
