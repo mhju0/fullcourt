@@ -56,7 +56,7 @@ export function PlayoffsScreen({ study }: { study: PlayoffStudy }) {
         <p className="fc-hn">Home-court teams that had finished early themselves, by how long the opponent&apos;s last series ran. Tick = {bp}, all {base.n} series.</p>
       </div>
 
-      <section aria-labelledby="po-1">
+      <section className="fc-panel" aria-labelledby="po-1">
         <h2 id="po-1">All four combinations, against the baseline</h2>
         <p>When the home-court team had also gone long, it reversed: <span data-fc-rate="" data-fc-n={bothLong.n}>{of100(bothLong.winPct)} of 100</span> against a long-series opponent ({bothLong.n} series) and <span data-fc-rate="" data-fc-n={longVsEarly.n}>{of100(longVsEarly.winPct)}</span> against an early finisher ({longVsEarly.n}). The tick in each cell is the {bp} baseline.</p>
         <div className="fc-mx" role="group" aria-label={`Home-court series wins by how long each team's last series was. Baseline ${bp} of 100 across ${base.n} series.`}>
@@ -77,12 +77,12 @@ export function PlayoffsScreen({ study }: { study: PlayoffStudy }) {
         </details>
       </section>
 
-      <section aria-labelledby="po-2">
+      <section className="fc-panel" aria-labelledby="po-2">
         <h2 id="po-2">It depends on both teams&apos; last rounds</h2>
         <p>Top row: {up} more in 100 than the baseline against a long-series opponent, {down} fewer against an early finisher. Bottom row: the order flipped. The gap runs {Math.abs(x.mirrorDeltaPts).toFixed(1)} points the other way. So the difference between the two teams&apos; last rounds went with the result, not a long series on its own.</p>
       </section>
 
-      <section aria-labelledby="po-3">
+      <section className="fc-panel" aria-labelledby="po-3">
         <h2 id="po-3">The same question, by days off before Game 1</h2>
         {entry.rested && entry.even ? (
           <p>Compared with its opponent, a home-court team with 2 or more extra days off won <span data-fc-rate="" data-fc-n={entry.rested.n}>{of100(entry.rested.winPct)} of 100</span> series. One within a day either way won <span data-fc-rate="" data-fc-n={entry.even.n}>{of100(entry.even.winPct)}</span>{entry.short && entry.even.winPct < entry.short.winPct ? ", the lowest, so this is not a straight line from less rest to more wins" : ""}. Rest can only differ before Game 1: from Game 2 on, both teams had equal rest in all {num(equalRest.laterGames)} games, and in Game 1 in {num(equalRest.game1Equal)} of {num(equalRest.game1Games)}.</p>
@@ -90,7 +90,7 @@ export function PlayoffsScreen({ study }: { study: PlayoffStudy }) {
         <OfBars rows={entryRows} unit="series" reference={{ pct: base.pct, legend: `all home-court teams in these rounds, ${bp} of 100 (${base.n} series)` }} />
       </section>
 
-      <section aria-labelledby="po-4">
+      <section className="fc-panel" aria-labelledby="po-4">
         <h2 id="po-4">What this can&apos;t tell you</h2>
         <p className="fc-caveat">It doesn&apos;t separate tiredness from team strength. The home-court teams that faced a long-series opponent also had slightly better regular-season records: {(x.oppWentLong.meanWinPctDiff * 100).toFixed(1)} win-rate points ahead on average, against {(x.oppClosedEarly.meanWinPctDiff * 100).toFixed(1)} for the early finishers.</p>
         <p>A fairer look uses only teams within eight points of each other in regular-season win rate. Those home-court teams won <span data-fc-rate="" data-fc-n={x.closeMatchupOppWentLong.n}>{of100(x.closeMatchupOppWentLong.winPct)} of 100</span> against a long-series opponent ({x.closeMatchupOppWentLong.n} series) and <span data-fc-rate="" data-fc-n={x.closeMatchupOppClosedEarly.n}>{of100(x.closeMatchupOppClosedEarly.winPct)} of 100</span> against an early finisher ({x.closeMatchupOppClosedEarly.n} series). {x.closeMatchupOppWentLong.winPct - x.closeMatchupOppClosedEarly.winPct < long.winPct - early.winPct ? "The gap is smaller than the headline gap, and it is still there." : "The gap holds."}</p>

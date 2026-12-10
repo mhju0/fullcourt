@@ -60,7 +60,7 @@ function PastTotals({ games }: { games: readonly GameResponse[] }) {
     && g.restAdvantage !== null && isCalledSide(g.restAdvantage.advantageTeam, g.neutralCity !== null))
   const won = called.filter((g) => g.homeScore! > g.awayScore!).length
   return (
-    <section className="fc-agg" aria-labelledby="agg-h">
+    <section className="fc-panel fc-agg" aria-labelledby="agg-h">
       <h2 id="agg-h">How the rested home teams did</h2>
       <p>{called.length ? `More-rested home teams won ${won} of ${called.length}.` : "No home team was the more rested side that night."} One night proves nothing.</p>
     </section>

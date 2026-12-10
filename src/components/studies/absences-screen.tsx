@@ -104,14 +104,14 @@ export function AbsencesScreen({ seasons }: { seasons: readonly AbsenceSeason[] 
         <p className="fc-hn">Average margin with the condition, after accounting for both teams&apos; earlier records. Bars start at 0.</p>
       </div>
 
-      <section aria-labelledby="ab-1">
+      <section className="fc-panel" aria-labelledby="ab-1">
         <h2 id="ab-1">Next to home court and the schedule</h2>
         <p>Every bar comes from the same {num(smp.games)} games ({num(smp.teamGames)} team-games).</p>
         <EffectBars />
         <p className="fc-notice">{e.bestPlayerOut.points.toFixed(2)} points is the average over all those games, not a forecast for any one team.</p>
       </section>
 
-      <section aria-labelledby="ab-2">
+      <section className="fc-panel" aria-labelledby="ab-2">
         <h2 id="ab-2">How often it happens</h2>
         <p>A best player missing is common enough that the number above matters.</p>
         <div className="fc-facts">
@@ -126,7 +126,7 @@ export function AbsencesScreen({ seasons }: { seasons: readonly AbsenceSeason[] 
         </details>
       </section>
 
-      <section aria-labelledby="ab-3">
+      <section className="fc-panel" aria-labelledby="ab-3">
         <h2 id="ab-3">Season by season</h2>
         {first && last ? (
           <p>The best player was out in <span data-fc-rate="" data-fc-n={first.n}>{of100(first.v!)} of 100</span> team-games in <span className="fc-nb">{first.label}</span> and <span data-fc-rate="" data-fc-n={last.n}>{of100(last.v!)} of 100</span> in <span className="fc-nb">{last.label}</span>. Source coverage varies by season, so this is a hint and not a proven trend.</p>
@@ -142,7 +142,7 @@ export function AbsencesScreen({ seasons }: { seasons: readonly AbsenceSeason[] 
         <SeasonTable items={seasons} />
       </section>
 
-      <section aria-labelledby="ab-4">
+      <section className="fc-panel" aria-labelledby="ab-4">
         <h2 id="ab-4">Schedule effects hold up</h2>
         <p>Counting who was missing moved every schedule estimate by under {Math.ceil(worst)}%. A back-to-back goes with {hold.backToBack.scheduleOnly.toFixed(2)} points worse on its own and {hold.backToBack.absenceControlled.toFixed(2)} once absences are counted.</p>
         <div className="fc-stbl" role="region" tabIndex={0} aria-label="Schedule effects with and without absences">

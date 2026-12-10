@@ -129,14 +129,14 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
           </div>
         </div>
         <div>
-          <section id="history" aria-labelledby="hist-h">
+          <section className="fc-panel" id="history" aria-labelledby="hist-h">
             <h2 id="hist-h">What history says</h2>
             {history}
           </section>
         </div>
       </div>
       {game.homeFatigue && game.awayFatigue && answer.kind !== "cup" ? (
-        <section aria-labelledby="wk-h">
+        <section className="fc-panel" aria-labelledby="wk-h">
           <h2 id="wk-h">Each team&apos;s week, in full</h2>
           <p>These are the schedule facts behind the answer.</p>
           <div className="fc-tbl-wrap" tabIndex={0} role="region" aria-label="Each team's week, table">
@@ -170,7 +170,7 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
           ) : null}
         </section>
       ) : (
-        <section aria-labelledby="wk-h">
+        <section className="fc-panel" aria-labelledby="wk-h">
           <h2 id="wk-h">Each team&apos;s week</h2>
           <p>{answer.kind === "cup" ? "Rest gap coming once the Cup schedule is set. The team pages still show each season so far." : <MissingValue>Not measured for this game.</MissingValue>}</p>
           <p>
@@ -180,7 +180,7 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
         </section>
       )}
       {detail.awayRecentWeek.length || detail.homeRecentWeek.length ? (
-        <section aria-labelledby="l5-h">
+        <section className="fc-panel" aria-labelledby="l5-h">
           <h2 id="l5-h">Last 5 results</h2>
           <p>Recent form, for context. It plays no part in the rest answer.</p>
           <div className="fc-factors">

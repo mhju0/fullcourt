@@ -268,7 +268,7 @@ function HomeCourt({ analysis, error, retry }: { analysis: AnalysisResponse | un
   }
   const title = ext ? `Home court, season by season: ${of100(ext.high.home!.pct)} of 100 home wins in ${ext.high.season}, ${of100(ext.low.home!.pct)} in ${ext.low.season}` : "Home court, season by season"
   return (
-    <section aria-labelledby="hc-h" id="home-court" tabIndex={-1} className="fc-hc-sec">
+    <section aria-labelledby="hc-h" id="home-court" tabIndex={-1} className="fc-panel fc-hc-sec">
       <h2 id="hc-h">{keepTogether(title)}</h2>
       {body}
     </section>
@@ -390,7 +390,7 @@ export function HistoryScreen() {
       </div>
 
       <div className="fc-evpair">
-        <section aria-labelledby="ev1">
+        <section className="fc-panel" aria-labelledby="ev1">
           <h2 id="ev1">Out of 100 home games with a big rest gap</h2>
           {fig ? (
             <>
@@ -402,7 +402,7 @@ export function HistoryScreen() {
             </>
           ) : homeError ?? <div className="fc-skel fc-skel-dots" aria-hidden="true" />}
         </section>
-        <section aria-labelledby="ev2">
+        <section className="fc-panel" aria-labelledby="ev2">
           <h2 id="ev2">Gap by gap, against home court</h2>
           <p>
             Each row is how many more wins per 100 a group had than the matching baseline, with its number of games and a plain verdict.
@@ -419,7 +419,7 @@ export function HistoryScreen() {
         </section>
       </div>
 
-      <section aria-labelledby="ev3">
+      <section className="fc-panel" aria-labelledby="ev3">
         <h2 id="ev3">Rested visitors, era by era</h2>
         <p>
           Visitors have won more often in recent seasons, rested or not. So each era is read against its own visitor baseline:{" "}
@@ -444,7 +444,7 @@ export function HistoryScreen() {
 
       <HomeCourt analysis={analysis} error={error} retry={retry} />
 
-      <section aria-labelledby="ev5">
+      <section className="fc-panel" aria-labelledby="ev5">
         <h2 id="ev5">The exact figures</h2>
         <p>Every number behind the charts above, with its own count of games. The likely ranges are one tap further down.</p>
         <details className="fc-more">
@@ -483,7 +483,7 @@ export function HistoryScreen() {
         </p>
       </section>
 
-      <section aria-labelledby="ev6">
+      <section className="fc-panel" aria-labelledby="ev6">
         <h2 id="ev6">What this can&apos;t tell you</h2>
         <p>{CAVEAT} Rested teams are not picked at random, and good teams can have easy weeks. We report the record and make no picks.</p>
         <p><Link className="fc-textlink" href="/behind-the-data/rest-advantage">How the rest reading is built</Link></p>

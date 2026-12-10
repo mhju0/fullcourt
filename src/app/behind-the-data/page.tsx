@@ -66,7 +66,7 @@ export default function BehindTheDataPage() {
         </ul>
       </div>
     </details>
-    <section id="articles" aria-labelledby="method-articles">
+    <section className="fc-panel" id="articles" aria-labelledby="method-articles">
       <h2 id="method-articles">The topic articles</h2>
       <nav aria-label="Reference sections">
         {groups.map(({ title, topics }) => <div className="fc-method-group" key={title}>
@@ -78,12 +78,12 @@ export default function BehindTheDataPage() {
         </div>)}
       </nav>
     </section>
-    <section id="factors" aria-labelledby="method-factors">
+    <section className="fc-panel" id="factors" aria-labelledby="method-factors">
       <h2 id="method-factors">What goes into a team’s load</h2>
       <dl className="fc-method-factors">{factors.map(([label, description]) => <div key={label}><dt>{label}</dt><dd>{description}</dd></div>)}</dl>
       <p className="fc-link-row"><Link className="fc-textlink" href="/behind-the-data/rest-advantage#the-terms">Read each term and its formula</Link></p>
     </section>
-    <section id="gap" aria-labelledby="method-gap">
+    <section className="fc-panel" id="gap" aria-labelledby="method-gap">
       <h2 id="method-gap">From load to gap</h2>
       <p>Rest advantage is the gap between the two teams’ fatigue scores.</p>
       <dl className="fc-method-factors">
@@ -91,11 +91,11 @@ export default function BehindTheDataPage() {
         {GAP_RANGES.map((range) => <div key={range.key}><dt>{{ small: "A bit more rested", medium: "Clearly more rested", large: "Much more rested" }[range.key]}</dt><dd>{gapRangeSpan(range)}</dd></div>)}
       </dl>
     </section>
-    <section id="measured" aria-labelledby="method-measured">
+    <section className="fc-panel" id="measured" aria-labelledby="method-measured">
       <h2 id="method-measured">Measured and projected</h2>
       <p>Past games use the recorded schedule and results. Before a game, a rest reading uses the published schedule. It can change as games are played or rescheduled.</p>
     </section>
-    <section id="how-to-read-any-number-here" aria-labelledby="method-limits">
+    <section className="fc-panel" id="how-to-read-any-number-here" aria-labelledby="method-limits">
       <h2 id="method-limits">How to read the figures</h2>
       <p>Historical comparisons can reflect both home court and team strength. FullCourt does not name a winner before a game.</p>
       <p className="fc-caveat">Read percentages with their sample sizes and comparison baseline. Where a study uses uncertainty styling, its legend explains the threshold. Each method explains its evaluation and limitations.</p>
