@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURRENT_TEAM_ABBREVIATIONS, formerAbbreviations, getTeamBranding, teamPlaceName } from "@/lib/team-history";
+import { CURRENT_TEAM_ABBREVIATIONS, formerAbbreviations, getTeamBranding, teamPlaceName, teamSeasonLabels } from "@/lib/team-history";
 
 describe("getTeamBranding", () => {
   it("OKC in Seattle era → SuperSonics", () => {
@@ -183,5 +183,17 @@ describe("teamPlaceName", () => {
 
   it("keeps the stored city for an abbreviation it does not know", () => {
     expect(teamPlaceName("XYZ", "Somewhere")).toBe("Somewhere");
+  });
+});
+
+describe("teamSeasonLabels", () => {
+  it("names a team as it was that season", () => {
+    expect(teamSeasonLabels("OKC", "2005-06", "Thunder", "Oklahoma City")).toEqual({ name: "SuperSonics", city: "Seattle" });
+    expect(teamSeasonLabels("BKN", "2005-06", "Nets", "Brooklyn")).toEqual({ name: "Nets", city: "New Jersey" });
+  });
+
+  it("names a current team by its place, never its arena city", () => {
+    expect(teamSeasonLabels("UTA", "2026-27", "Jazz", "Salt Lake City")).toEqual({ name: "Jazz", city: "Utah" });
+    expect(teamSeasonLabels("GSW", "2026-27", "Warriors", "San Francisco")).toEqual({ name: "Warriors", city: "Golden State" });
   });
 });

@@ -2727,6 +2727,7 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 
 - 오너 피드백(2026-12-10): 화면이 빽빽하고, 흑백 위주라 어디서부터 읽어야 할지 모른다. 도시명 길이가 달라 행 정렬이 어긋나고, 날짜가 이름에 붙어 있다. 팀은 로고나 전체 이름으로 보여 달라. "Salt Lake City"가 아니라 Utah다.
 - 팀 표기(#311): 표시 도시는 `teamPlaceName()`으로 정한다. `teams.city`는 경기장 좌표 기준점이라 화면에 쓰지 않는다(Utah, Golden State, Minnesota, Indiana).
+- 경기 응답의 팀 이름과 도시는 그 시즌의 표기를 따른다(`teamSeasonLabels()` → `getTeamBranding()`). 예: 2005-06 Seattle SuperSonics, New Jersey Nets. 링크는 현재 약어를 유지한다. 로고도 그 시즌의 것을 쓰고, ESPN에 없는 옛 로고(Seattle, Vancouver 등)는 숨기되 자리를 남겨 열을 맞춘다.
 - Tonight 구성:
   - 순서는 답, 그날 경기, Big gaps coming up, Browse nights다. 날짜 고르기는 도구라 마지막에 둔다.
   - 각 절은 테두리 있는 패널이다. 위계는 면, 테두리, 크기, 굵기로 만든다.

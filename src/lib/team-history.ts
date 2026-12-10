@@ -84,6 +84,15 @@ export function teamPlaceName(abbreviation: string, storedCity: string): string 
   return CURRENT_TEAM_DEFAULTS[abbreviation.trim().toUpperCase()]?.city ?? storedCity;
 }
 
+/**
+ * The name and place a team went by in `season` ("Seattle SuperSonics" in 2005-06, "Utah Jazz"
+ * now), from its stored abbreviation, name and arena city. Links keep the stored abbreviation.
+ */
+export function teamSeasonLabels(abbreviation: string, season: string, storedName: string, storedCity: string): { name: string; city: string } {
+  const brand = getTeamBranding(abbreviation, season, { name: storedName, city: teamPlaceName(abbreviation, storedCity) });
+  return { name: brand.name, city: brand.city };
+}
+
 /** The thirty current franchises, by the abbreviation every season's games are stored under. */
 export const CURRENT_TEAM_ABBREVIATIONS: readonly string[] = Object.freeze(Object.keys(CURRENT_TEAM_DEFAULTS));
 

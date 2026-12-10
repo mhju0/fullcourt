@@ -7,7 +7,7 @@ import {
   type GameAnswer, type HistoryLine, type HistoryRate,
 } from "@/lib/night-answer"
 import { tabHref } from "@/lib/shell-nav"
-import { teamLogoUrl } from "@/lib/team-history"
+import { getTeamBranding, teamLogoUrl } from "@/lib/team-history"
 import type { AnalysisResponse, GameResponse, TeamInfo } from "@/types"
 
 import { calledMark, Strips, Tri } from "./strip"
@@ -114,7 +114,7 @@ export function GameCard({ game, now, analysis, dayName, target }: {
       <div className="fc-card-head">
         <h2>
           <Link href={gameHref(game)}>
-            <span className="fc-card-logos"><TeamLogo abbreviation={game.awayTeam.abbreviation} /><TeamLogo abbreviation={game.homeTeam.abbreviation} /></span>
+            <span className="fc-card-logos"><TeamLogo abbreviation={game.awayTeam.abbreviation} season={game.season} /><TeamLogo abbreviation={game.homeTeam.abbreviation} season={game.season} /></span>
             {matchupWords(game)}
           </Link>
         </h2>
@@ -139,23 +139,26 @@ export function GameCard({ game, now, analysis, dayName, target }: {
  * a light ground and one for a dark ground, and the theme shows the one that reads. A logo that
  * fails to load hides itself and leaves the name.
  */
-export function TeamLogo({ abbreviation }: { abbreviation: string }) {
+export function TeamLogo({ abbreviation, season }: { abbreviation: string; season: string }) {
   const hide = (event: { currentTarget: HTMLImageElement }) => { event.currentTarget.hidden = true }
+  // The season's mark: New Jersey's for the Nets before 2012. ESPN has none for several old
+  // franchises (Seattle, Vancouver); those hide and leave their slot, so the row keeps its line.
+  const mark = getTeamBranding(abbreviation, season).abbreviation
   return (
     <span className="fc-logo" aria-hidden="true">
       {/* Hotlinked from ESPN as D-74 and the privacy page say; next/image would proxy them instead. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="fc-logo-l" src={teamLogoUrl(abbreviation)} alt="" width={28} height={28} loading="lazy" decoding="async" onError={hide} />
+      <img className="fc-logo-l" src={teamLogoUrl(mark)} alt="" width={28} height={28} loading="lazy" decoding="async" onError={hide} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="fc-logo-d" src={teamLogoUrl(abbreviation, "dark")} alt="" width={28} height={28} loading="lazy" decoding="async" onError={hide} />
+      <img className="fc-logo-d" src={teamLogoUrl(mark, "dark")} alt="" width={28} height={28} loading="lazy" decoding="async" onError={hide} />
     </span>
   )
 }
 
-export function TeamMark({ team, score, className }: { team: Pick<TeamInfo, "abbreviation" | "city" | "name">; score?: number | null; className?: string }) {
+export function TeamMark({ team, season, score, className }: { team: Pick<TeamInfo, "abbreviation" | "city" | "name">; season: string; score?: number | null; className?: string }) {
   return (
     <span className={`fc-tmark${className ? ` ${className}` : ""}`}>
-      <TeamLogo abbreviation={team.abbreviation} />
+      <TeamLogo abbreviation={team.abbreviation} season={season} />
       <span className="fc-tname">{team.city} {team.name}</span>
       {score !== undefined && score !== null ? <>{" "}<span className="fc-tscore">{score}</span></> : null}
     </span>
@@ -167,11 +170,13 @@ export function TeamMark({ team, score, className }: { team: Pick<TeamInfo, "abb
  * home team, then the answer at the right edge. Tonight's other games and Big gaps coming up both
  * draw their rows with it.
  */
-export function MatchupLine({ id, href, target, when, away, home, neutral, awayScore, homeScore, side, sideClass, sideProps }: {
+export function MatchupLine({ id, href, target, when, season, away, home, neutral, awayScore, homeScore, side, sideClass, sideProps }: {
   id?: string
   href: string
   target?: boolean
   when: ReactNode
+  /** The game's season, for the era's logo. */
+  season: string
   away: Pick<TeamInfo, "abbreviation" | "city" | "name">
   home: Pick<TeamInfo, "abbreviation" | "city" | "name">
   neutral?: boolean
@@ -185,9 +190,9 @@ export function MatchupLine({ id, href, target, when, away, home, neutral, awayS
     <Link className="fc-row fc-mrow" id={id} data-target={target ? "" : undefined} href={href}>
       {/* The spaces keep the link's name readable ("Tue, Jan 12 Denver Nuggets at ..."); the grid ignores them. */}
       <span className="fc-rwhen">{when}</span>{" "}
-      <TeamMark className="fc-away" team={away} score={awayScore} />{" "}
+      <TeamMark className="fc-away" team={away} season={season} score={awayScore} />{" "}
       <span className="fc-rat">{neutral ? "vs" : "at"}</span>{" "}
-      <TeamMark className="fc-home" team={home} score={homeScore} />{" "}
+      <TeamMark className="fc-home" team={home} season={season} score={homeScore} />{" "}
       <span className={`fc-side${sideClass ? ` ${sideClass}` : ""}`} {...sideProps}>{side}</span>
     </Link>
   )
@@ -216,6 +221,7 @@ export function GameRow({ game, now, target }: { game: GameResponse; now: number
         href={gameHref(game)}
         target={target}
         when={<RowWhen game={game} now={now} />}
+        season={game.season}
         away={game.awayTeam}
         home={game.homeTeam}
         neutral={game.neutralCity !== null}

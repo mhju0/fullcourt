@@ -69,6 +69,7 @@ export function UpcomingGaps({ excludeDate }: { excludeDate: string | null }) {
             <MatchupLine
               href={gameHref({ id: g.gameId, date: g.date })}
               when={shortDate(g.date)}
+              season={g.season}
               away={g.awayTeam}
               home={g.homeTeam}
               side={<><Tri dir="up" />{teamCity(g.homeTeam)} much more rested</>}
