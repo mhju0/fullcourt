@@ -273,8 +273,18 @@ a.fc-srow .fc-cap { grid-column: 2; font-size: 0.8125rem; line-height: 1.35; col
   .fc-tonight section.fc-panel { margin-top: 2.75rem; padding: 1.5rem 1.75rem; }
   .fc-tonight section.fc-panel > h2 + p { margin-top: 0.5rem; }
   .fc-tonight .fc-panel .fc-rows { margin: 1.25rem -1.75rem -1.5rem; }
+  .fc-tmark .fc-tname { font-size: 1.0625rem; }
+  .fc-mrow { padding-inline: 1.75rem; }
+  .fc-tonight .fc-dkey { margin-top: 0.875rem; }
+  .fc-tonight .fc-pickd { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--panel-rule); }
+  .fc-tonight .fc-dstrip { margin-top: 1rem; }
+}
+
+/* The row's five columns need the room of a wide screen; below it each row stacks. Names never
+   shrink, so they never break inside a word; the answer column wraps instead. */
+@media (min-width: 64rem) {
   .fc-mrows {
-    display: grid; grid-template-columns: max-content minmax(0, max-content) max-content minmax(0, max-content) minmax(max-content, 1fr);
+    display: grid; grid-template-columns: max-content max-content max-content max-content minmax(8rem, 1fr);
   }
   .fc-mrows > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
   .fc-mrow {
@@ -287,10 +297,6 @@ a.fc-srow .fc-cap { grid-column: 2; font-size: 0.8125rem; line-height: 1.35; col
   .fc-mrow .fc-home { grid-area: 1 / 4; }
   .fc-mrow .fc-side { grid-area: 1 / 5; justify-self: end; margin-top: 0; text-align: right; }
   .fc-row.fc-mrow .fc-side.fc-called { justify-self: end; }
-  .fc-tmark .fc-tname { font-size: 1.0625rem; }
-  .fc-tonight .fc-dkey { margin-top: 0.875rem; }
-  .fc-tonight .fc-pickd { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--panel-rule); }
-  .fc-tonight .fc-dstrip { margin-top: 1rem; }
 }
 
 /* ── Game ──────────────────────────────────────────────────────────────── */
