@@ -27,16 +27,18 @@ const ESPN_SLUGS: Record<string, string> = { NOP: "no", UTA: "utah" };
  * which is why their scoreboard needs no chip behind a logo, and it is reachable from
  * this app's region and from CI, where cdn.nba.com answers 403.
  */
-function espnLogo(displayAbbr: string): string {
+function espnLogo(displayAbbr: string, ground: "light" | "dark" = "light"): string {
   const slug = ESPN_SLUGS[displayAbbr] ?? displayAbbr.toLowerCase();
   // Resized by ESPN's combiner: the 500px source is ~45 KB for a mark drawn at 20–24px, and
   // 72px (3× the largest use) is ~4 KB. A missing slug still answers 404, so the chip fallback holds.
-  return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/${slug}.png&h=72&w=72`;
+  // `500-dark` is ESPN's light-on-dark set: the Nets, Spurs and Jazz marks are black in `500`.
+  const set = ground === "dark" ? "500-dark" : "500";
+  return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/${set}/${slug}.png&h=72&w=72`;
 }
 
-/** Current-era logo for a stored abbreviation. The one place a logo URL is built. */
-export function teamLogoUrl(abbrev: string): string {
-  return espnLogo(abbrev);
+/** Current-era logo for a stored abbreviation, for a light or a dark ground. The one place a logo URL is built. */
+export function teamLogoUrl(abbrev: string, ground: "light" | "dark" = "light"): string {
+  return espnLogo(abbrev, ground);
 }
 
 /** Current-era defaults when no historical rule applies (abbrev = DB / canonical). */
@@ -72,6 +74,24 @@ const CURRENT_TEAM_DEFAULTS: Record<string, { name: string; city: string }> = {
   UTA: { name: "Jazz", city: "Utah" },
   WAS: { name: "Wizards", city: "Washington" },
 };
+
+/**
+ * The place name a team is known by ("Utah", "Golden State", "Minnesota", "Indiana"). The stored
+ * `teams.city` is the arena's coordinate anchor ("Salt Lake City", "San Francisco") and is never
+ * shown as the team's name. An abbreviation with no brand entry keeps its stored city.
+ */
+export function teamPlaceName(abbreviation: string, storedCity: string): string {
+  return CURRENT_TEAM_DEFAULTS[abbreviation.trim().toUpperCase()]?.city ?? storedCity;
+}
+
+/**
+ * The name and place a team went by in `season` ("Seattle SuperSonics" in 2005-06, "Utah Jazz"
+ * now), from its stored abbreviation, name and arena city. Links keep the stored abbreviation.
+ */
+export function teamSeasonLabels(abbreviation: string, season: string, storedName: string, storedCity: string): { name: string; city: string } {
+  const brand = getTeamBranding(abbreviation, season, { name: storedName, city: teamPlaceName(abbreviation, storedCity) });
+  return { name: brand.name, city: brand.city };
+}
 
 /** The thirty current franchises, by the abbreviation every season's games are stored under. */
 export const CURRENT_TEAM_ABBREVIATIONS: readonly string[] = Object.freeze(Object.keys(CURRENT_TEAM_DEFAULTS));

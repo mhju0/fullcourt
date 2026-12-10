@@ -9,7 +9,7 @@ const RECIPIENTS = [
 ];
 
 export function PrivacyNotice() {
-  return <section id="privacy" className="fc-method-chapter" aria-labelledby="privacy-title">
+  return <section id="privacy" className="fc-panel fc-method-chapter" aria-labelledby="privacy-title">
     <h2 id="privacy-title">Privacy</h2>
     <div className={styles.chapters}>
       <section className={styles.chapter} aria-labelledby="privacy-collects">

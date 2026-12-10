@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formerAbbreviations, getTeamBranding } from "@/lib/team-history";
+import { CURRENT_TEAM_ABBREVIATIONS, formerAbbreviations, getTeamBranding, teamPlaceName, teamSeasonLabels } from "@/lib/team-history";
 
 describe("getTeamBranding", () => {
   it("OKC in Seattle era → SuperSonics", () => {
@@ -151,5 +151,49 @@ describe("formerAbbreviations", () => {
   it("is empty when the code never changed, including a rebrand that kept it", () => {
     expect(formerAbbreviations("BOS")).toEqual([]);
     expect(formerAbbreviations("CHA")).toEqual([]);
+  });
+});
+
+describe("teamPlaceName", () => {
+  // The stored `teams.city` of every franchise (scripts/seed_teams.py), the arena's coordinate anchor.
+  const STORED: Record<string, string> = {
+    BOS: "Boston", BKN: "Brooklyn", NYK: "New York", PHI: "Philadelphia", TOR: "Toronto",
+    CHI: "Chicago", CLE: "Cleveland", DET: "Detroit", IND: "Indianapolis", MIL: "Milwaukee",
+    ATL: "Atlanta", CHA: "Charlotte", MIA: "Miami", ORL: "Orlando", WAS: "Washington",
+    DEN: "Denver", MIN: "Minneapolis", OKC: "Oklahoma City", POR: "Portland", UTA: "Salt Lake City",
+    GSW: "San Francisco", LAC: "Los Angeles", LAL: "Los Angeles", PHX: "Phoenix", SAC: "Sacramento",
+    DAL: "Dallas", HOU: "Houston", MEM: "Memphis", NOP: "New Orleans", SAS: "San Antonio",
+  };
+
+  it("names the four teams whose arena city is not their name by the team's place", () => {
+    expect(teamPlaceName("UTA", "Salt Lake City")).toBe("Utah");
+    expect(teamPlaceName("GSW", "San Francisco")).toBe("Golden State");
+    expect(teamPlaceName("MIN", "Minneapolis")).toBe("Minnesota");
+    expect(teamPlaceName("IND", "Indianapolis")).toBe("Indiana");
+  });
+
+  it("gives every current franchise its brand place, never an arena-only city", () => {
+    expect(Object.keys(STORED).sort()).toEqual([...CURRENT_TEAM_ABBREVIATIONS].sort());
+    for (const abbr of CURRENT_TEAM_ABBREVIATIONS) {
+      const place = teamPlaceName(abbr, STORED[abbr]);
+      expect(place).toBe(getTeamBranding(abbr, "2026-27").city);
+      expect(["Salt Lake City", "San Francisco", "Minneapolis", "Indianapolis"]).not.toContain(place);
+    }
+  });
+
+  it("keeps the stored city for an abbreviation it does not know", () => {
+    expect(teamPlaceName("XYZ", "Somewhere")).toBe("Somewhere");
+  });
+});
+
+describe("teamSeasonLabels", () => {
+  it("names a team as it was that season", () => {
+    expect(teamSeasonLabels("OKC", "2005-06", "Thunder", "Oklahoma City")).toEqual({ name: "SuperSonics", city: "Seattle" });
+    expect(teamSeasonLabels("BKN", "2005-06", "Nets", "Brooklyn")).toEqual({ name: "Nets", city: "New Jersey" });
+  });
+
+  it("names a current team by its place, never its arena city", () => {
+    expect(teamSeasonLabels("UTA", "2026-27", "Jazz", "Salt Lake City")).toEqual({ name: "Jazz", city: "Utah" });
+    expect(teamSeasonLabels("GSW", "2026-27", "Warriors", "San Francisco")).toEqual({ name: "Warriors", city: "Golden State" });
   });
 });

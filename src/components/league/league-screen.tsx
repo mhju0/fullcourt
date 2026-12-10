@@ -111,7 +111,7 @@ function ScheduleMap({ data, ranking, season }: { data: ScheduleDisparityRespons
   const { league } = data
   const unsettled = data.provisional || league.projectedGames > 0 || (data.missingFixtureGames ?? 0) > 0
   return (
-    <section aria-labelledby="map-h">
+    <section className="fc-panel" aria-labelledby="map-h">
       <h2 id="map-h">All {ranking.rows.length} schedules, friendliest first</h2>
       <p>
         Each row is one team&apos;s season, game by game. Marks above the line: more rest than the opponent. Below: less.
@@ -181,7 +181,7 @@ function ScheduleMap({ data, ranking, season }: { data: ScheduleDisparityRespons
 
 function NotRankable({ season }: { season: string }) {
   return (
-    <section aria-labelledby="map-h">
+    <section className="fc-panel" aria-labelledby="map-h">
       <h2 id="map-h">Why {season} is not ranked</h2>
       <p>Teams played different numbers of games before the season stopped. A team with more games has more chances at a rest edge, so their schedules can&apos;t be compared fairly, and this page does not rank them.</p>
     </section>
@@ -397,7 +397,7 @@ function Workload({ report, season, base }: { report: SeasonReportResponse; seas
   const homeBase = base ? of100(base.home.pct) : null
   const roadBase = base ? of100(base.road.pct) : null
   return (
-    <section aria-labelledby="lg-h" id="lg">
+    <section className="fc-panel" aria-labelledby="lg-h" id="lg">
       <h2 id="lg-h">Travel, time zones and schedule worth, team by team</h2>
       <p>
         Each row is one team: estimated miles flown, road games played across 2 or more time zones, and what its rest edges were worth in wins.
@@ -431,7 +431,7 @@ function CrowdedDays({ report, season }: { report: SeasonReportResponse; season:
   const days = calendarDays(report.days)
   if (!days.length) {
     return (
-      <section aria-labelledby="ld-h">
+      <section className="fc-panel" aria-labelledby="ld-h">
         <h2 id="ld-h">League load, day by day</h2>
         <p>No {season} game has been played with both teams measured, so there is no load to show yet. It fills in a night at a time.</p>
       </section>
@@ -447,7 +447,7 @@ function CrowdedDays({ report, season }: { report: SeasonReportResponse; season:
   const so = report.seasonComplete ? "" : " so far"
   const label = `League load by day, ${dayLabel(first, false)} to ${dayLabel(last, false)}. A typical game day had ${avg} teams on a back-to-back. The busiest was ${dayLabel(peak.date)}, with ${peak.backToBacks} teams on a back-to-back across ${peak.games} games.`
   return (
-    <section aria-labelledby="ld-h">
+    <section className="fc-panel" aria-labelledby="ld-h">
       <h2 id="ld-h">League load, day by day</h2>
       <p>
         On a typical game day{so}, {plural(avg, "team", "teams")} played the second night of a back-to-back. The heaviest day was {dayLabel(peak.date)}, with {peak.backToBacks} teams across {peak.games} games.
@@ -565,7 +565,7 @@ function SoFar({ season, report, held, publication, retryPublication, previousPu
     )
   }
   return (
-    <section aria-labelledby="sf-h" id="so-far" tabIndex={-1} className="fc-sofar">
+    <section aria-labelledby="sf-h" id="so-far" tabIndex={-1} className="fc-panel fc-sofar">
       <h2 id="sf-h">The season so far, against home court</h2>
       {note ? (
         <aside className="fc-callout" data-testid="abnormal-season-note">

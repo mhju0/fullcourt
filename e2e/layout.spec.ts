@@ -96,3 +96,31 @@ test("methods tables use the same inset at the edges and between columns", async
     expect(parseFloat(inner)).toBeGreaterThan(0)
   }
 })
+
+/**
+ * Every screen reads the same way (D-182): each top-level section sits in one bordered panel,
+ * with no panel inside another, so the eye can step from one block to the next.
+ */
+test.describe("every section sits in one panel", () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+  for (const route of ROUTES) {
+    test(route.path, async ({ page }) => {
+      await open(page, route.path)
+      const problems = await page.evaluate(() => {
+        const out: string[] = []
+        const name = (el: Element) => el.querySelector("h2, h3, summary")?.textContent?.trim().slice(0, 50) ?? el.className
+        for (const s of document.querySelectorAll(".fc-night section")) {
+          const outer = s.parentElement?.closest(".fc-panel")
+          if (!outer && !s.classList.contains("fc-panel")) out.push(`no panel: ${name(s)}`)
+          if (outer && s.classList.contains("fc-panel")) out.push(`panel inside a panel: ${name(s)}`)
+        }
+        for (const p of document.querySelectorAll(".fc-night .fc-panel")) {
+          const cs = getComputedStyle(p)
+          if (parseFloat(cs.borderTopWidth) < 1 || cs.borderTopStyle !== "solid") out.push(`no border: ${name(p)}`)
+        }
+        return out
+      })
+      expect(problems, problems.join("\n")).toEqual([])
+    })
+  }
+})

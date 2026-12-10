@@ -45,6 +45,7 @@ import { stripLookbackStart, teamStrip, type StripGameRow } from "@/lib/strip-da
 import { countGamesByDate } from "@/lib/slate-date-counts";
 import { ABNORMAL_STRETCHES } from "@/lib/season-regime";
 import { daysOffBeforeGame } from "@/lib/days-off";
+import { teamPlaceName, teamSeasonLabels } from "@/lib/team-history";
 import {
   formatEasternDateKey,
   formatEasternTipTime,
@@ -565,8 +566,8 @@ export async function getTeamSeasonSchedule(
       isHome,
       neutralCity: row.neutralSite ? row.neutralVenueCity : null,
       opponent: isHome
-        ? { id: row.awayTeamId, name: row.awayTeamName, abbreviation: row.awayTeamAbbreviation, city: row.awayTeamCity }
-        : { id: row.homeTeamId, name: row.homeTeamName, abbreviation: row.homeTeamAbbreviation, city: row.homeTeamCity },
+        ? { id: row.awayTeamId, abbreviation: row.awayTeamAbbreviation, ...teamSeasonLabels(row.awayTeamAbbreviation, row.season, row.awayTeamName, row.awayTeamCity) }
+        : { id: row.homeTeamId, abbreviation: row.homeTeamAbbreviation, ...teamSeasonLabels(row.homeTeamAbbreviation, row.season, row.homeTeamName, row.homeTeamCity) },
       teamScore: isHome ? row.homeScore : row.awayScore,
       opponentScore: isHome ? row.awayScore : row.homeScore,
       restAdvantage: boardRestAdvantage(row, pending),
@@ -610,7 +611,7 @@ function mapJoinedRowToGameResponse(
     },
     {
       side: "home",
-      homeTeamCity: row.homeTeamCity,
+      homeTeamCity: teamPlaceName(row.homeTeamAbbreviation, row.homeTeamCity),
       homeAltitudeFlag: row.homeTeamAltitude,
       neutralCity: row.neutralSite ? row.neutralVenueCity : null,
     }
@@ -627,7 +628,7 @@ function mapJoinedRowToGameResponse(
     },
     {
       side: "away",
-      homeTeamCity: row.homeTeamCity,
+      homeTeamCity: teamPlaceName(row.homeTeamAbbreviation, row.homeTeamCity),
       homeAltitudeFlag: row.homeTeamAltitude,
       neutralCity: row.neutralSite ? row.neutralVenueCity : null,
     }
@@ -650,15 +651,13 @@ function mapJoinedRowToGameResponse(
     tipOffUtc: row.tipOffUtc ? new Date(row.tipOffUtc).toISOString() : null,
     homeTeam: {
       id: row.homeTeamId,
-      name: row.homeTeamName,
       abbreviation: row.homeTeamAbbreviation,
-      city: row.homeTeamCity,
+      ...teamSeasonLabels(row.homeTeamAbbreviation, row.season, row.homeTeamName, row.homeTeamCity),
     },
     awayTeam: {
       id: row.awayTeamId,
-      name: row.awayTeamName,
       abbreviation: row.awayTeamAbbreviation,
-      city: row.awayTeamCity,
+      ...teamSeasonLabels(row.awayTeamAbbreviation, row.season, row.awayTeamName, row.awayTeamCity),
     },
     homeScore: row.status === "final" ? row.homeScore : null,
     awayScore: row.status === "final" ? row.awayScore : null,
@@ -1279,14 +1278,12 @@ export async function getUpcomingGamesWithRA(
     homeTeam: {
       id: r.homeTeamId,
       abbreviation: r.homeTeamAbbreviation,
-      name: r.homeTeamName,
-      city: r.homeTeamCity,
+      ...teamSeasonLabels(r.homeTeamAbbreviation, r.season, r.homeTeamName, r.homeTeamCity),
     },
     awayTeam: {
       id: r.awayTeamId,
       abbreviation: r.awayTeamAbbreviation,
-      name: r.awayTeamName,
-      city: r.awayTeamCity,
+      ...teamSeasonLabels(r.awayTeamAbbreviation, r.season, r.awayTeamName, r.awayTeamCity),
     },
     homeFatigueScore: r.homeFatigueScore !== null ? parseFloat(String(r.homeFatigueScore)) : null,
     awayFatigueScore: r.awayFatigueScore !== null ? parseFloat(String(r.awayFatigueScore)) : null,

@@ -51,11 +51,11 @@ function ReviewedPlays({ game, season, team, category, size, errorsOnly }: {
         action={<button className="fc-btn" type="button" disabled={isValidating} onClick={() => { void mutate().catch(() => undefined); }}>Try again</button>} />
         : !data ? <p className="fc-notice" role="status">Loading the NBA’s report…</p>
         : <>
-          <section aria-labelledby="review-crew">
+          <section className="fc-panel" aria-labelledby="review-crew">
             <h2 id="review-crew">Crew</h2>
             <p>{data.crew.length ? `${data.crew.join(", ")}.` : "The report lists no crew."} The crew is listed for the game. Errors are counted for the game as a whole.</p>
           </section>
-          <section aria-labelledby="review-plays" id="plays">
+          <section className="fc-panel" aria-labelledby="review-plays" id="plays">
             <h2 id="review-plays">Reviewed plays</h2>
             <p>{errors.length ? `${errors.length} of ${events.length} plays were errors.` : "No errors were identified in this game."} {correct} graded correct{ungraded ? `, ${ungraded} not graded` : ""}. In game order.</p>
             {errors.length > 0 && errors.length < events.length ? <p className="fc-link-row">
@@ -118,7 +118,7 @@ export function OfficiatingGames({ season, selected, current, labels, game, team
   const list = filterReviews(data ?? [], team, category);
   const shown = list.slice(0, size);
   return (
-    <section id="games" aria-labelledby="review-games">
+    <section className="fc-panel" id="games" aria-labelledby="review-games">
       <span id="game-reviews" aria-hidden="true" />
       <h2 id="review-games">By team and by game, <span className="fc-nb">{selected}</span></h2>
       <p>{season ? <>

@@ -72,7 +72,7 @@ function Chapter({ index, children }: { index: number; children: ReactNode }) {
 }
 
 export function HowItWasBuilt() {
-  return <section id="how-it-was-built" className="fc-method-chapter" aria-labelledby="built-title">
+  return <section id="how-it-was-built" className="fc-panel fc-method-chapter" aria-labelledby="built-title">
     <h2 id="built-title">How FullCourt was built</h2>
     <p>A public NBA research application by Michael Ju. Follow one finding from source data to a working interface.</p>
     <div className={styles.chapters}>

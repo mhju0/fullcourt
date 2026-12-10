@@ -60,7 +60,7 @@ function PastTotals({ games }: { games: readonly GameResponse[] }) {
     && g.restAdvantage !== null && isCalledSide(g.restAdvantage.advantageTeam, g.neutralCity !== null))
   const won = called.filter((g) => g.homeScore! > g.awayScore!).length
   return (
-    <section className="fc-agg" aria-labelledby="agg-h">
+    <section className="fc-panel fc-agg" aria-labelledby="agg-h">
       <h2 id="agg-h">How the rested home teams did</h2>
       <p>{called.length ? `More-rested home teams won ${won} of ${called.length}.` : "No home team was the more rested side that night."} One night proves nothing.</p>
     </section>
@@ -233,10 +233,10 @@ export function TonightScreen() {
           <p className="fc-note fc-why">Rest has shown up most reliably when the rested team is at home and the gap is big.</p>
           {kind === "past" && allFinal ? <PastTotals games={games} /> : null}
           {rows.length ? (
-            <section aria-labelledby="rest-h">
+            <section className="fc-panel" aria-labelledby="rest-h">
               <h2 id="rest-h">{rowsTitle}</h2>
               <p>{rowsIntro}</p>
-              <ul className="fc-rows">{rows.map((g) => <GameRow key={g.id} game={g} now={now} target={g.id === targetId} />)}</ul>
+              <ul className="fc-rows fc-mrows">{rows.map((g) => <GameRow key={g.id} game={g} now={now} target={g.id === targetId} />)}</ul>
             </section>
           ) : null}
         </>
@@ -246,11 +246,11 @@ export function TonightScreen() {
   }
 
   return (
-    <div className="fc-night">
+    <div className="fc-night fc-tonight">
       <Suspense fallback={null}><RouteObserver onSearch={onSearch} /></Suspense>
       {body}
-      {nav}
       {upcoming ? <UpcomingGaps excludeDate={selected} /> : null}
+      {nav}
       {topic}
     </div>
   )

@@ -20,7 +20,7 @@ const rows = [
 const { drift } = driftData;
 
 export function RefereeArchive({ hub = false }: { hub?: boolean }) {
-  return <section id={hub ? "referees" : "archive"} aria-labelledby="referee-archive-title">
+  return <section className="fc-panel" id={hub ? "referees" : "archive"} aria-labelledby="referee-archive-title">
     <h2 id="referee-archive-title">Referee research archive</h2>
     <p>Across {timing.gamesCovered.toLocaleString("en-US")} regular-season games from <span className="fc-nb">{timing.firstSeason}</span> through <span className="fc-nb">{timing.lastSeason}</span>, the analysis compares timing and home-away differences. The play-by-play credits whole crews, so these records cannot establish an official’s bias.</p>
     <p>Every game credits all three officials because the play-by-play does not identify who made each call. None of this is a fairness claim.</p>

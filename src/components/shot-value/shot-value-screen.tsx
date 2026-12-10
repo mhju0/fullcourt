@@ -64,7 +64,7 @@ function FigBody({ s, d, model, latest, onLatest, zone }: { s: SeasonMap; d: Sca
 }
 
 function FigNote({ s, model, latest }: { s: SeasonMap; model: MapModel; latest: string | null }) {
-  if (s.status === "attempts") return <p className="fc-sv-flag">{s.label === latest ? `No model has been published for ${s.label} yet.` : `No model covers ${s.label}.`} The squares show only where shots were taken; every value is <MissingValue />.</p>
+  if (s.status === "attempts") return <p className="fc-sv-flag">{s.label === latest ? <>No model has been published for <span className="fc-nb">{s.label}</span> yet.</> : <>No model covers <span className="fc-nb">{s.label}</span>.</>} The squares show only where shots were taken; every value is <MissingValue />.</p>
   if (s.status === "partial" && model === "location") return <p className="fc-sv-flag">Outlined squares have no location-model estimate in {s.label}.</p>
   return null
 }
@@ -224,7 +224,7 @@ export function ShotValueScreen() {
       </div>
       {q.note ? <p className="fc-callout" role="status">{q.note}</p> : null}
 
-      <section aria-labelledby="sv-c" className="fc-sv-ctl-wrap">
+      <section aria-labelledby="sv-c" className="fc-panel fc-sv-ctl-wrap">
         <h2 id="sv-c" className="fc-vh">Choose what the map shows</h2>
         <div className="fc-sv-ctl">
           <div className="fc-ctl">
@@ -249,7 +249,7 @@ export function ShotValueScreen() {
         </div>
       </section>
 
-      <section aria-labelledby="sv-h">
+      <section className="fc-panel" aria-labelledby="sv-h">
         <h2 id="sv-h">The floor, square by square</h2>
         <p>{intro}</p>
         {b ? <p className="fc-sv-cmp">{compareLine(a, b)}</p> : null}
@@ -283,7 +283,7 @@ export function ShotValueScreen() {
         </p>
       </section>
 
-      <section aria-labelledby="sv-t">
+      <section className="fc-panel" aria-labelledby="sv-t">
         <h2 id="sv-t">The same maps as a table</h2>
         <p>
           {a.hasZone && ranked.length
