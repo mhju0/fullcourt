@@ -19,7 +19,7 @@ export default function AboutPage() {
       <a className="fc-textlink" href="#how-it-was-built">How it was built</a>
       <a className="fc-textlink" href="#privacy">Privacy</a>
     </p>
-    <section aria-labelledby="about-purpose">
+    <section className="fc-panel" aria-labelledby="about-purpose">
       <h2 id="about-purpose">Look at the schedule behind the game</h2>
       <p className="fc-caveat">Home court and team strength matter too. These historical comparisons describe patterns. They do not establish that rest caused a win.</p>
       <p className="fc-link-row">
@@ -27,7 +27,7 @@ export default function AboutPage() {
         <Link className="fc-textlink" href="/shooting">Look up a player</Link>
       </p>
     </section>
-    <section aria-labelledby="about-author">
+    <section className="fc-panel" aria-labelledby="about-author">
       <h2 id="about-author">Created by Michael Ju</h2>
       <p>FullCourt is a public research and software project. Every result needs a sample and a comparison, so the methods and the engineering are published beside the findings.</p>
       <p className="fc-link-row">

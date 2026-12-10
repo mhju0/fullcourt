@@ -53,8 +53,8 @@ const EfgDetails = () => (
     <summary>What is shooting value (eFG%)?</summary>
     <div>
       <p>It is the share of shots that went in, with a made three counted as one and a half made shots, because a three is worth three points and a two is worth two.</p>
-      <p className="fc-eq">eFG% = (made shots + 0.5 × made threes) ÷ shots taken</p>
-      <p>Example: 4 makes in 10 shots, two of them threes. (4 + 0.5 × 2) ÷ 10 = 50%. &quot;No rest&quot; means the player&apos;s team played the night before. &quot;2+ days off&quot; means at least two days since its last game. The difference is the 2+ days figure minus the no-rest figure, in points of eFG%.</p>
+      <p className="fc-eq"><span className="fc-nb">eFG% =</span> <span className="fc-nb">(made shots</span> <span className="fc-nb">+ 0.5 × made threes)</span> <span className="fc-nb">÷ shots taken</span></p>
+      <p>Example: 4 makes in 10 shots, two of them threes. <span className="fc-nb">(4 + 0.5 × 2) ÷ 10</span> <span className="fc-nb">= 50%</span>. &quot;No rest&quot; means the player&apos;s team played the night before. &quot;2+ days off&quot; means at least two days since its last game. The difference is the 2+ days figure minus the no-rest figure, in points of eFG%.</p>
     </div>
   </details>
 )
@@ -207,7 +207,7 @@ function ListPage({ index, players, params, update }: {
             label={`Histogram of ${num(eligible)} players' rest gaps, each measured in its own margins of error, under the bell curve that luck alone would give. ${bins.beyond} players are beyond two margins; luck alone would put about ${Math.round(bins.luck)} there.`} />
           <p className="fc-k"><span><i className="w-grey" />players</span><span><i className="w-ink fc-k-line" />what luck alone gives</span></p>
           <div className="fc-stat3">
-            <div><b>{num(eligible)}</b><span>players with {index.estimateShots}+ shots in each group</span></div>
+            <div><b>{num(eligible)}</b><span>players with <span className="fc-nb">{index.estimateShots}+ shots</span> in each group</span></div>
             <div><b>{poolMean === null ? "—" : signed(poolMean)}</b><span>average gap, points of shooting %</span></div>
             <div><b>{bins.beyond}</b><span>beyond two margins of error; luck gives about {Math.round(bins.luck)}</span></div>
           </div>
@@ -217,7 +217,7 @@ function ListPage({ index, players, params, update }: {
       <details className="fc-more">
         <summary>How a career estimate works</summary>
         <div>
-          <p>A player&apos;s raw career gap is partly luck, so we pull it toward the average of players with {index.estimateShots}+ shots in each group. How far it moves depends on how much real difference between players the data shows.{" "}
+          <p>A player&apos;s raw career gap is partly luck, so we pull it toward the average of players with <span className="fc-nb">{index.estimateShots}+ shots</span> in each group. How far it moves depends on how much real difference between players the data shows.{" "}
             {pooled && poolMean !== null
               ? <>Here it shows none: the pull is complete, and all {num(eligible)} players with enough shots get the same {signed(poolMean, 2)}. That does not say rest affects everyone equally. It says these shots cannot tell players apart.</>
               : <>Each player&apos;s estimate sits between their own gap and the average.</>}
@@ -226,7 +226,7 @@ function ListPage({ index, players, params, update }: {
         </div>
       </details>
 
-      <section aria-labelledby="sh-h">
+      <section className="fc-panel" aria-labelledby="sh-h">
         <h2 id="sh-h">Player by player</h2>
         <FilterForm key={JSON.stringify(f)} f={f} codes={codes} onApply={apply} />
         <p className="fc-count" role="status">{num(rows.length)} of {num(players.length)} players. Showing {num(shown.length)}.</p>
@@ -254,7 +254,7 @@ function ListPage({ index, players, params, update }: {
         <details className="fc-more">
           <summary>How to read the list</summary>
           <div>
-            <p>Figures are percentages; the difference is 2+ days off minus no rest, in percentage points, over the whole career. &quot;Better&quot; or &quot;worse&quot; appears only when the gap is more than twice the player&apos;s own margin of error; otherwise it says &quot;can&apos;t tell&quot;. Qualified means {THIN_SHOTS}+ shots in each rest group; {index.estimateShots}+ matches the career estimate; everyone includes small samples. Team is where the player appeared in their latest season. Position is as recorded on the roster, and some players have none.</p>
+            <p>Figures are percentages; the difference is 2+ days off minus no rest, in percentage points, over the whole career. &quot;Better&quot; or &quot;worse&quot; appears only when the gap is more than twice the player&apos;s own margin of error; otherwise it says &quot;can&apos;t tell&quot;. Qualified means <span className="fc-nb">{THIN_SHOTS}+ shots</span> in each rest group; {index.estimateShots}+ matches the career estimate; everyone includes small samples. Team is where the player appeared in their latest season. Position is as recorded on the roster, and some players have none.</p>
             <p>Fewer than {THIN_SHOTS} shots in either group is greyed out and marked &quot;small sample&quot;. Fewer than {MIN_GROUP_SHOTS} shots in a group is too few to read: its figure and the difference show a dash, and the player is left out of best and worst sorting.</p>
           </div>
         </details>
@@ -264,9 +264,9 @@ function ListPage({ index, players, params, update }: {
       </section>
 
       {league.length ? (
-        <section aria-labelledby="sh-s">
+        <section className="fc-panel" aria-labelledby="sh-s">
           <h2 id="sh-s">Across seasons</h2>
-          <p>The average of all qualified players ({THIN_SHOTS}+ shots in both groups) stays small: season by season it sits between {signed(lo.mean)} points (<span className="fc-nb">{lo.season}</span>) and {signed(hi.mean)} (<span className="fc-nb">{hi.season}</span>).</p>
+          <p>The average of all qualified players (<span className="fc-nb">{THIN_SHOTS}+ shots</span> in both groups) stays small: season by season it sits between {signed(lo.mean)} points (<span className="fc-nb">{lo.season}</span>) and {signed(hi.mean)} (<span className="fc-nb">{hi.season}</span>).</p>
           <SeasonStrip items={stripItems} min={-2} max={2} ticks={[-2, 0, 2]} fmt={(t) => signed(t, 0)} now={stripItems.length - 1}
             label={`League average difference, rested minus no rest, one mark per season from ${stripItems[0].label} to ${stripItems[stripItems.length - 1].label}. Every season is between ${signed(lo.mean)} and ${signed(hi.mean)} points.${showCurrent ? ` ${current.season} is not measured yet.` : ""}`} />
           <StripKey up="Better with rest" down="Worse with rest" flat="About the same (within 0.5)" items={stripItems} />
@@ -294,11 +294,11 @@ function EstimateBlock({ p, index }: { p: ShootingPlayer; index: ShootingIndex }
           <p>{p.name} has too few shots for one. A career estimate needs {need} in each group; the data has {num(p.noRestFga)} with no rest and {num(p.restedFga)} with 2+ days off.</p>
         ) : index.careerPooled ? (
           <>
-            <p>The data can&apos;t tell {p.name} apart from the average of {signed(p.estimate, 2)} for players with {need}+ shots in each group, so that is the career estimate: every such player gets the same figure.</p>
+            <p>The data can&apos;t tell {p.name} apart from the average of {signed(p.estimate, 2)} for players with <span className="fc-nb">{need}+ shots</span> in each group, so that is the career estimate: every such player gets the same figure.</p>
             <p>The raw career gap is {signed(p.storedDelta)} points, give or take {p.storedSe.toFixed(2)} (one standard error). A raw gap is partly luck, which is why it is pulled toward the average.</p>
           </>
         ) : (
-          <p>The career estimate is {signed(p.estimate, 2)}: the raw gap of {signed(p.storedDelta)} points, give or take {p.storedSe.toFixed(2)}, pulled toward the average of players with {need}+ shots in each group.</p>
+          <p>The career estimate is {signed(p.estimate, 2)}: the raw gap of {signed(p.storedDelta)} points, give or take {p.storedSe.toFixed(2)}, pulled toward the average of players with <span className="fc-nb">{need}+ shots</span> in each group.</p>
         )}
       </div>
     </details>
@@ -367,7 +367,7 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
       </div>
       <RefreshNote index={index} />
 
-      <section aria-labelledby="pd-h">
+      <section className="fc-panel" aria-labelledby="pd-h">
         <h2 id="pd-h">Season by season</h2>
         <p>Each mark is one season: how much better or worse {name} shot with 2+ days off than on no rest. Up and teal is higher with rest, down and orange is lower. The line in the middle is 0, no difference.</p>
         <SeasonStrip items={stripItems} min={-max} max={max} ticks={[-max, 0, max]} fmt={(t) => signed(t, 0)} now={items.length - 1}
@@ -377,7 +377,7 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
       </section>
 
       {p ? (
-        <section aria-labelledby="pc-h">
+        <section className="fc-panel" aria-labelledby="pc-h">
           <h2 id="pc-h">Whole career</h2>
           <p>{name}, <Seasons first={p.firstYear} last={p.lastYear} />, {num(p.games)} games. The career figures pool every shot, not an average of seasons.{latestIsCurrent ? <> <span className="fc-nb">{latest.season}</span> is not in them yet.</> : null}</p>
           <div className="fc-pgrid">
@@ -392,13 +392,13 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
           <EstimateBlock p={p} index={index} />
         </section>
       ) : (
-        <section aria-labelledby="pc-h">
+        <section className="fc-panel" aria-labelledby="pc-h">
           <h2 id="pc-h">Whole career</h2>
           <p>{name} has only this season&apos;s published games so far, with no earlier record joined to them, so there is no career line yet.</p>
         </section>
       )}
 
-      <section aria-labelledby="pt-h">
+      <section className="fc-panel" aria-labelledby="pt-h">
         <h2 id="pt-h">The numbers</h2>
         <p>Newest season first. Each figure shows its own number of shots.</p>
         <div className="fc-stbl" role="region" tabIndex={0} aria-label={`${name} by season`}>

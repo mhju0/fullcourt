@@ -19,7 +19,7 @@ export function Section({
   children: React.ReactNode;
 }) {
   const heading = <><h2>{title ?? label}</h2>{descriptor && <span className="reference-descriptor">{descriptor}</span>}</>;
-  return <section id={sectionId(label)} className="reference-section" style={{ scrollMarginTop: 80 }}>
+  return <section id={sectionId(label)} className="fc-panel reference-section" style={{ scrollMarginTop: 80 }}>
     {disclosure ? <details><summary>{heading}</summary><div className="reference-section-body">{children}</div></details>
       : <><header>{heading}</header><div className="reference-section-body">{children}</div></>}
   </section>;

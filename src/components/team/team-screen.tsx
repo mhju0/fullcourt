@@ -290,7 +290,7 @@ function RecordTable({ team, games, analysis }: { team: TeamName; games: readonl
   if (record.neutral) left.push(`${plural(record.neutral, "neutral-site game is", "neutral-site games are")} left out: there is no home court to read ${record.neutral === 1 ? "it" : "them"} against.`)
   if (record.unread) left.push(`${plural(record.unread, "game", "games")} without a rest reading ${record.unread === 1 ? "is" : "are"} left out.`)
   return (
-    <section aria-labelledby="rec-h">
+    <section className="fc-panel" aria-labelledby="rec-h">
       <h2 id="rec-h">Record by rest, so far</h2>
       {!played ? <p>{city(team)} has not played yet. The split fills in as games are played.</p> : (
         <>
@@ -335,7 +335,7 @@ function ScheduleRankSection({ team, season }: { team: TeamName; season: string 
   else if (!rank) line = <MissingValue>{city(team)}&apos;s schedule is not measured yet.</MissingValue>
   else line = `${city(team)}'s schedule ranks ${ordinal(rank.rank)} friendliest of ${rank.of}: ${plural(rank.favorable, "game", "games")} as the more rested team and ${rank.unfavorable} as the more tired one.${data.provisional ? " The season is still being played, so this can move." : ""}`
   return (
-    <section aria-labelledby="edge-h">
+    <section className="fc-panel" aria-labelledby="edge-h">
       <h2 id="edge-h">Schedule rank</h2>
       <p>{line}</p>
       <p><Link className="fc-textlink" href={leagueHref(season === LATEST_SEASON ? undefined : season)}>See all 30 schedules</Link></p>
@@ -407,8 +407,10 @@ export function TeamScreen() {
           <h1>{unknown ? "We don't know that team." : "Pick a team to see its season."}</h1>
           <p className="fc-sub">{unknown ? "Pick one of the 30 below." : "Every game on one strip, with who had more rest, read from that team's side."}</p>
         </div>
-        {pickers}
-        <AllTeams current={null} season={season} open />
+        <div className="fc-panel">
+          {pickers}
+          <AllTeams current={null} season={season} open />
+        </div>
       </div>
     )
   }
@@ -463,7 +465,7 @@ export function TeamScreen() {
             <button className="fc-btn fc-btn-quiet" type="button" onClick={() => void schedule.mutate()}>Try again</button>
           </p>
         ) : null}
-        <section aria-labelledby="cal-h" className="fc-cal">
+        <section aria-labelledby="cal-h" className="fc-panel fc-cal">
           <h2 id="cal-h">The whole season</h2>
           <p>Marks above the line: more rest than the opponent. Below: less. Tap a game to read it.</p>
           <SeasonStrip key={`${abbr}-${season}`} team={team} season={season} games={games} next={ni} today={today} />

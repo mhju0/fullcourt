@@ -70,7 +70,7 @@ function CallTypes({ season }: { season: ReviewSeasonSummary }) {
   const max = Math.ceil(rows[0].n / 20) * 20;
   const ticks = [0, max / 2, max];
   return (
-    <section aria-labelledby="review-types">
+    <section className="fc-panel" aria-labelledby="review-types">
       <h2 id="review-types">By call type, <span className="fc-nb">{season.season}</span></h2>
       <p>{num(errors(season))} identified errors, missed calls and wrong whistles together. {[...major].map(([kind, n]) => `${kind}: ${n}`).join(" · ")}. The most common types:</p>
       <div className="fc-hb" aria-label="Most common call types">
@@ -165,7 +165,7 @@ export function OfficiatingStudy({ seasons, currentSeason, requested, game, team
       ) : null}
       {refreshFailed ? <p role="status" className="fc-notice">The latest refresh could not be confirmed. Showing the last published reports with their original dates.</p> : null}
       {published.length ? <>
-        <section aria-labelledby="review-seasons">
+        <section className="fc-panel" aria-labelledby="review-seasons">
           <h2 id="review-seasons">Season by season</h2>
           <p>The NBA reviews the last two minutes of close games. A wrong whistle is a call that should not have been made.{low && high && low !== high ? <> In full seasons, the share of missed calls ranged from <span data-fc-rate="" data-fc-n={low.n}>{of100(low.v)}</span> to <span data-fc-rate="" data-fc-n={high.n}>{of100(high.v)}</span> of every 100 identified errors.</> : null}</p>
           <SeasonSplit labels={labels} seasons={published} />
@@ -175,7 +175,7 @@ export function OfficiatingStudy({ seasons, currentSeason, requested, game, team
         {lastFull ? <CallTypes season={lastFull} /> : null}
       </> : null}
       {games}
-      <section aria-labelledby="review-coverage">
+      <section className="fc-panel" aria-labelledby="review-coverage">
         <h2 id="review-coverage">What changed along the way</h2>
         <p>Before <span className="fc-nb">{REVIEW_RULE_SEASON}</span>, the NBA reviewed games within five points at the two-minute mark. Since then, it reviews games within three points at any time in the last two minutes. Seasons on either side of the dashed line are not directly comparable. <span className="fc-nb">{PARTIAL_REVIEW_SEASON}</span> is a partial season, starting with games on March 1, 2015.</p>
         {published.length ? <details className="fc-more"><summary>The numbers behind the strip</summary><div className="fc-more-wide"><SeasonTable seasons={published} current={currentSeason} /></div></details> : null}

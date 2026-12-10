@@ -102,7 +102,7 @@ export default async function DataStatusPage() {
         <p className="fc-sub">What each published view currently covers. Database availability and data freshness are separate checks.</p>
       </div>
 
-      <section className="flex flex-col gap-2" aria-labelledby="database-status">
+      <section className="fc-panel flex flex-col gap-2" aria-labelledby="database-status">
         <h2 id="database-status">
           Database {databaseReachable ? "reachable" : "unavailable"}
         </h2>
@@ -120,7 +120,7 @@ export default async function DataStatusPage() {
         “Not recorded” means this view has no durable record of a successful refresh. Coverage dates and a reachable database do not confirm score sync or fatigue refresh.
       </p>
 
-      <section aria-labelledby="published-coverage">
+      <section className="fc-panel" aria-labelledby="published-coverage">
         <h2 id="published-coverage">Each dataset</h2>
         <ul className="fc-method-status">
         <StatusRow
