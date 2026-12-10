@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useMemo, useRef } from "react"
 import useSWR from "swr"
 
@@ -13,7 +12,7 @@ import { LARGE_REST_EDGE_THRESHOLD, restEdgeSize } from "@/lib/rest-edge"
 import { compareUpcomingTipOff } from "@/lib/upcoming-rest-edges"
 import type { UpcomingGameWithRA } from "@/types"
 
-import { gameHref, shortDate } from "./game-parts"
+import { gameHref, MatchupLine, shortDate } from "./game-parts"
 import { Tri } from "./strip"
 
 const SHOWN = 3
@@ -61,18 +60,21 @@ export function UpcomingGaps({ excludeDate }: { excludeDate: string | null }) {
   if (!shown.length) return null
   const projected = shown.some((g) => g.projectedFatigue)
   return (
-    <section aria-labelledby="up-h">
+    <section className="fc-panel" aria-labelledby="up-h">
       <h2 id="up-h">Big gaps coming up</h2>
       <p>The next games where the home team is much more rested.{projected ? " Projected from the schedule so far." : ""}</p>
-      <ul className="fc-rows">
+      <ul className="fc-rows fc-mrows">
         {shown.map((g) => (
           <li key={g.gameId}>
-            <Link className="fc-row" href={gameHref({ id: g.gameId, date: g.date })}>
-              <span className="fc-rmain">{teamCity(g.awayTeam)} at {teamCity(g.homeTeam)}<small>{shortDate(g.date)}</small></span>
-              <span className="fc-side fc-called" data-fc-mark="called" data-fc-venue="home" data-fc-gap={upcomingMark(g) ?? undefined}>
-                <Tri dir="up" />{teamCity(g.homeTeam)} much more rested
-              </span>
-            </Link>
+            <MatchupLine
+              href={gameHref({ id: g.gameId, date: g.date })}
+              when={shortDate(g.date)}
+              away={g.awayTeam}
+              home={g.homeTeam}
+              side={<><Tri dir="up" />{teamCity(g.homeTeam)} much more rested</>}
+              sideClass="fc-called"
+              sideProps={{ "data-fc-mark": "called", "data-fc-venue": "home", "data-fc-gap": upcomingMark(g) ?? undefined }}
+            />
           </li>
         ))}
       </ul>

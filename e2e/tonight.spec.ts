@@ -274,7 +274,11 @@ test.describe("empty days and held games", () => {
     await mock(page, { dates: [{ date: "2026-12-12", gameCount: 1, clearHomeRested: 0, measuredGames: 0 }], nights: { "2026-12-12": [held] } })
     await page.goto("/?date=2026-12-12")
     await expect(h1(page)).toHaveText("Rest gaps for Sat, Dec 12 are waiting on the NBA Cup schedule.")
-    await expect(page.locator("#game-9")).toContainText("Final: Portland 100, Boston 110 (2OT)")
+    // The row puts the result in its time column and each score beside its team.
+    await expect(page.locator("#game-9 .fc-rwhen")).toHaveText("Final (2OT)")
+    await expect(page.locator("#game-9 .fc-away")).toHaveText("Portland Trail Blazers 100")
+    await expect(page.locator("#game-9 .fc-home")).toHaveText("Boston Celtics 110")
+    await expect(page.locator("#game-9")).toHaveAccessibleName(/^Final \(2OT\) Portland Trail Blazers 100 at Boston Celtics 110 Rest gap coming/)
     await expect(page.locator("#game-9")).toContainText("Rest gap coming once the Cup schedule is set")
     await expect(page.locator("main [data-fc-mark]")).toHaveCount(0)
     await expect(page.locator("main")).not.toContainText("9.9")
@@ -336,5 +340,44 @@ test.describe("big gaps coming up", () => {
     await expect(section.locator('[data-fc-mark="called"][data-fc-venue="home"][data-fc-gap="large"]')).toHaveCount(2)
     await expect(section.getByRole("link").first()).toHaveAttribute("href", "/game?id=12&date=2026-10-23")
     await expect(section).toContainText("Projected from the schedule so far.")
+  })
+})
+
+test.describe("rows and cards on any screen", () => {
+  const night = () => [
+    game("2026-10-20", 1, { ...unplayed, restAdvantage: { differential: 5.4, advantageTeam: "home" } }),
+    game("2026-10-20", 2, { ...unplayed, awayTeam: POR, homeTeam: DEN, restAdvantage: { differential: -5.6, advantageTeam: "away" } }),
+    game("2026-10-20", 3, { ...unplayed, awayTeam: NYK, restAdvantage: { differential: 1.2, advantageTeam: "home" } }),
+    game("2026-10-20", 4, { ...unplayed, awayTeam: DEN, homeTeam: POR, restAdvantage: { differential: 0.2, advantageTeam: "neutral" } }),
+  ]
+  const dates = [{ date: "2026-10-20", gameCount: 4, clearHomeRested: 1, measuredGames: 4 }]
+
+  test("every row shares its columns, whatever the team names", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.clock.setFixedTime(new Date("2026-10-20T16:00:00Z"))
+    await mock(page, { dates, nights: { "2026-10-20": night() } })
+    await page.goto("/")
+    const rows = page.locator("section[aria-labelledby='rest-h'] .fc-mrow")
+    await expect(rows).toHaveCount(3)
+    const edges = await rows.evaluateAll((els) => els.map((el) => ({
+      at: Math.round(el.querySelector(".fc-rat")!.getBoundingClientRect().left),
+      home: Math.round(el.querySelector(".fc-home")!.getBoundingClientRect().left),
+      side: Math.round(el.querySelector(".fc-side")!.getBoundingClientRect().right),
+    })))
+    for (const e of edges) expect(e).toEqual(edges[0])
+    // Each team is named in full, beside its logo.
+    await expect(page.locator("#game-2 .fc-away")).toHaveText("Portland Trail Blazers")
+    await expect(page.locator("#game-2 .fc-away img").first()).toHaveAttribute("alt", "")
+  })
+
+  test("nothing scrolls sideways at 320 px with 200% text", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.clock.setFixedTime(new Date("2026-10-20T16:00:00Z"))
+    await mock(page, { dates, nights: { "2026-10-20": night() } })
+    await page.goto("/")
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" })
+    await expect(page.locator("article.fc-card")).toHaveCount(1)
+    await expect(page.locator(".fc-mrow")).toHaveCount(3)
+    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth)).toBe(0)
   })
 })

@@ -65,7 +65,9 @@ describe("Big gaps coming up: clock filtering", () => {
     vi.setSystemTime(new Date(now));
     upcoming.splice(0, upcoming.length, candidate(2, null));
     const html = renderToStaticMarkup(createElement(UpcomingGaps, { excludeDate: null }));
-    expect(html).toContain("Away2 at Home2");
+    // Full names in their own columns, joined by "at".
+    expect(html).toContain('<span class="fc-tname">Away2 Away</span></span> <span class="fc-rat">at</span>');
+    expect(html).toContain('<span class="fc-tname">Home2 Home</span>');
     expect(html).toContain('data-fc-mark="called" data-fc-venue="home" data-fc-gap="large"');
     vi.useRealTimers();
   });
