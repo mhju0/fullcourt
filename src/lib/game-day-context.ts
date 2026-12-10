@@ -12,7 +12,7 @@ export interface GameDayContext {
 const KNOWN_EMPTY_DAYS: Readonly<Record<string, string>> = {
   "2026-11-03": "Election Day. No games scheduled.",
   "2026-11-26": "Thanksgiving. No games scheduled.",
-  "2026-12-11": "NBA Cup Championship. No regular-season games scheduled.",
+  "2026-12-11": "NBA Cup Championship: San Antonio vs. Boston in Indianapolis. No regular-season games scheduled.",
   "2026-12-24": "Christmas Eve. No games scheduled.",
   "2027-04-10": "League off day before the regular-season finale.",
 };
