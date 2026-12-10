@@ -21,7 +21,7 @@ are authoritative for individual fields, optional values, and units.
 | `/api/season-report-publication` | No parameters | Ordered seasons with a published valid final and both fatigue sides; result-page discovery only | `inSeason` |
 | `/api/season-readiness` | Required browsable `season` | `{ season, ready, expectedAfterDate }`; operational current-season availability, independent of fatigue evidence and publication coverage | `inSeason` |
 | `/api/schedule-disparity` | Optional rankable `season` | Relative team schedule measures and pricing; separate fixture coverage and unsettled-result status | Current/upcoming: `inSeason`; historical: `historical` |
-| `/api/playoffs` | Optional `season` | Bracket, series, stored prediction records, and latest published season. No page reads it since D-175; kept read-only pending an owner decision | `inSeason` |
+| `/api/playoffs` | Optional `season` | Bracket, series, stored prediction records, and latest published season. No page reads it since D-175; kept read-only by owner decision (D-183) | `inSeason` |
 | `/api/officiating/[season]` | Path `season` with published L2M reports; optional pinned `publication` hash | That season's reviewed games from the validated daily publication, with bundled fallback. `/officiating` carries every season's totals and fetches only the selected season's list. 400 for a season with no reports; 404 for a missing pinned publication | `inSeason` |
 | `/api/shot-quality` | Optional `season`; optional `model` (`gbm-v1`, `baseline-zone-v1`) | Validated daily observed grids or historical database surfaces, display-model hint, publication health, and latest published season | `inSeason` |
 
