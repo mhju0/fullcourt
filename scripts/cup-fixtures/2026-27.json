@@ -1,11 +1,14 @@
 {
   "season": "2026-27",
-  "reviewedAt": "2026-12-02T04:04:00Z",
-  "evidence": "NBA.com /games cards and ESPN scoreboards for Dec. 4-11 ET agree on date, teams, UTC tip and status for every fixture; IDs unique per feed; venue equals the home team's only ESPN home venue in 2026-27 scoreboards. Evidence: .local/cup-audit-2026-12-02 and .local/cup-ingest-2026-12-02 (git-ignored); report docs/research/2026-12-02-nba-cup-fatigue-audit.md.",
+  "reviewedAt": "2026-12-10T17:20:00Z",
+  "evidence": "Batch 1 (2026-12-02): NBA.com /games cards and ESPN scoreboards for Dec. 4-11 ET agree on 26 fixtures; evidence .local/cup-audit-2026-12-02 and .local/cup-ingest-2026-12-02. Batch 2 (2026-12-10): NBA.com /games for Dec. 8, 10 and 11 and ESPN scoreboards agree on the two semifinals (final), the two quarterfinal-loser games and the championship at Hinkle Fieldhouse (8:00 PM ET); evidence .local/cup-ingest-2026-12-10. IDs unique per feed; regular-season venues equal the home team's ESPN home venue. Report docs/research/2026-12-02-nba-cup-fatigue-audit.md.",
   "sources": [
     "https://www.nba.com/news/emirates-nba-cup-key-dates-schedule",
     "https://www.nba.com/games?date=2026-12-04",
-    "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204"
+    "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204",
+    "https://www.nba.com/games?date=2026-12-08",
+    "https://www.nba.com/games?date=2026-12-10",
+    "https://www.nba.com/games?date=2026-12-11"
   ],
   "homeVenues": {
     "ATL": {
@@ -130,18 +133,9 @@
     }
   },
   "expectedAfterIngest": {
-    "regularGames": 1226,
-    "teamsBelow82": [
-      "ATL",
-      "BOS",
-      "DAL",
-      "DET",
-      "MEM",
-      "PHI",
-      "POR",
-      "SAS"
-    ],
-    "cupFinals": 0
+    "regularGames": 1230,
+    "teamsBelow82": [],
+    "cupFinals": 1
   },
   "fixtures": [
     {
@@ -355,6 +349,34 @@
       "neutralVenueCity": null
     },
     {
+      "stage": "semifinal",
+      "gameType": "regular",
+      "dateEt": "2026-12-08",
+      "tipUtc": "2026-12-09T00:00:00Z",
+      "away": "BOS",
+      "home": "ATL",
+      "nbaId": "0022601229",
+      "espnId": "401937079",
+      "espnVenueId": "1827",
+      "arena": "State Farm Arena",
+      "neutralSite": false,
+      "neutralVenueCity": null
+    },
+    {
+      "stage": "semifinal",
+      "gameType": "regular",
+      "dateEt": "2026-12-08",
+      "tipUtc": "2026-12-09T02:30:00Z",
+      "away": "SAS",
+      "home": "MEM",
+      "nbaId": "0022601230",
+      "espnId": "401937080",
+      "espnVenueId": "1392",
+      "arena": "FedExForum",
+      "neutralSite": false,
+      "neutralVenueCity": null
+    },
+    {
       "stage": "replacement",
       "gameType": "regular",
       "dateEt": "2026-12-10",
@@ -397,6 +419,20 @@
       "neutralVenueCity": null
     },
     {
+      "stage": "quarterfinal-loser",
+      "gameType": "regular",
+      "dateEt": "2026-12-10",
+      "tipUtc": "2026-12-11T00:00:00Z",
+      "away": "DET",
+      "home": "PHI",
+      "nbaId": "0022601227",
+      "espnId": "401938680",
+      "espnVenueId": "1845",
+      "arena": "Xfinity Mobile Arena",
+      "neutralSite": false,
+      "neutralVenueCity": null
+    },
+    {
       "stage": "replacement",
       "gameType": "regular",
       "dateEt": "2026-12-10",
@@ -435,6 +471,20 @@
       "espnId": "401937112",
       "espnVenueId": "5777",
       "arena": "Fiserv Forum",
+      "neutralSite": false,
+      "neutralVenueCity": null
+    },
+    {
+      "stage": "quarterfinal-loser",
+      "gameType": "regular",
+      "dateEt": "2026-12-10",
+      "tipUtc": "2026-12-11T01:00:00Z",
+      "away": "POR",
+      "home": "DAL",
+      "nbaId": "0022601228",
+      "espnId": "401938765",
+      "espnVenueId": "516",
+      "arena": "American Airlines Center",
       "neutralSite": false,
       "neutralVenueCity": null
     },
@@ -507,43 +557,20 @@
       "arena": "Intuit Dome",
       "neutralSite": false,
       "neutralVenueCity": null
-    }
-  ],
-  "pending": [
-    {
-      "stage": "semifinal",
-      "nbaId": "0022601229",
-      "espnId": "401937079",
-      "dateEt": "2026-12-08",
-      "reason": "Teams and hosts follow the quarterfinals; both feeds carry a midnight-ET placeholder tip and ESPN notes a possible Dec. 9 date."
-    },
-    {
-      "stage": "semifinal",
-      "nbaId": "0022601230",
-      "espnId": "401937080",
-      "dateEt": "2026-12-08",
-      "reason": "Teams and hosts follow the quarterfinals; both feeds carry a midnight-ET placeholder tip and ESPN notes a possible Dec. 9 date."
-    },
-    {
-      "stage": "quarterfinal-loser",
-      "nbaId": null,
-      "espnId": null,
-      "dateEt": null,
-      "reason": "One regular-season game between the two eliminated quarterfinalists in each conference; date, host, tip and IDs unannounced."
-    },
-    {
-      "stage": "quarterfinal-loser",
-      "nbaId": null,
-      "espnId": null,
-      "dateEt": null,
-      "reason": "One regular-season game between the two eliminated quarterfinalists in each conference; date, host, tip and IDs unannounced."
     },
     {
       "stage": "championship",
+      "gameType": "cup_final",
+      "dateEt": "2026-12-11",
+      "tipUtc": "2026-12-12T01:00:00Z",
+      "away": "SAS",
+      "home": "BOS",
       "nbaId": "0062600001",
       "espnId": "401909456",
-      "dateEt": "2026-12-11",
-      "reason": "Neutral physical workload at Hinkle Fieldhouse, Indianapolis (ESPN venue 2032), NBA tip 2026-12-12T01:00:00Z; finalists unknown. Stored as cup_final, outside the 1,230."
+      "espnVenueId": "2032",
+      "arena": "Hinkle Fieldhouse",
+      "neutralSite": true,
+      "neutralVenueCity": "Indianapolis"
     }
   ]
 }

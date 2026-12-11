@@ -23,7 +23,7 @@
 | 2026-11-03 | Election Day. No games scheduled. | 공식 일정 발표의 투표 참여 안내 |
 | 2026-11-26 | Thanksgiving. No games scheduled. | 추수감사절 날짜와 빈 공식 정규시즌 일정 |
 | 2026-12-04~10 | NBA Cup schedule pending. Matchups to be announced. | 그룹 경기 결과에 따라 추가 배정하는 정규시즌 경기 기간 |
-| 2026-12-11 | NBA Cup Championship. No regular-season games scheduled. | 결승은 정규시즌 집계 제외 |
+| 2026-12-11 | NBA Cup Championship: San Antonio vs. Boston in Indianapolis. No regular-season games scheduled. | 결승은 정규시즌 집계 제외 |
 | 2026-12-24 | Christmas Eve. No games scheduled. | 크리스마스이브 날짜와 빈 정규시즌 일정 |
 | 2027-02-19~24 | All-Star break. | 공식 주요 일정의 휴식기 |
 | 2027-04-10 | League off day before the regular-season finale. | 공식 일정 발표의 최종 주말 안내 |

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  checkCupProvider, parseCupProviderEvent, planCupIngest, providerStartedIds, validateCupManifest,
+  checkCupProvider, parseCupProviderEvent, planCupIngest, providerFinalIds, providerStartedIds, validateCupManifest,
   type CupFixture, type CupManifest, type CupProviderEvent, type CupStoredGame,
 } from "../../../scripts/cup-fixture-contract";
 
@@ -36,16 +36,21 @@ function small(fixtures: CupFixture[], stored: CupStoredGame[] = []): CupManifes
 }
 
 describe("reviewed 2026-27 Cup manifest", () => {
-  it("is well formed: 26 team-venue fixtures, the Dec. 4-5 quarterfinals and the 81/82 interim split", () => {
+  it("is well formed: 30 team-venue fixtures, the knockouts, one championship and every team at 82", () => {
     expect(validateCupManifest(reviewed)).toEqual([]);
-    expect(reviewed.fixtures).toHaveLength(26);
-    expect(reviewed.fixtures.filter(f => f.stage === "quarterfinal").map(f => `${f.dateEt} ${f.away}@${f.home}`)).toEqual([
-      "2026-12-04 PHI@ATL", "2026-12-04 SAS@DAL", "2026-12-05 BOS@DET", "2026-12-05 MEM@POR",
-    ]);
-    expect(reviewed.fixtures.every(f => f.gameType === "regular" && !f.neutralSite)).toBe(true);
-    expect(reviewed.expectedAfterIngest).toEqual({
-      regularGames: 1226, cupFinals: 0, teamsBelow82: ["ATL", "BOS", "DAL", "DET", "MEM", "PHI", "POR", "SAS"],
+    expect(reviewed.fixtures).toHaveLength(31);
+    const stage = (name: string) => reviewed.fixtures.filter(f => f.stage === name).map(f => `${f.dateEt} ${f.away}@${f.home}`);
+    expect(stage("quarterfinal")).toEqual(["2026-12-04 PHI@ATL", "2026-12-04 SAS@DAL", "2026-12-05 BOS@DET", "2026-12-05 MEM@POR"]);
+    expect(stage("semifinal")).toEqual(["2026-12-08 BOS@ATL", "2026-12-08 SAS@MEM"]);
+    expect(stage("quarterfinal-loser")).toEqual(["2026-12-10 DET@PHI", "2026-12-10 POR@DAL"]);
+    expect(stage("championship")).toEqual(["2026-12-11 SAS@BOS"]);
+    const regular = reviewed.fixtures.filter(f => f.gameType === "regular");
+    expect(regular).toHaveLength(30);
+    expect(regular.every(f => !f.neutralSite)).toBe(true);
+    expect(reviewed.fixtures.find(f => f.gameType === "cup_final")).toMatchObject({
+      neutralSite: true, neutralVenueCity: "Indianapolis", espnVenueId: "2032", tipUtc: "2026-12-12T01:00:00Z",
     });
+    expect(reviewed.expectedAfterIngest).toEqual({ regularGames: 1230, cupFinals: 1, teamsBelow82: [] });
   });
 
   it("matches a provider feed that agrees and names every field that drifts", () => {
@@ -157,6 +162,21 @@ describe("ingest plan", () => {
     expect(ok.problems).toEqual([]);
     expect(ok.plan.inserts.map(r => r.externalId)).toEqual(["espn-401909451"]);
     expect(planCupIngest(small([qf, second]), [], started).problems.join()).toMatch(/already started on the provider but not stored/);
+  });
+
+  it("inserts a fixture already final on the provider only when it is named a late final", () => {
+    const manifest = small([qf, second]);
+    const events = [event(qf, { status: "final" }), event(second, { status: "live" })];
+    const started = providerStartedIds(manifest, events);
+    expect(started).toEqual(["401909450", "401909451"]);
+    const finals = providerFinalIds(manifest, events);
+    expect(finals).toEqual(["401909450"]);
+    const problems = planCupIngest(manifest, [], started, finals).problems.join("\n");
+    expect(problems).not.toMatch(/espn-401909450\): already started/);
+    expect(problems).toMatch(/espn-401909451\): already started on the provider but not stored/);
+    const ok = planCupIngest(small([qf]), [], providerStartedIds(small([qf]), events), finals);
+    expect(ok.problems).toEqual([]);
+    expect(ok.plan.inserts.map(r => r.externalId)).toEqual(["espn-401909450"]);
   });
 
   it("keeps the championship outside the regular-season count", () => {

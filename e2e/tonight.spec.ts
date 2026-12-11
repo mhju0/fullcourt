@@ -227,7 +227,7 @@ test.describe("empty days and held games", () => {
       ["2026-11-03", "No games on Tue, Nov 3.", "Election Day. No games scheduled."],
       ["2026-11-26", "No games on Thu, Nov 26.", "Thanksgiving. No games scheduled."],
       ["2026-12-24", "No games on Thu, Dec 24.", "Christmas Eve. No games scheduled."],
-      ["2026-12-11", "No games on Fri, Dec 11.", "NBA Cup Championship. No regular-season games scheduled."],
+      ["2026-12-11", "No games on Fri, Dec 11.", "NBA Cup Championship: San Antonio vs. Boston in Indianapolis. No regular-season games scheduled."],
       ["2027-02-19", "No games on Fri, Feb 19.", "All-Star break."],
       ["2027-04-10", "No games on Sat, Apr 10.", "League off day before the regular-season finale."],
     ]) {

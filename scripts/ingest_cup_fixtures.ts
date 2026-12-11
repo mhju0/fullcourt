@@ -12,6 +12,12 @@
  *   pnpm exec tsx scripts/ingest_cup_fixtures.ts 2026-27                    # dry run, live ESPN check
  *   pnpm exec tsx scripts/ingest_cup_fixtures.ts 2026-27 --provider-dir <d> # dry run, saved espn-YYYY-MM-DD.json
  *   pnpm exec tsx scripts/ingest_cup_fixtures.ts 2026-27 --apply
+ *   pnpm exec tsx scripts/ingest_cup_fixtures.ts 2026-27 --late-finals [--apply]
+ *
+ * `--late-finals` admits fixtures ESPN already shows as final (a batch that missed its tip). They
+ * are inserted as scheduled; then run `sync_scores_espn.ts <date> <date>` for their dates and
+ * `backfill_fatigue.ts <date> <date>` to score them as played. Never project them: a projection
+ * would open a prediction on a game whose result is known.
  */
 import { config } from "dotenv";
 config({ path: ".env.local", quiet: true });
@@ -20,7 +26,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
 import { formatEasternTipTime } from "@/lib/nba-season";
-import { checkCupProvider, cupExternalId, providerStartedIds, parseCupProviderEvent, validateCupManifest, type CupManifest, type CupProviderEvent } from "./cup-fixture-contract";
+import { checkCupProvider, cupExternalId, providerFinalIds, providerStartedIds, parseCupProviderEvent, validateCupManifest, type CupManifest, type CupProviderEvent } from "./cup-fixture-contract";
 import { ingestCupFixtures } from "./cup-fixture-write";
 
 async function providerEvents(dates: string[], providerDir: string | null): Promise<CupProviderEvent[]> {
@@ -45,6 +51,7 @@ async function providerEvents(dates: string[], providerDir: string | null): Prom
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   const season = argv.find(arg => /^\d{4}-\d{2}$/.test(arg));
   const apply = argv.includes("--apply");
+  const allowLateFinals = argv.includes("--late-finals");
   const providerFlag = argv.indexOf("--provider-dir");
   const providerDir = providerFlag >= 0 ? argv[providerFlag + 1] : null;
   if (!season || (providerFlag >= 0 && !providerDir)) {
@@ -60,6 +67,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   const events = await providerEvents(dates, providerDir);
   const provider = checkCupProvider(manifest, events);
   const started = providerStartedIds(manifest, events);
+  const lateFinals = allowLateFinals ? providerFinalIds(manifest, events) : [];
   if (provider.length) throw new Error(`REFUSING — provider no longer matches the manifest:\n  ${provider.join("\n  ")}`);
   console.log(`[cup-ingest] ${season}: ${manifest.fixtures.length} manifest fixture(s) match ESPN ${providerDir ? `(saved ${providerDir})` : "(live)"}`);
 
@@ -69,13 +77,14 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   const sql = postgres(url, { max: 1, connect_timeout: 10 });
   try {
     if (started.length) console.log(`[cup-ingest] ${started.length} fixture(s) already started on ESPN; each must already be stored`);
-    const plan = await ingestCupFixtures(sql, manifest, { dryRun: !apply, startedEspnIds: started });
+    const plan = await ingestCupFixtures(sql, manifest, { dryRun: !apply, startedEspnIds: started, lateFinalEspnIds: lateFinals });
     const byId = new Map(manifest.fixtures.map(f => [cupExternalId(f), f]));
     for (const row of plan.inserts) {
       const f = byId.get(row.externalId)!;
       console.log(`  ${apply ? "INSERTED" : "WOULD INSERT"} ${row.externalId} ${row.date} ${row.away}@${row.home} ` +
         `${row.tipOffUtc} (${formatEasternTipTime(row.tipOffUtc)}) ${row.gameType}/${f.stage} NBA ${f.nbaId} ` +
-        `${row.neutralSite ? `neutral ${row.neutralVenueCity}` : `venue ${f.espnVenueId} ${f.arena}`}`);
+        `${row.neutralSite ? `neutral ${row.neutralVenueCity}` : `venue ${f.espnVenueId} ${f.arena}`}` +
+        `${lateFinals.includes(f.espnId) ? " [final on ESPN: sync scores, then backfill fatigue]" : ""}`);
     }
     console.log(`[cup-ingest] already stored and identical: ${plan.alreadyStored.length}; ` +
       `${apply ? "inserted" : "would insert"}: ${plan.inserts.length}`);

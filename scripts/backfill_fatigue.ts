@@ -12,6 +12,7 @@
  *   pnpm exec tsx scripts/backfill_fatigue.ts                         # all unscored games
  *   pnpm exec tsx scripts/backfill_fatigue.ts 2022-10-01 2023-06-30  # optional date range
  *   pnpm exec tsx scripts/backfill_fatigue.ts --force                 # recompute every final game
+ *   pnpm exec tsx scripts/backfill_fatigue.ts --ids 119016,119019     # recompute these final games
  *
  * Each game's two rows are replaced in one transaction, so an interrupted --force run leaves
  * every game either on its old rows or its new ones, never empty or half-written.
@@ -75,7 +76,14 @@ async function assertFatigueScoresSchema(appDb: AppDb): Promise<void> {
 async function main(): Promise<void> {
   loadEnvLocal();
 
-  const args = process.argv.slice(2).filter((a) => a !== "--force");
+  const idsFlag = process.argv.indexOf("--ids");
+  const idsArg = idsFlag >= 0 ? process.argv[idsFlag + 1] ?? "" : null;
+  if (idsArg !== null && !/^\d+(,\d+)*$/.test(idsArg)) {
+    console.error("Usage: backfill_fatigue.ts --ids <game id>[,<game id>...]");
+    process.exit(1);
+  }
+  const ids = idsArg === null ? undefined : idsArg.split(",").map(Number);
+  const args = process.argv.slice(2).filter((a, i, all) => a !== "--force" && a !== "--ids" && all[i - 1] !== "--ids");
   const force = process.argv.includes("--force");
   const startArg = args[0];
   const endArg = args[1];
@@ -133,6 +141,7 @@ async function main(): Promise<void> {
     )
     .where(backfillGameFilter({
       force,
+      ids,
       start: startArg,
       end: endArg,
       homeFatigueId: homeFatigue.id,
@@ -142,7 +151,9 @@ async function main(): Promise<void> {
 
   if (gamesToProcess.length === 0) {
     console.log(
-      force
+      ids
+        ? "None of the named games is final. Nothing to do."
+        : force
         ? "No final games in database. Nothing to do."
         : "No final games are missing fatigue scores. Nothing to do."
     );
@@ -150,7 +161,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `${force ? "Recomputing" : "Found"} ${gamesToProcess.length} games${force ? "" : " without fatigue scores"}. Starting backfill...`
+    `${force || ids ? "Recomputing" : "Found"} ${gamesToProcess.length} games${force || ids ? "" : " without fatigue scores"}. Starting backfill...`
   );
 
   let gamesProcessed = 0;
