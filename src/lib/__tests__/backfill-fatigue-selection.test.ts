@@ -11,7 +11,7 @@ import { backfillGameFilter } from "../../../scripts/backfill-fatigue-selection"
  */
 const homeFatigue = alias(fatigueScores, "home_fatigue");
 const awayFatigue = alias(fatigueScores, "away_fatigue");
-const render = (opts: { force: boolean; start?: string; end?: string }) =>
+const render = (opts: { force: boolean; start?: string; end?: string; ids?: number[] }) =>
   new PgDialect().sqlToQuery(
     backfillGameFilter({ ...opts, homeFatigueId: homeFatigue.id, awayFatigueId: awayFatigue.id })
   );
@@ -23,6 +23,15 @@ describe("backfill fatigue game selection", () => {
       expect(sql).toContain('"games"."status" = $1');
       expect(params[0]).toBe("final");
     }
+  });
+
+  it("recomputes only the named final games under --ids, whatever rows they hold", () => {
+    const { sql, params } = render({ force: false, ids: [119016, 119019], start: "2026-12-01", end: "2026-12-31" });
+    expect(sql).toContain('"games"."status" = $1');
+    expect(sql).toContain('"games"."id" in ($2, $3)');
+    expect(sql).not.toContain("is null");
+    expect(sql).not.toContain("between");
+    expect(params).toEqual(["final", 119016, 119019]);
   });
 
   it("treats a game missing either side's row as a gap", () => {
