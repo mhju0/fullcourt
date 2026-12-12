@@ -267,7 +267,8 @@ function WorkloadTable({ rows, season, selected, sort, onSort, linkFor, base }: 
   linkFor: (abbreviation: string) => string
   base: Bases
 }) {
-  const sorted = sortRows(rows, sort.key, sort.dir)
+  const named = rows.map(row => ({ ...row, name: fullName(row.abbreviation, season) }))
+  const sorted = sortRows(named, sort.key, sort.dir)
   const shown = sort.key === "team" ? SORT_COLUMNS[1] : SORT_COLUMNS.find((c) => c.key === sort.key)!
   const label = SORT_COLUMNS.find((c) => c.key === sort.key)!.label
   const order = sort.dir === "asc" ? "ascending" : "descending"
@@ -304,7 +305,7 @@ function WorkloadTable({ rows, season, selected, sort, onSort, linkFor, base }: 
               <tr key={r.abbreviation} className={r.abbreviation === selected ? "fc-sel" : undefined}>
                 <th scope="row" className="fc-l">
                   <Link href={linkFor(r.abbreviation)} aria-current={r.abbreviation === selected ? "true" : undefined} scroll={false}>
-                    <span className="fc-ab">{getTeamBranding(r.abbreviation, season).abbreviation}</span><span className="fc-nm">{fullName(r.abbreviation, season)}</span>
+                    <span className="fc-ab">{getTeamBranding(r.abbreviation, season).abbreviation}</span><span className="fc-nm">{r.name}</span>
                   </Link>
                 </th>
                 {cols.map((c) => <td key={c.key}><Cell col={c.key} row={r} base={base} /></td>)}
@@ -318,7 +319,7 @@ function WorkloadTable({ rows, season, selected, sort, onSort, linkFor, base }: 
         {sorted.map((r) => (
           <li key={r.abbreviation}>
             <Link href={linkFor(r.abbreviation)} aria-current={r.abbreviation === selected ? "true" : undefined} scroll={false}>
-              <span className="fc-ab">{getTeamBranding(r.abbreviation, season).abbreviation}</span><span className="fc-nm">{fullName(r.abbreviation, season)}</span>
+              <span className="fc-ab">{getTeamBranding(r.abbreviation, season).abbreviation}</span><span className="fc-nm">{r.name}</span>
               <span className="fc-val"><Cell col={shown.key} row={r} base={base} /></span>
             </Link>
           </li>
