@@ -201,6 +201,10 @@ def parse_slate(props, day, season, expected_count):
         require(row.get("leagueId") == "00" and row.get("seasonYear") == season)
         require(instant(row.get("gameTimeUtc")).astimezone(EASTERN).date().isoformat() == day)
         require(type(row.get("gameStatus")) is int and row["gameStatus"] in (1, 2, 3))
+        # The championship is on the calendar but does not count in the regular season.
+        if row.get("seasonType") == "IST Championship":
+            require(identifier == f"006{season[2:4]}00001")
+            continue
         if row.get("seasonType") == "Preseason":
             require(re.fullmatch(r"001" + season[2:4] + r"\d{5}", identifier))
             continue

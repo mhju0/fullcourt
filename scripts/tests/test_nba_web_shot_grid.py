@@ -200,6 +200,21 @@ class BoundaryTests(unittest.TestCase):
         row.update(seasonType="Regular Season", gameId="0022500001")
         with self.assertRaises(ValueError): web.parse_slate(slate, "2026-10-28", "2026-27", 12)
 
+    def test_cup_final_counts_toward_calendar_but_never_regular_season_shots(self):
+        slate = copy.deepcopy(SLATE)
+        cards = slate["gameCardFeed"]["modules"][0]["cards"]
+        cards[0]["cardData"].update(seasonType="IST Championship", gameId="0062600001")
+        games = web.parse_slate(slate, "2026-10-28", "2026-27", 12)
+        self.assertEqual(len(games), 11)
+        self.assertTrue(all(game["id"].startswith("00226") for game in games))
+        with self.assertRaises(web.ValidationFailure):
+            web.parse_slate(slate, "2026-10-28", "2026-27", 11)
+
+        slate["selectedDate"] = "2026-12-11"
+        slate["gameCardFeed"]["modules"] = [{"cards": cards[:1]}]
+        cards[0]["cardData"].update(gameTimeUtc="2026-12-12T01:00:00Z", gameStatus=3)
+        self.assertEqual(web.parse_slate(slate, "2026-12-11", "2026-27", 1), [])
+
     def test_global_loss_guard_does_not_hide_unknown_locations(self):
         result = web.parse_game(GAME, card())
         for shot in result["shots"][:3]: shot["x"] = None
@@ -337,7 +352,9 @@ class CollectionTests(unittest.TestCase):
         def unexpected_game(*args):
             raise AssertionError("Unproven slate reached game parser")
         for label, identifier in (("regular season", "0022600138"), ("Unknown", "0022600138"),
-                                  ("Preseason", "0022600138"), ("Regular Season", "0012600138"),
+                                  ("IST Championship", "0022600138"), ("Regular Season", "0062600001"),
+                                  ("IST Championship", "0062500001"), ("IST Championship", "0062600002"),
+                                  ("Unknown", "0062600001"), ("Preseason", "0022600138"), ("Regular Season", "0012600138"),
                                   ("Preseason", "0012500138"), ("Pre Season", "0012600138")):
             with self.subTest(label=label, identifier=identifier):
                 slate = copy.deepcopy(SLATE)
