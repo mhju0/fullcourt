@@ -68,6 +68,52 @@ describe("GET /api/games/dates", () => {
     expect(body.data).toEqual(sample);
   });
 
+  it("shares only overlapping reads for the same season and month", async () => {
+    const pending = Promise.withResolvers<GameDateCount[]>();
+    mockGetDates.mockReturnValue(pending.promise);
+    const load = (query: string) => GET(req("/api/games/dates?season=" + query));
+    const requests = ["2024-25", "2024-25", "2024-25&month=3", "2023-24"].map(load);
+    await vi.waitFor(() => expect(mockGetDates).toHaveBeenCalledTimes(3));
+    pending.resolve([]);
+    expect((await Promise.all(requests)).map(r => r.status)).toEqual([200, 200, 200, 200]);
+    await load("2024-25");
+    expect(mockGetDates).toHaveBeenCalledTimes(4);
+  });
+
+  it("an old read finishing late cannot evict a newer calendar request", async () => {
+    const clock = vi.spyOn(performance, "now").mockReturnValue(0);
+    const old = Promise.withResolvers<GameDateCount[]>();
+    const fresh = Promise.withResolvers<GameDateCount[]>();
+    mockGetDates.mockReturnValueOnce(old.promise).mockReturnValue(fresh.promise);
+    const load = () => GET(req("/api/games/dates?season=2024-25"));
+    try {
+      const first = load();
+      await vi.waitFor(() => expect(mockGetDates).toHaveBeenCalledTimes(1));
+      clock.mockReturnValue(5_001);
+      const second = load();
+      await vi.waitFor(() => expect(mockGetDates).toHaveBeenCalledTimes(2));
+      old.resolve([]);
+      await first;
+      const third = load();
+      await Promise.resolve();
+      await Promise.resolve();
+      fresh.resolve([]);
+      await Promise.all([second, third]);
+      expect(mockGetDates).toHaveBeenCalledTimes(2);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("discards a failed calendar read so the next request can recover", async () => {
+    const load = () => GET(req("/api/games/dates?season=2024-25"));
+    mockGetDates.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce([]);
+    const results = await Promise.all([load(), load()]);
+    expect(results.map(r => r.status)).toEqual([500, 500]);
+    expect((await load()).status).toBe(200);
+    expect(mockGetDates).toHaveBeenCalledTimes(2);
+  });
+
   it("passes numeric month to the query", async () => {
     mockGetDates.mockResolvedValueOnce([]);
 

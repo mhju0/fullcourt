@@ -2,6 +2,26 @@ import { z } from "zod";
 import { browsableSeasonParam, CACHE, jsonRoute } from "@/lib/api-route";
 import { getRegularSeasonGameDatesWithCounts } from "@/lib/db/queries";
 
+// Two tabs can request the same season while the single database connection is busy.
+// Share only unfinished reads. A stalled request must not block later attempts indefinitely.
+const pending = new Map<string, {
+  started: number;
+  read: ReturnType<typeof getRegularSeasonGameDatesWithCounts>;
+}>();
+
+function readCalendar(season: string, month?: number) {
+  const key = `${season}/${month ?? "all"}`;
+  const existing = pending.get(key);
+  const started = performance.now();
+  if (existing && started - existing.started < 5_000) return existing.read;
+
+  const read = getRegularSeasonGameDatesWithCounts(season, month).finally(() => {
+    if (pending.get(key)?.read === read) pending.delete(key);
+  });
+  pending.set(key, { started, read });
+  return read;
+}
+
 /**
  * The date index behind the Games board's calendar, cached since 2026-08-14.
  *
@@ -27,6 +47,6 @@ export const GET = jsonRoute(
     season: browsableSeasonParam,
     month: z.coerce.number().int().min(1).max(12).optional(),
   }),
-  ({ season, month }) => getRegularSeasonGameDatesWithCounts(season, month),
+  ({ season, month }) => readCalendar(season, month),
   CACHE.inSeason
 );
