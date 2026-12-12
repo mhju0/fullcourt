@@ -147,7 +147,7 @@ test.describe("one player", () => {
     await page.goto("/shooting?q=lebron")
     await rows(page).first().getByRole("link", { name: "LeBron James" }).click()
     await expect(page).toHaveURL(/\/shooting\?player=nba%3A2544$/)
-    await expect(h1(page)).toHaveText(/^LeBron James /)
+    await expect(h1(page)).toHaveText(/^LeBron James’s career gap /)
   })
 
   test("two players who share a name keep two pages (D-167)", async ({ page }) => {
