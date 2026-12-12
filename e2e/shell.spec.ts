@@ -182,7 +182,7 @@ test.describe("Find", () => {
     await option.click()
     // The player's own Shooting page, keyed by id (D-167).
     await expect(page).toHaveURL(/\/shooting\?player=nba%3A203999$/)
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Nikola Jokić /, { timeout: 30_000 })
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Nikola Jokić’s career gap /, { timeout: 30_000 })
   })
 
   test("says plainly when nothing matches", async ({ page }) => {
