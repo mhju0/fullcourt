@@ -194,4 +194,30 @@ def main():
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    if os.environ.get("GITHUB_REF") != "refs/heads/fix/shot-diagnostic":
+        raise SystemExit(main())
+    # Isolate the public shot source. Never stage a candidate or print provider data.
+    import publish_nba_web_shot_grid as grid
+    import traceback
+    import re
+    os.environ.pop("DATABASE_URL", None)
+    path = Path("/tmp/diagnostic-shots.json")
+    try:
+        snapshot = grid.collect("2026-27")
+        print("source passed", len(snapshot["source"]["gameIds"]))
+        grid.publish(snapshot, path, grid.Budget(), None)
+        print("stage passed")
+        print("validator exit", subprocess.run(["node", "node_modules/tsx/dist/cli.mjs",
+              "scripts/validate_daily_dataset.ts", "shotQuality", str(path)], capture_output=True).returncode)
+    except Exception as error:
+        print(type(error).__name__)
+        for frame, line in traceback.walk_tb(error.__traceback__):
+            if frame.f_globals.get("__name__") == grid.__name__:
+                print(frame.f_code.co_name, line)
+                for key in ("day", "identifier", "expected_count", "row", "game"):
+                    value = frame.f_locals.get(key)
+                    if isinstance(value, dict):
+                        value = value.get("id", value.get("gameId"))
+                    if re.fullmatch(r"[0-9-]{1,10}", str(value)):
+                        print(key, value)
+        raise SystemExit(1)
