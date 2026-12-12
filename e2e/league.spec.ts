@@ -76,11 +76,13 @@ test.describe("one season", () => {
     // Net is signed and ordered friendliest first.
     const nets = (await page.locator("ol.fc-terrain .fc-netv").allTextContents()).map((t) => Number(t.replace("−", "-")))
     expect([...nets].sort((a, b) => b - a)).toEqual(nets)
-    await page.locator('.fc-lgt [data-sort="team"]').click()
     await expect(page.locator('.fc-lgt th[aria-sort="ascending"] button')).toHaveAttribute("data-sort", "team")
     const names = await page.locator(".fc-lgt tbody .fc-nm").allTextContents()
     expect(names).toHaveLength(30)
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+    await page.locator('.fc-lgt [data-sort="team"]').click()
+    await expect(page.locator('.fc-lgt th[aria-sort="descending"] button')).toHaveAttribute("data-sort", "team")
+    await expect(page.locator(".fc-lgt tbody .fc-nm")).toHaveText([...names].reverse())
     // Clicking a team opens Team on that season.
     await terrain(page).first().click()
     await expect(page).toHaveURL(/\/teams\?team=[A-Z]{3}&season=2024-25/)
