@@ -12,7 +12,7 @@ export type Theme = "light" | "dark";
 export const THEME_STORAGE_KEY = "fc-theme";
 
 /** The browser chrome colour per theme: each theme's --bg. */
-export const THEME_COLORS: Readonly<Record<Theme, string>> = { light: "#ffffff", dark: "#0c1210" };
+export const THEME_COLORS: Readonly<Record<Theme, string>> = { light: "#f2f6f4", dark: "#0c1515" };
 
 export function isTheme(value: unknown): value is Theme {
   return value === "light" || value === "dark";

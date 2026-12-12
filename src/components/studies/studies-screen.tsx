@@ -74,11 +74,11 @@ function AbsencesTile({ facts }: { facts: StudiesFacts["absences"] }) {
     <Tile id="absences" href="/availability" tint="t3" q="How big is a missing star?" big={<>−{f1(facts.bestOut)} <small>points</small></>}
       pic={<CmpBars scale={3.2}
         rows={[
-          { label: "Best player out", v: facts.bestOut, text: `${f1(facts.bestOut)} pts`, cls: "f-ink" },
-          { label: "Home court", v: facts.homeCourt, text: `${f1(facts.homeCourt)} pts`, cls: "f-grey" },
-          { label: "Back-to-back", v: facts.backToBack, text: `${f1(facts.backToBack)} pts`, cls: "f-grey" },
+          { label: "Best player out", v: facts.bestOut, text: `−${f1(facts.bestOut)} pts`, cls: "f-ink" },
+          { label: "Home court", v: facts.homeCourt, text: `+${f1(facts.homeCourt)} pts`, cls: "f-grey" },
+          { label: "Back-to-back", v: facts.backToBack, text: `−${f1(facts.backToBack)} pts`, cls: "f-grey" },
         ]}
-        label={`Points of margin: best player out ${f1(facts.bestOut)}, home court ${f1(facts.homeCourt)}, back-to-back ${f1(facts.backToBack)}. Bars start at 0.`} />}
+        label={`Points of margin: best player out −${f1(facts.bestOut)}, home court +${f1(facts.homeCourt)}, back-to-back −${f1(facts.backToBack)}. Bars start at 0.`} />}
       n={<>{num(facts.games)} games, <span className="fc-nb">{facts.first}</span> to <span className="fc-nb">{facts.last}</span></>} />
   )
 }
@@ -112,6 +112,7 @@ export function StudiesScreen({ facts }: { facts: StudiesFacts }) {
   return (
     <div className="fc-night fc-studies">
       <div className="fc-lede">
+        <p className="fc-kicker">Studies · NBA research</p>
         <h1>Five things the record shows.</h1>
         <p className="fc-sub">What happened, not what caused it.</p>
       </div>

@@ -253,3 +253,24 @@ These are superseded as rules for the UI and stay as history:
 - Some prototype screens use sample figures where the real data has not been exported. Those
   exports come first; see the [PR plan](../redesign/PR_PLAN.md).
 - The release is a major version (2.0.0).
+
+### 2026-12-12 · Approved Phase 4 refinements (D-185)
+
+D-185 supersedes the earlier palette and display type. The order below is light then dark.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| Page | #f2f6f4 | #0c1515 |
+| Surface | #ffffff | #142321 |
+| Inset | #e4efea | #213531 |
+| Ink | #132822 | #eff6f2 |
+| Secondary | #465951 | #b2c7c1 |
+| Rule | #c4d1cc | #3c534d |
+| Strong rule | #61716c | #91a9a2 |
+| Rest | #006954 | #65e3bf |
+| Less rest | #a33909 | #ffad78 |
+| Rest tint | #d8eee5 | #143e34 |
+| Focus | #3e478f | #bac5ff |
+| Selection | #e5eafb | #2a3854 |
+
+Use editorial serif headlines and tabular Geist for aligned findings. Preserve the rest and venue definitions, including the difference between no measurement and a measured zero.

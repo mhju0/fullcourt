@@ -83,7 +83,10 @@ test("the season answers with the next game and draws every game from the team's
   await expect(marks(page).nth(3).locator(".fc-opp")).toHaveText("*BOS")
   await expect(marks(page).nth(3)).toHaveAccessibleName(/against Boston in Mexico City/)
   await expect(marks(page).nth(3).locator(".fc-gbar")).toHaveClass(/fc-n/)
-  await expect(strip(page).locator(".fc-todayline")).toHaveText("Today, no game")
+  await expect(strip(page).locator(".fc-todayline")).toHaveText("Today, no regular-season game")
+  const cupDay = page.locator(".fc-window li").filter({ hasText: "Dec 11" })
+  await expect(cupDay).toContainText("No regular-season game")
+  await expect(page.getByText("The Cup final is excluded.", { exact: false })).toBeVisible()
   await expect(page.getByText("Projected from the schedule").first()).toBeVisible()
 })
 
@@ -141,7 +144,7 @@ test("records by rest are read against home court with their counts, and \"—\"
   await expect(table.getByRole("row", { name: /^About even/ }).locator("[data-fc-missing]")).toHaveCount(2)
   await expect(table).not.toContainText(/\b0 of 0\b/)
   await expect(page.getByText("1 neutral-site game is left out")).toBeVisible()
-  await expect(page.getByText("Denver's schedule ranks 2nd friendliest of 2: 18 games as the more rested team and 16 as the more tired one.")).toBeVisible()
+  await expect(page.getByText("Denver’s schedule ranks 2nd friendliest of 2: 18 games as the more rested team and 16 as the more tired one.")).toBeVisible()
 })
 
 test("/games/team redirects to /teams with its team and season", async ({ page }) => {
@@ -164,7 +167,7 @@ test("the pickers keep the address in sync", async ({ page }) => {
 test("a past season reads as complete", async ({ page }) => {
   await mock(page, () => [g("2025-01-02"), g("2025-04-10", { isHome: false, opponent: NYK })])
   await page.goto("/teams?team=DEN&season=2024-25")
-  await expect(h1(page)).toHaveText("Denver's 2024-25 season is complete.")
+  await expect(h1(page)).toHaveText("Denver’s 2024-25 season is complete.")
   await expect(strip(page).locator(".fc-todayline")).toHaveCount(0)
 })
 

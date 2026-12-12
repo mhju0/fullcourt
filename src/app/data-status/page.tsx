@@ -50,7 +50,7 @@ function StatusRow({
   href: string;
   coverage: string;
   through: string;
-  refresh: string;
+  refresh: React.ReactNode;
 }) {
   return <li className="fc-status-item">
     <h3><a href={href} className="fc-textlink">{title}</a></h3>
@@ -156,7 +156,13 @@ export default async function DataStatusPage() {
           href="/shot-value"
           coverage={currentShots ? `${currentShots.source.gameIds.length} observed games · ${currentShots.source.shotCount.toLocaleString()} source attempts` : shotSeason ? `League court surfaces through ${shotSeason}` : "Unavailable"}
           through={currentShots?.source.lastGameDate ?? shotSeason ?? "Unknown"}
-          refresh={currentShots ? `Snapshot generated ${formatEasternTimestamp(currentShots.generatedAt) ?? "Not recorded"}. Latest check: ${shotStatus}.` : `Historical refresh not recorded. Latest current-season check: ${shotStatus}.`}
+          refresh={shotStatus === "failed" ? (
+            <>
+              {currentShots ? `Snapshot generated ${formatEasternTimestamp(currentShots.generatedAt) ?? "Not recorded"}.` : "Historical refresh not recorded."}
+              <strong className="block mt-2">Latest current-season check: failed.</strong>{" "}
+              {currentShots ? "The previous snapshot is still available." : "No verified current snapshot is available."}
+            </>
+          ) : currentShots ? `Snapshot generated ${formatEasternTimestamp(currentShots.generatedAt) ?? "Not recorded"}. Latest check: ${shotStatus}.` : `Historical refresh not recorded. Latest current-season check: ${shotStatus}.`}
         />
         <StatusRow
           title="Shooting by rest"

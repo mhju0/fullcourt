@@ -193,6 +193,7 @@ function ListPage({ index, players, params, update }: {
   return (
     <div className="fc-night fc-shooting">
       <div className="fc-lede">
+        <p className="fc-kicker">Studies · Shooting by rest</p>
         <h1>{pooled ? "No player stands out from luck." : "Shooting with and without rest, player by player."}</h1>
         <p className="fc-sub">
           Each player&apos;s shooting with 2+ days off minus on no rest, careers since <span className="fc-nb">{firstSeason}</span>.
@@ -312,6 +313,7 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
     return (
       <div className="fc-night fc-shooting">
         <div className="fc-lede">
+        <p className="fc-kicker">Studies · Shooting by rest</p>
           <h1>We have no player {value.startsWith("nba:") || value.startsWith("espn:") ? "with that id" : <>named {value}</>}.</h1>
           <p className="fc-sub">The list covers all {num(players.length)} players with shots in a rest group since 1996-97. Check the spelling, or search by part of a name.</p>
         </div>
@@ -327,6 +329,7 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
     return (
       <div className="fc-night fc-shooting">
         <div className="fc-lede">
+        <p className="fc-kicker">Studies · Shooting by rest</p>
           <h1>{options.length} players are named {found.name}.</h1>
           <p className="fc-sub">Pick one by team and seasons.</p>
         </div>
@@ -355,7 +358,8 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
   return (
     <div className="fc-night fc-shooting">
       <div className="fc-lede">
-        <h1>{h1}</h1>
+        <p className="fc-kicker">Studies · Shooting by rest</p>
+        <h1>{p && p.gap !== null ? <>{name}’s career gap with 2+ days off <span className="fc-nb">vs. no rest:</span> {signed(p.gap)} percentage points{p.kind === "thin" ? ", from a small sample" : ""}.</> : h1}</h1>
         <p className="fc-sub">
           <span className="fc-nb">{latest.season}</span>
           {latest.gap === null ? (
@@ -367,15 +371,6 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
       </div>
       <RefreshNote index={index} />
 
-      <section className="fc-panel" aria-labelledby="pd-h">
-        <h2 id="pd-h">Season by season</h2>
-        <p>Each mark is one season: how much better or worse {name} shot with 2+ days off than on no rest. Up and teal is higher with rest, down and orange is lower. The line in the middle is 0, no difference.</p>
-        <SeasonStrip items={stripItems} min={-max} max={max} ticks={[-max, 0, max]} fmt={(t) => signed(t, 0)} now={items.length - 1}
-          label={`${name}, rested minus no rest in shooting value, one mark per season from ${items[0].season} to ${latest.season}: ${counts.higher} higher, ${counts.lower} lower, ${counts.level} level.${latest.gap === null ? ` ${latest.season} not measured.` : ""}`} />
-        <StripKey up="Higher with rest" down="Lower with rest" flat="Level" items={stripItems} />
-        <p className="fc-xnote">{counts.counted} season{counts.counted === 1 ? "" : "s"} counted{counts.small ? `, ${counts.small} left out as small samples (shown hollow)` : ""}. {num(allShots)} shots in the two groups.</p>
-      </section>
-
       {p ? (
         <section className="fc-panel" aria-labelledby="pc-h">
           <h2 id="pc-h">Whole career</h2>
@@ -383,12 +378,13 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
           <div className="fc-pgrid">
             <div className="fc-pcell"><h3>Career, no rest</h3><Rate value={p.noRestEfg} shots={p.noRestFga} /></div>
             <div className="fc-pcell"><h3>Career, 2+ days off</h3><Rate value={p.restedEfg} shots={p.restedFga} /></div>
-            <div className="fc-pcell">
-              <h3>Career difference, points</h3>
+            <div className="fc-pcell fc-gap-reading">
+              <h3>Career difference, percentage points</h3>
               <Diff gap={p.gap} />
               <small>{p.gap === null ? `A group has under ${MIN_GROUP_SHOTS} shots` : p.kind === "thin" ? "from a small sample" : CAREER_READ[p.kind]}, {num(p.noRestFga + p.restedFga)} shots in all</small>
             </div>
           </div>
+          {p.storedSe !== null && p.gap !== null && <p className="fc-uncertainty">Standard error of the raw difference: {p.storedSe.toFixed(2)} percentage points.</p>}
           <EstimateBlock p={p} index={index} />
         </section>
       ) : (
@@ -397,6 +393,16 @@ function PlayerPage({ index, players, value }: { index: ShootingIndex; players: 
           <p>{name} has only this season&apos;s published games so far, with no earlier record joined to them, so there is no career line yet.</p>
         </section>
       )}
+
+      <section className="fc-panel" aria-labelledby="pd-h">
+        <h2 id="pd-h">Season by season</h2>
+        {p && p.gap !== null && <p>{h1}</p>}
+        <p>Each mark is one season: how much better or worse {name} shot with 2+ days off than on no rest. Up and teal is higher with rest, down and orange is lower. The line in the middle is 0, no difference.</p>
+        <SeasonStrip items={stripItems} min={-max} max={max} ticks={[-max, 0, max]} fmt={(t) => signed(t, 0)} now={items.length - 1}
+          label={`${name}, rested minus no rest in shooting value, one mark per season from ${items[0].season} to ${latest.season}: ${counts.higher} higher, ${counts.lower} lower, ${counts.level} level.${latest.gap === null ? ` ${latest.season} not measured.` : ""}`} />
+        <StripKey up="Higher with rest" down="Lower with rest" flat="Level" items={stripItems} />
+        <p className="fc-xnote">{counts.counted} season{counts.counted === 1 ? "" : "s"} counted{counts.small ? `, ${counts.small} left out as small samples (shown hollow)` : ""}. {num(allShots)} shots in the two groups.</p>
+      </section>
 
       <section className="fc-panel" aria-labelledby="pt-h">
         <h2 id="pt-h">The numbers</h2>
@@ -445,7 +451,8 @@ export function ShootingScreen() {
     if (error) {
       return (
         <Frame>
-          <div className="fc-lede"><h1>Shooting by rest</h1></div>
+          <div className="fc-lede">
+        <p className="fc-kicker">Studies · Shooting by rest</p><h1>Shooting by rest</h1></div>
           <div className="fc-msg">
             <MessageCard tone="error" title="The player figures did not load" body={errMsg(error)}
               action={<button className="fc-btn" type="button" onClick={() => mutate()} disabled={isValidating}>{isValidating ? "Trying again" : "Try again"}</button>} />
@@ -455,7 +462,8 @@ export function ShootingScreen() {
     }
     return (
       <Frame busy>
-        <div className="fc-lede"><h1>Shooting by rest</h1><p className="fc-sub">Counting every player&apos;s shots since 1996-97.</p></div>
+        <div className="fc-lede">
+        <p className="fc-kicker">Studies · Shooting by rest</p><h1>Shooting by rest</h1><p className="fc-sub">Counting every player&apos;s shots since 1996-97.</p></div>
         <div className="fc-skel fc-skel-shoot" aria-hidden="true" />
       </Frame>
     )

@@ -287,6 +287,9 @@ export default function RestAdvantageMethodPage() {
           a more tired team. The <strong>rest advantage</strong> is the gap between the two
           teams&rsquo; scores.
         </Prose>
+        <ol className="reference-process" aria-label="Calculation steps">
+          <li>Add the loads</li><li>Scale the total</li><li>Adjust each score</li>
+        </ol>
         {/* Every line stays inside 38 characters so the whole equation is visible on a phone
             without scrolling the block sideways. */}
         <Formula>

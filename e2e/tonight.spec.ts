@@ -227,7 +227,7 @@ test.describe("empty days and held games", () => {
       ["2026-11-03", "No games on Tue, Nov 3.", "Election Day. No games scheduled."],
       ["2026-11-26", "No games on Thu, Nov 26.", "Thanksgiving. No games scheduled."],
       ["2026-12-24", "No games on Thu, Dec 24.", "Christmas Eve. No games scheduled."],
-      ["2026-12-11", "No games on Fri, Dec 11.", "NBA Cup Championship: San Antonio vs. Boston in Indianapolis. No regular-season games scheduled."],
+      ["2026-12-11", "No regular-season games on Fri, Dec 11.", "NBA Cup Championship: San Antonio vs. Boston in Indianapolis. No regular-season games scheduled."],
       ["2027-02-19", "No games on Fri, Feb 19.", "All-Star break."],
       ["2027-04-10", "No games on Sat, Apr 10.", "League off day before the regular-season finale."],
     ]) {
@@ -235,6 +235,15 @@ test.describe("empty days and held games", () => {
       await expect(h1(page), date).toHaveText(heading)
       await expect(page.locator(".fc-sub"), date).toContainText(message)
     }
+  })
+
+  test("the Cup final is outside the regular-season slate even when it is today", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-11T16:00:00Z"))
+    await mock(page, { dates: season, nights: {} })
+    await page.goto("/")
+    await expect(h1(page)).toHaveText("No regular-season games today.")
+    await expect(page.locator(".fc-sub")).toContainText("NBA Cup Championship")
+    await expect(page.locator(".fc-sub")).toContainText("The next regular-season games are on")
   })
 
   test("Cup nights before the schedule is set read TBD, in the heading and the picker", async ({ page }) => {
@@ -346,11 +355,55 @@ test.describe("big gaps coming up", () => {
 test.describe("rows and cards on any screen", () => {
   const night = () => [
     game("2026-10-20", 1, { ...unplayed, restAdvantage: { differential: 5.4, advantageTeam: "home" } }),
-    game("2026-10-20", 2, { ...unplayed, awayTeam: POR, homeTeam: DEN, restAdvantage: { differential: -5.6, advantageTeam: "away" } }),
+    game("2026-10-20", 2, { ...unplayed, tipOffEt: "10:00 PM ET", awayTeam: POR, homeTeam: DEN, restAdvantage: { differential: -5.6, advantageTeam: "away" } }),
     game("2026-10-20", 3, { ...unplayed, awayTeam: NYK, restAdvantage: { differential: 1.2, advantageTeam: "home" } }),
     game("2026-10-20", 4, { ...unplayed, awayTeam: DEN, homeTeam: POR, restAdvantage: { differential: 0.2, advantageTeam: "neutral" } }),
   ]
   const dates = [{ date: "2026-10-20", gameCount: 4, clearHomeRested: 1, measuredGames: 4 }]
+
+  test("a failed logo does not hide the next matchup’s logo", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.clock.setFixedTime(new Date("2026-10-20T16:00:00Z"))
+    await mock(page, { dates, nights: { "2026-10-20": night() } })
+    await page.route("https://a.espncdn.com/**", route => route.fulfill({
+      contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"/>',
+    }))
+    await page.goto("/")
+    await page.locator("#game-1").click()
+    const logo = page.locator("#selected-matchup .fc-card-logos .fc-logo").first()
+    const light = logo.locator(".fc-logo-l")
+    await expect(logo.locator(".fc-initials")).toHaveAttribute("data-code", "BKN")
+    await light.dispatchEvent("error")
+    await expect(light).toHaveAttribute("hidden", "")
+    await page.locator("#game-2").click()
+    await expect(logo.locator(".fc-initials")).toHaveAttribute("data-code", "POR")
+    await expect(light).not.toHaveAttribute("hidden", "")
+  })
+
+  test("a keyboard user can return from the mobile comparison to the selected game", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.clock.setFixedTime(new Date("2026-10-20T16:00:00Z"))
+    await mock(page, { dates, nights: { "2026-10-20": night() } })
+    await page.goto("/")
+    const row = page.locator("#game-2")
+    await row.focus()
+    await page.keyboard.press("Enter")
+    const comparison = page.locator("#selected-matchup")
+    await expect(comparison).toBeFocused()
+    const back = comparison.getByRole("button", { name: "Back to selected matchup" })
+    await expect(back).toBeVisible()
+    for (const selector of ["a[href^=\"/game?\"]", "a[href*=\"team=POR\"]", "a[href*=\"team=DEN\"]", "a.fc-history", "a.fc-textlink", "summary", "button.fc-return-row"]) {
+      await page.keyboard.press("Tab")
+      await expect(comparison.locator(selector + ":focus")).toHaveCount(1)
+    }
+    await expect(back).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(row).toBeFocused()
+    await expect(row).toBeInViewport()
+    await page.goto("/?game=4")
+    await expect(comparison.locator("article")).toHaveAttribute("id", "preview-4")
+    await expect(comparison.locator(".fc-kicker").first()).toBeInViewport()
+  })
 
   test("every row shares its columns, whatever the team names", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
@@ -358,13 +411,33 @@ test.describe("rows and cards on any screen", () => {
     await mock(page, { dates, nights: { "2026-10-20": night() } })
     await page.goto("/")
     const rows = page.locator("section[aria-labelledby='rest-h'] .fc-mrow")
-    await expect(rows).toHaveCount(3)
+    await expect(rows).toHaveCount(4)
+    await page.locator("#game-2").click()
+    await expect(page.locator("#game-2")).toHaveAttribute("aria-pressed", "true")
+    await expect(page.locator("#selected-matchup article")).toHaveAttribute("id", "preview-2")
+    await page.evaluate(() => window.history.pushState(null, "", "?game=3"))
+    await expect(page.locator("#selected-matchup article")).toHaveAttribute("id", "preview-3")
+    // Wrapped white text must stay on the solid part of the background.
+    const called = rows.locator(".fc-side.fc-called").first()
+    await expect(called).toBeVisible()
+    const inset = await called.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return parseFloat(style.paddingRight) - parseFloat(style.borderTopRightRadius)
+    })
+    expect(inset).toBeGreaterThanOrEqual(0)
     const edges = await rows.evaluateAll((els) => els.map((el) => ({
       at: Math.round(el.querySelector(".fc-rat")!.getBoundingClientRect().left),
       home: Math.round(el.querySelector(".fc-home")!.getBoundingClientRect().left),
       side: Math.round(el.querySelector(".fc-side")!.getBoundingClientRect().right),
     })))
     for (const e of edges) expect(e).toEqual(edges[0])
+    const lateTip = page.locator("#game-2 .fc-rwhen")
+    await expect(lateTip).toHaveText("10:00 PM ET")
+    expect(await lateTip.evaluate(el => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getClientRects().length
+    })).toBe(1)
     // Each team is named in full, beside its logo.
     await expect(page.locator("#game-2 .fc-away")).toHaveText("Portland Trail Blazers")
     await expect(page.locator("#game-2 .fc-away img").first()).toHaveAttribute("alt", "")
@@ -377,7 +450,7 @@ test.describe("rows and cards on any screen", () => {
     await page.goto("/")
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" })
     await expect(page.locator("article.fc-card")).toHaveCount(1)
-    await expect(page.locator(".fc-mrow")).toHaveCount(3)
+    await expect(page.locator(".fc-mrow")).toHaveCount(4)
     expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth)).toBe(0)
   })
 })

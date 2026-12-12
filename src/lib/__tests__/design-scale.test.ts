@@ -54,9 +54,15 @@ describe("the type scale", () => {
   it("is what the shared table styles are built from", () => {
     // These three reach every one of the app's tables through `DataTable`, so a literal creeping
     // back in here would put 21 tables off the scale at once.
-    expect(termThStyle.fontSize).toBe(TYPE.label);
-    expect(termTdStyle.fontSize).toBe(TYPE.data);
-    expect(termThUnitStyle.fontSize).toBe(TYPE.micro);
+    expect(termThStyle.fontSize).toBe(
+      `var(--table-heading-size, ${TYPE.label}px)`,
+    );
+    expect(termTdStyle.fontSize).toBe(
+      `var(--table-value-size, ${TYPE.data}px)`,
+    );
+    expect(termThUnitStyle.fontSize).toBe(
+      `var(--table-unit-size, ${TYPE.micro}px)`,
+    );
   });
 
   it("puts a unit sub-label below its own column header, and the header below its cells", () => {

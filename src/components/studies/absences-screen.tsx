@@ -88,6 +88,7 @@ export function AbsencesScreen({ seasons }: { seasons: readonly AbsenceSeason[] 
   return (
     <div className="fc-night fc-study fc-absences">
       <div className="fc-lede">
+        <p className="fc-kicker">Studies · Absences</p>
         <h1>A team without its best player finished about {Math.round(e.bestPlayerOut.points)} points worse.</h1>
         <p className="fc-sub">About the size of home court. {num(smp.games)} games, <span className="fc-nb">{smp.firstSeason}</span> to <span className="fc-nb">{smp.lastSeason}</span>. Not a live injury feed.</p>
       </div>
@@ -96,17 +97,20 @@ export function AbsencesScreen({ seasons }: { seasons: readonly AbsenceSeason[] 
         <p className="fc-big">−{f1(e.bestPlayerOut.points)} <small>points of final margin</small></p>
         <CmpBars scale={Math.max(e.bestPlayerOut.points, e.homeCourt.points, e.backToBack.points) * 1.06}
           rows={[
-            { label: "Best player out", v: e.bestPlayerOut.points, text: `${f1(e.bestPlayerOut.points)} pts`, cls: "f-ink" },
-            { label: "Home court", v: e.homeCourt.points, text: `${f1(e.homeCourt.points)} pts`, cls: "f-grey" },
-            { label: "Back-to-back", v: e.backToBack.points, text: `${f1(e.backToBack.points)} pts`, cls: "f-grey" },
+            { label: "Best player out", v: e.bestPlayerOut.points, text: `−${f1(e.bestPlayerOut.points)} pts`, cls: "f-ink" },
+            { label: "Home court", v: e.homeCourt.points, text: `+${f1(e.homeCourt.points)} pts`, cls: "f-grey" },
+            { label: "Back-to-back", v: e.backToBack.points, text: `−${f1(e.backToBack.points)} pts`, cls: "f-grey" },
           ]}
-          label={`Points of margin on one scale starting at 0: best player out ${f1(e.bestPlayerOut.points)}, home court ${f1(e.homeCourt.points)}, back-to-back ${f1(e.backToBack.points)}.`} />
-        <p className="fc-hn">Average margin with the condition, after accounting for both teams&apos; earlier records. Bars start at 0.</p>
+          label={`Points of margin on one scale starting at 0: best player out −${f1(e.bestPlayerOut.points)}, home court +${f1(e.homeCourt.points)}, back-to-back −${f1(e.backToBack.points)}.`} />
+        <p className="fc-hn">Bar length shows the size of the difference from zero after accounting for both teams&apos; earlier records. Positive means a better margin.</p>
       </div>
 
       <section className="fc-panel" aria-labelledby="ab-1">
         <h2 id="ab-1">Next to home court and the schedule</h2>
-        <p>Every bar comes from the same {num(smp.games)} games ({num(smp.teamGames)} team-games).</p>
+        <dl className="fc-samples">
+          <div><dt>Availability before matching</dt><dd><b>{num(smp.teamGames)} team-games</b>One team in one game counts once.</dd></div>
+          <div><dt>Final margin after matching</dt><dd><b>{num(smp.games)} games</b>Each game needs records for both teams and a final margin.</dd></div>
+        </dl>
         <EffectBars />
         <p className="fc-notice">{e.bestPlayerOut.points.toFixed(2)} points is the average over all those games, not a forecast for any one team.</p>
       </section>

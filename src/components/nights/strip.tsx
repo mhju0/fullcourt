@@ -1,3 +1,4 @@
+import { getTeamBranding } from "@/lib/team-history"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
@@ -93,7 +94,7 @@ export function stripFacts(f: FatigueInfo, past: boolean): string[] {
   if (f.daysRest !== null) out.push(`${f.gamesInLast7Days} ${f.gamesInLast7Days === 1 ? "game" : "games"} in 7 days`)
   if (f.is4In6) out.push("4th game in 6 nights")
   else if (f.is3In4) out.push("3rd game in 4 nights")
-  if (f.travelDistanceMiles > 0) out.push(`${miles(f.travelDistanceMiles)} mi flown`)
+  if (f.travelDistanceMiles > 0) out.push(`${miles(f.travelDistanceMiles)} mi of estimated travel in 7 days`)
   if (f.altitudePenalty) out.push("altitude")
   if (f.hasTimeZoneDisplacement) out.push("time zones")
   if (f.isOvertimePenalty) out.push("after overtime")
@@ -150,11 +151,12 @@ export function TeamStripRow({ game, side, answer, asLink }: { game: GameRespons
   // The season strip on Team grows out of this one (the prototype's 10-day zoom).
   const zoom = () => { try { sessionStorage.setItem(ZOOM_KEY, team.abbreviation) } catch { /* storage off */ } }
   const mark = role === "rest" ? calledMark(answer) : {}
+  const code = getTeamBranding(team.abbreviation, game.season).abbreviation
   const full = `${team.city} ${team.name}`
   if (!asLink) {
     return (
       <div className="fc-srow" data-tone={tone} {...mark}>
-        <Link className="fc-tlink" href={to} onClick={zoom} aria-label={`${team.abbreviation}, ${full} season`}>{team.abbreviation}</Link>
+        <Link className="fc-tlink" href={to} onClick={zoom} aria-label={`${code}, ${full} season`}>{code}</Link>
         <span className="fc-sbody">{line}{svg}</span>
       </div>
     )
@@ -165,10 +167,10 @@ export function TeamStripRow({ game, side, answer, asLink }: { game: GameRespons
   return (
     <Link className="fc-srow" data-tone={tone} {...mark} href={to} onClick={zoom}>
       <span className="fc-vh">{full}, the last 10 days up to this game: </span>
-      <span className="fc-abbr">{team.abbreviation}</span>
+      <span className="fc-abbr">{code}</span>
       <span className="fc-sbody">{line}{svg}</span>
       {words ? <span className="fc-cap">{words.join(" · ")}</span> : null}
-      <span className="fc-vh">. Open {teamCity(team)}&apos;s season.</span>
+      <span className="fc-vh">. View season for {teamCity(team)}.</span>
     </Link>
   )
 }
@@ -222,7 +224,7 @@ export function LegendFull() {
       <li>{KEY.b2b}<span>Games on back-to-back nights.</span></li>
       <li>{KEY.now}<span>This game, at the right edge: tonight, or the night you are looking at.</span></li>
       <li>{KEY.open}<span>A game on the schedule that has not been played yet.</span></li>
-      <li>{KEY.arc}<span>500 miles or more flown in the last 7 days, with the total.</span></li>
+      <li>{KEY.arc}<span>The strip shows 10 days. An arc marks at least 500 miles of estimated travel over the last 7 days, including the trip to this game.</span></li>
       <li>{KEY.road}<span>A run of road games.</span></li>
       <li>{KEY.alt}<span>Playing at altitude tonight.</span></li>
       <li>{KEY.tz}<span>Still adjusting after crossing 2 or more time zones.</span></li>

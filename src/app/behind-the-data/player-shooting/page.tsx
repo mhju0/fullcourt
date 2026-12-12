@@ -29,11 +29,17 @@ export default function PlayerShootingMethodPage() {
           Rest is counted from the player&rsquo;s own games, not the team&rsquo;s. A player
           back after a week away is rested even if the team played last night.
         </Prose>
+        <figure className="reference-rest">
+          <figcaption>Full days off since the player’s last appearance</figcaption>
+          <ul>
+            <li className="included"><strong>0 days</strong> No rest</li>
+            <li><strong>1 day</strong> Excluded</li>
+            <li className="included"><strong>2–29 days</strong> Rested</li>
+            <li><strong>30+ days</strong> Excluded</li>
+          </ul>
+        </figure>
         <Formula>
-          {`no rest     played the day before
-rested      2 to 29 full days off
-
-rest effect = eFG% rested
+          {`rest effect = eFG% rested
             − eFG% no rest`}
         </Formula>
         <Prose>
@@ -57,6 +63,10 @@ rest effect = eFG% rested
         </Prose>
         <Formula>{`eFG% = 100 × (FGM + 0.5 × 3PM)
              ÷ FGA`}</Formula>
+        <Prose>
+          <strong>Example.</strong> Imagine ten shots. Making three twos and two threes
+          scores 12 points, the same as making six twos. Both lines give 60% eFG%.
+        </Prose>
       </Section>
 
       <Section label="HOW MUCH IS NOISE" title="Attempts and uncertainty" disclosure>

@@ -7,17 +7,12 @@ import { SiteFooter } from "@/components/shell/site-footer";
 import "./globals.css";
 import "./shell.css";
 import "./nights.css";
+import "./publication.css";
 import { SITE_URL } from "@/lib/site-url";
 import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme";
 
-// One family for body AND headings — the Front Office direction (docs/design/
-// mocks/08-front-office.html, adopted 2026-08-09) separates titles from prose by
-// weight, not by face. Replaces Inter (body) + Space Grotesk (display); the base
-// heading weight moves 500 → 600 in globals.css alongside this.
-//
-// Outfit is still bundled under src/app/fonts for the OG card: that wordmark is a
-// fixed brand asset, and a logotype does not have to share the UI's display face.
-// Pinned full fonts keep extended player-name glyphs and remove build-time font downloads.
+// Geist covers interface text and aligned values. Editorial headlines use the
+// system serif stack in shell.css. Outfit remains part of the OG wordmark.
 const geist = localFont({
   src: "./fonts/Geist-Variable.woff2",
   weight: "100 900",
@@ -26,9 +21,7 @@ const geist = localFont({
   display: "swap",
 });
 
-// The data face. Replaces IBM Plex Mono with the direction's Geist Mono — same
-// tabular discipline, one voice with the UI face. Weights mirror what Plex loaded
-// so existing font-semibold/font-bold mono text keeps a real face behind it.
+// Reserve Geist Mono for formulas and compact identifiers.
 const geistMono = localFont({
   src: "./fonts/GeistMono-Variable.woff2",
   weight: "100 900",

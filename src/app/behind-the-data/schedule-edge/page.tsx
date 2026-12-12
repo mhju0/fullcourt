@@ -43,6 +43,9 @@ export default function ScheduleEdgeMethodPage() {
           {NEUTRAL_REST_ADVANTAGE_THRESHOLD}, and <strong>unfavorable</strong> when the team is.
           The season total is one minus the other.
         </Prose>
+        <ol className="reference-process" aria-label="Calculation steps">
+          <li>Compare the scores</li><li>Count each side</li><li>Subtract unfavorable games</li>
+        </ol>
         <Formula>
           {`net = favorable − unfavorable
 

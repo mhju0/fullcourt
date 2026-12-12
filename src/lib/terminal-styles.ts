@@ -286,7 +286,7 @@ export const termThStyle: CSSProperties = {
   // with an unstyled cell drifts out of line with the column beneath it. Left is the match.
   textAlign: "left",
   fontFamily: MONO_FONT_STACK,
-  fontSize: TYPE.label,
+  fontSize: `var(--table-heading-size, ${TYPE.label}px)`,
   letterSpacing: TRACK.label,
   color: "var(--term-text-muted)",
   fontWeight: 700,
@@ -297,7 +297,7 @@ export const termThStyle: CSSProperties = {
 
 export const termTdStyle: CSSProperties = {
   borderBottom: "1px solid var(--term-border)",
-  fontSize: TYPE.data,
+  fontSize: `var(--table-value-size, ${TYPE.data}px)`,
 }
 
 /**
@@ -327,7 +327,7 @@ export const TERM_NUMERIC_TABLE_MAX_WIDTH = WIDTH.numeric;
 export const termThUnitStyle: CSSProperties = {
   display: "block",
   fontWeight: 400,
-  fontSize: TYPE.micro,
+  fontSize: `var(--table-unit-size, ${TYPE.micro}px)`,
   letterSpacing: TRACK.sub,
   textTransform: "none",
   // De-emphasis comes from the smaller size alone. This carried `opacity: 0.72`, which put

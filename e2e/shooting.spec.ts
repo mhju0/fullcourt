@@ -135,7 +135,8 @@ test.describe("the list", () => {
 test.describe("one player", () => {
   test("a player page by id: seasons, career and the numbers", async ({ page }) => {
     await page.goto("/shooting?player=nba%3A2544")
-    await expect(h1(page)).toHaveText(/^LeBron James shot higher with 2\+ days off in \d+ of \d+ seasons and lower in \d+/)
+    await expect(h1(page)).toHaveText(/^LeBron James’s career gap with 2\+ days off vs\. no rest: .+ percentage points\.$/)
+    await expect(page.locator('[aria-labelledby="pd-h"] p').first()).toHaveText(/^LeBron James shot higher with 2\+ days off in \d+ of \d+ seasons and lower in \d+/)
     await expect(page.locator(".fc-sx-plot[role=img]")).toHaveAttribute("aria-label", /^LeBron James, rested minus no rest/)
     await expect(page.locator(".fc-pcell")).toHaveCount(3)
     await expect(page.getByRole("region", { name: "LeBron James by season" }).locator("tbody tr")).not.toHaveCount(0)
@@ -146,7 +147,7 @@ test.describe("one player", () => {
     await page.goto("/shooting?q=lebron")
     await rows(page).first().getByRole("link", { name: "LeBron James" }).click()
     await expect(page).toHaveURL(/\/shooting\?player=nba%3A2544$/)
-    await expect(h1(page)).toHaveText(/^LeBron James /)
+    await expect(h1(page)).toHaveText(/^LeBron James’s career gap /)
   })
 
   test("two players who share a name keep two pages (D-167)", async ({ page }) => {
@@ -167,7 +168,7 @@ test.describe("one player", () => {
 
   test("a unique old name link opens the player", async ({ page }) => {
     await page.goto("/shooting?player=Stephen+Curry")
-    await expect(h1(page)).toHaveText(/^Stephen Curry shot /)
+    await expect(h1(page)).toHaveText(/^Stephen Curry’s career gap with 2\+ days off vs\. no rest: .+ percentage points\.$/)
   })
 
   test("an unknown player says so and offers a search", async ({ page }) => {

@@ -1,4 +1,9 @@
-.reference-page { max-width: 62rem; }
+.fc-night.reference-page {
+  max-width: none;
+  --table-heading-size: .8125rem;
+  --table-unit-size: .75rem;
+  --table-value-size: .9375rem;
+}
 .reference-page .fc-lede h1 { max-width: 34ch; }
 .reference-page .fc-caveat { margin-top: 1rem; max-width: 62ch; }
 .reference-button, .reference-related a {
@@ -17,12 +22,13 @@
 .reference-topics summary, .reference-contents summary { min-height: 2.75rem; padding: 0.75rem 0.5rem; cursor: pointer; }
 .reference-contents { margin-top: 0.5rem; max-width: 44rem; }
 .reference-topics, .reference-contents { border-top: 1px solid var(--rule); }
-.reference-topics nav, .reference-contents nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; padding: 0.5rem; }
+.reference-topics nav, .reference-contents nav { display: grid; gap: 0.25rem; }
+.reference-topics nav { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.5rem; }
 .reference-topics a, .reference-contents a { display: flex; align-items: center; min-height: 2.75rem; padding: 0.5rem; overflow-wrap: anywhere; }
 .reference-related { display: flex; flex-wrap: wrap; gap: 0 1rem; border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 0.75rem; }
 .reference-related a { padding-inline: 0; text-decoration: underline; }
 .reference-section { min-width: 0; margin-top: 2rem; }
-.reference-section h2 { font-size: 1.125rem; line-height: 1.4; }
+.reference-section h2 { overflow-wrap: anywhere; font-size: 1.125rem; line-height: 1.4; }
 .reference-section > header { padding-bottom: 0.5rem; }
 .reference-section summary { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding-block: 0.375rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
 .reference-section summary::before { content: "+"; color: var(--ink-2); }
@@ -49,6 +55,169 @@
   .reference-section pre { white-space: pre-wrap; overflow: visible; }
 }
 
+.reference-coverage { container-type: inline-size; overflow-wrap: anywhere; }
 .reference-coverage article { padding-block: 0.75rem; border-bottom: 1px solid var(--rule); }
-.reference-coverage dt { color: var(--ink-2); margin-top: 0.5rem; font-weight: 600; }
+.reference-coverage h3 { color: var(--ink); font-size: 1.125rem; }
+.reference-coverage dl {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: .5rem .75rem;
+  margin-top: .5rem;
+}
+.reference-coverage dt { color: var(--ink-2); font-weight: 600; }
+@media (min-width: 48rem) {
+  .reference-coverage article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 1.5rem;
+    padding-block: 1rem;
+  }
+  .reference-coverage dl { margin-top: 0; }
+}
 .reference-coverage dd { margin: 0; }
+@container (width < 18rem) {
+  .reference-coverage dl { grid-template-columns: minmax(0, 1fr); }
+  .reference-coverage dd { margin-bottom: .5rem; }
+}
+
+.reference-page .fc-caveat strong {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .9375rem;
+}
+.reference-page .reference-contents a[aria-current="location"] {
+  background: var(--selection);
+  box-shadow: inset 3px 0 var(--focus);
+  font-weight: 650;
+}
+.reference-contents a:is(:hover, :focus-visible) { text-decoration: underline; }
+.reference-section .reference-subhead {
+  border-top: 1px solid var(--rule);
+  margin-top: .75rem;
+  padding-top: 1rem;
+  font: 650 1.0625rem/1.4 var(--sans);
+}
+.reference-formula, .reference-note, .reference-page .reference-limits {
+  padding: .75rem 1rem;
+  color: var(--ink);
+  background: var(--sunk);
+  line-height: 1.6;
+}
+.reference-formula {
+  font-size: .9375rem;
+  background: color-mix(in srgb, var(--selection) 55%, var(--surface));
+  border-inline-start: 3px solid var(--focus);
+}
+.reference-note, .reference-limits {
+  max-width: 68ch;
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+.reference-note { border-inline-start: 3px solid var(--rule-strong); }
+.reference-section-body .reference-note + .reference-note {
+  border-inline-start: 0;
+  background: transparent;
+  padding-block: .25rem;
+}
+.reference-section-body .reference-formula + p { margin-top: .5rem; }
+.reference-limits li + li { border-top: 1px solid var(--rule); padding-top: .5rem; }
+@media screen and (min-width: 62rem) {
+  .reference-page .fc-lede { grid-area: intro; }
+  .reference-page .fc-caveat { grid-area: limits; margin: 0; align-self: start; }
+  .reference-page .reference-navigation { grid-area: navigation; }
+  .reference-page .fc-reading-layout { grid-area: article; }
+  .reference-page .reference-related { grid-area: related; }
+  .fc-night.reference-page {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+    column-gap: 3rem;
+    grid-template-areas: "intro limits" "navigation navigation" "article article" "related related";
+  }
+}
+.reference-process {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  list-style: decimal inside;
+  background: var(--sunk);
+  padding: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.reference-process li::marker { color: var(--focus); }
+@media (min-width: 48rem) {
+  .reference-process { flex-direction: row; align-items: center; }
+  .reference-process li { flex: 1; padding-inline: .5rem; }
+  .reference-process li + li { border-inline-start: 1px solid var(--rule-strong); }
+}
+
+.fc-reading-layout { counter-reset: chapter; }
+.fc-reading-layout .reference-section { counter-increment: chapter; }
+.fc-reading-layout .reference-section h2::before { content: counter(chapter, decimal-leading-zero) "  "; color: var(--focus); font: 600 .875rem var(--sans); white-space: pre; }
+.fc-reading-layout .reference-section-body > .fc-prose {
+  font: 1.1875rem/1.58 var(--editorial); max-width: 65ch;
+}
+
+.fc-night .reference-contents nav { grid-template-columns: minmax(0, 1fr); padding: 0; }
+.fc-night .reference-contents a { font-size: .9375rem; border-bottom: 1px solid var(--rule); text-decoration: none; }
+@media screen and (min-width: 62rem) {
+  .fc-reading-layout { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr); gap: 3rem; align-items: start; margin-top: 1.5rem; }
+  .fc-reading-layout .reference-contents { position: sticky; top: 1rem; max-height: calc(100svh - 2rem); overflow: auto; scroll-padding-block: .75rem; scrollbar-gutter: stable; margin: 0; }
+  .fc-reading-layout .reference-contents :is(a, button, summary):focus-visible { outline-offset: -2px; }
+  .fc-reading-layout .fc-method-body > section:first-child { margin-top: 0; }
+}
+
+
+.reference-rest, .reference-clocks { font-variant-numeric: tabular-nums; }
+.reference-rest figcaption, .reference-clocks figcaption { font-weight: 600; }
+.reference-rest ul, .reference-clocks dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin-block: .75rem;
+}
+.reference-rest li, .reference-clocks dl > div {
+  background: var(--sunk);
+  padding: .75rem;
+  overflow-wrap: anywhere;
+}
+.reference-rest .included {
+  background: var(--selection);
+  border-block-start: 3px solid var(--focus);
+  padding-block-start: calc(.75rem - 3px);
+}
+.reference-rest strong, .reference-clocks dd {
+  display: block;
+  font: 650 1.125rem/1.5 var(--sans);
+}
+@media (min-width: 48rem) {
+  .reference-rest ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.reference-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.reference-values > div { border: 1px solid var(--rule); background: var(--sunk); padding: .75rem; }
+.reference-values dt, .reference-values span { font: 400 .9375rem/1.5 var(--sans); color: var(--ink-2); }
+.reference-values dt { font-weight: 600; }
+.reference-values strong {
+  display: block;
+  font: 650 1.25rem/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.fc-referee-archive.fc-panel > p + p,
+.fc-referee-archive.fc-panel > .fc-stbl + .fc-caveat {
+  margin-block-start: 1rem;
+}
+
+/* Keep a run of closed chapters together while giving open sections room. */
+.reference-section:has(> details:not([open])) + .reference-section:has(> details:not([open])) {
+  margin-block-start: .75rem;
+}

@@ -62,6 +62,11 @@ describe("getTeamBranding", () => {
     );
   });
 
+  it("uses the original Charlotte and split-city Hornets names in their own seasons", () => {
+    expect(getTeamBranding("CHA", "2001-02")).toMatchObject({ abbreviation: "CHH", city: "Charlotte", name: "Hornets" });
+    expect(getTeamBranding("NOP", "2005-06")).toMatchObject({ abbreviation: "NOK", city: "New Orleans/Oklahoma City" });
+  });
+
   it("CHA in Bobcats era → Bobcats", () => {
     const b = getTeamBranding("CHA", "2010-11");
     expect(b.abbreviation).toBe("CHA");
@@ -150,7 +155,7 @@ describe("formerAbbreviations", () => {
 
   it("is empty when the code never changed, including a rebrand that kept it", () => {
     expect(formerAbbreviations("BOS")).toEqual([]);
-    expect(formerAbbreviations("CHA")).toEqual([]);
+    expect(formerAbbreviations("CHA")).toEqual(["CHH"]);
   });
 });
 

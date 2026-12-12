@@ -2764,3 +2764,25 @@ Owner는 Season Report의 처음 여섯 팀과 나머지 팀 사이에 있던 �
 - Tonight의 12월 11일 안내문은 결승 대진(San Antonio vs. Boston)을 적는다. Tonight는 여전히 정규시즌 경기만 보여 준다.
 - 옮겨진 경기(2026-12-11, 오너 승인): 리그가 IND@ATL(ESPN 401910085)과 TOR@SAS(401910088)를 12월 3일에서 12월 2일 8:00 PM ET로 당겼다. 8강 전날 연전을 피하려는 조정이다. 점수 동기화는 (날짜, 원정, 홈)으로 맞추므로 두 경기는 12월 3일 미경기로 남아 있었다. 경기 행의 날짜와 팁오프만 한 트랜잭션에서 옮겼다(행이 읽은 값과 다르면 거부). 그 뒤 점수 동기화로 종료를 쓰고, ATL·SAS·IND·TOR의 12월 2~8일 종료 경기 8개의 피로도를 다시 계산했다. 채점된 예측 2개는 건드리지 않았다. 재계산에는 `backfill_fatigue.ts --ids`를 더해 쓴다. 이름을 준 종료 경기만 다시 계산한다.
 - 이미 팁오프한 경기는 투영하지 않는다. 투영은 열린 예측을 바꾸기 때문이다. 12월 10일 IND@WAS와 TOR@MIL은 종료 뒤 `--ids`로 피로도만 다시 계산한다.
+
+## D-185 — Phase 5 reading hierarchy and schedule comparisons (2026-12-12)
+
+The owner approved the consolidated Phase 4 design. Keep ADR 0017's device-first theme, Season Strip and analytical rules and D-182's section panels. The page and panel now use distinct tones. Use Georgia for editorial headlines, Geist with tabular figures for comparisons and an indigo treatment for selection. The two per-100 captions use a full-size count with a quieter denominator. Counts are rounded separately from the percentage-point comparison.
+
+Keep a single selected matchup beside the slate, with its own game link. The league overview links to the corresponding strip. Size the shot-value header from all three model readings for the selected season. Show pooled shooting figures before seasonal detail. Count availability observations separately from the games matched for margin analysis.
+
+D-74 still governs artwork. Do not distribute the study's reference images. Undated ESPN marks are limited to the reviewed current season. For earlier seasons use the season code and name, with canonical identifiers retained for navigation. Recheck artwork at season rollover. A future season needs a new review before enabling its marks.
+
+## D-186 — Reading position and comparison labels (2026-12-12)
+
+Show the group above each home-win grid and the rounded count and sample below it. Diamonds mark the difference between rounded counts, including in grayscale. Keep the percentage-point comparison separate. Explain alternative explanations at the opening.
+
+Method articles show the current section in the contents without changing the URL on scroll. Formulas, notes and limitations use theme tokens. The Absences comparison labels the units before and after matching separately. If the active theme’s team image fails, show its season code even if the other theme’s image loaded. D-74 and D-185 still govern artwork.
+
+## D-187 — Calendar scope and matchup navigation (2026-12-13)
+
+The team calendar shows regular-season games. An empty date makes no claim about physical rest. The Cup championship counts toward the provider’s calendar total but is excluded from regular-season shots. The collector checks the season-specific championship ID and competition together before skipping it. Physical workload still includes the final.
+
+Show League section links only when their destinations are available. On narrow screens, the selected game comparison provides a keyboard route back to its schedule row. Changing a team resets its failed artwork state.
+
+Within one worker, concurrent requests for the same season and month may share a pending calendar read for up to five seconds. Discard the entry on success or failure. Keep the existing database connection limits and edge cache policy.

@@ -2,42 +2,45 @@
    Every shell class carries the fc- prefix so it cannot restyle the screens still waiting for
    their redesign (PRs 5 to 13). */
 
-/* ── Tokens: a white page, both themes designed ─────────────────────────── */
+/* ── Tokens: editorial surfaces and semantic colors ─────────────────────────── */
 :root {
   color-scheme: light;
   --sans: var(--font-geist), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --bg: #ffffff;
+  --bg: #f2f6f4;
   --surface: #ffffff;
-  --sunk: #f2f4f1;
-  --band: #e6eae5;
-  --ink: #121815;
-  --ink-2: #4a554f;
-  --rule: #dde2dc;
-  --rule-strong: #77837b;
-  --rest: #007a78;
-  --tired: #bc3a12;
-  --rest-soft: #dcefec;
+  --sunk: #e4efea;
+  --band: #d6e7df;
+  --ink: #132822;
+  --ink-2: #465951;
+  --rule: #c4d1cc;
+  --rule-strong: #61716c;
+  --rest: #006954;
+  --tired: #a33909;
+  --rest-soft: #d8eee5;
   --on-rest: #ffffff;
-  --focus: #007a78;
+  --focus: #3e478f;
+  --selection: #e5eafb;
+  --editorial: Georgia, "Times New Roman", serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0c1210;
-  --surface: #131a17;
-  --sunk: #080c0a;
-  --band: #1d2822;
-  --ink: #e4ebe4;
-  --ink-2: #9daaa2;
-  --rule: #26302b;
-  --rule-strong: #6c7a72;
-  --rest: #22b3a1;
-  --tired: #f06a3c;
-  --rest-soft: #10302c;
-  --on-rest: #0c1210;
-  --focus: #6fe0d0;
+  --bg: #0c1515;
+  --surface: #142321;
+  --sunk: #213531;
+  --band: #2b433e;
+  --ink: #eff6f2;
+  --ink-2: #b2c7c1;
+  --rule: #3c534d;
+  --rule-strong: #91a9a2;
+  --rest: #65e3bf;
+  --tired: #ffad78;
+  --rest-soft: #143e34;
+  --on-rest: #0c1515;
+  --focus: #bac5ff;
+  --selection: #2a3854;
 }
 /* Interim: the screens not yet rebuilt read the old --term-* and shadcn slots, which only had
    light values. In dark they point at the new tokens so those screens stay readable until their
@@ -50,13 +53,13 @@
   --popover: var(--surface);
   --popover-foreground: var(--ink);
   --primary: #9b97ff;
-  --primary-foreground: #0c1210;
+  --primary-foreground: #0c1515;
   --secondary: #1a221e;
   --secondary-foreground: var(--ink);
   --muted: #1a221e;
   --muted-foreground: var(--ink-2);
   --accent: #9b97ff;
-  --accent-foreground: #0c1210;
+  --accent-foreground: #0c1515;
   --destructive: #ff6b81;
   --border: var(--rule);
   --input: var(--rule-strong);
@@ -110,7 +113,7 @@ body {
 .fc-main-in { padding-top: 2rem; padding-bottom: 3rem; }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
-.fc-top { border-bottom: 1px solid var(--rule); background: var(--bg); container-type: inline-size; }
+.fc-top { border-bottom: 1px solid var(--rule); background: var(--surface); container-type: inline-size; }
 .fc-top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.75rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 .fc-brand {
   display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
@@ -121,7 +124,7 @@ body {
 :root[data-theme="dark"] .fc-mark-light { display: none; }
 :root[data-theme="dark"] .fc-mark-dark { display: inline-flex; }
 .fc-wordmark { font-family: var(--sans); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1; }
-.fc-wordmark-accent { color: var(--accent); }
+.fc-wordmark-accent { color: var(--focus); }
 
 .fc-top a, .fc-top button, .fc-top summary { -webkit-tap-highlight-color: transparent; }
 .fc-tabs { flex: 1 1 100%; min-width: 0; order: 1; }

@@ -61,7 +61,7 @@ export function HowThisWorks() {
 export function Explainer() {
   return (
     <div className="fc-howrow">
-      <p className="fc-explain">&quot;More rested&quot; means a lighter recent schedule: more days off, fewer games, less flying.</p>
+      <p className="fc-explain">&quot;More rested&quot; means a lighter recent schedule: more days off, fewer games, less travel.</p>
       <HowThisWorks />
     </div>
   )

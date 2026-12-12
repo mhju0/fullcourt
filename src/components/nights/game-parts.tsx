@@ -1,3 +1,4 @@
+import { restComparison, teamPair } from "@/lib/team-prose"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
@@ -7,6 +8,7 @@ import {
   type GameAnswer, type HistoryLine, type HistoryRate,
 } from "@/lib/night-answer"
 import { tabHref } from "@/lib/shell-nav"
+import { currentDisplaySeason } from "@/lib/nba-season"
 import { getTeamBranding, teamLogoUrl } from "@/lib/team-history"
 import type { AnalysisResponse, GameResponse, TeamInfo } from "@/types"
 
@@ -65,7 +67,7 @@ export function WhenText({ game, now }: { game: GameResponse; now: number }) {
 export function Headline({ game, answer, past }: { game: GameResponse; answer: GameAnswer; past: boolean }) {
   const { head } = answerWords(game, answer, { past })
   if (!answer.call || !answer.rested) return <>{head}</>
-  const city = teamCity(answer.rested)
+  const city = answer.tired ? teamPair(answer.rested, answer.tired)[0].lead : teamCity(answer.rested)
   return <><span className="fc-called">{city}</span>{head.slice(city.length)}</>
 }
 
@@ -110,7 +112,7 @@ export function GameCard({ game, now, analysis, dayName, target }: {
   const words = answerWords(game, answer, { past, short: true })
   const line = answer.size ? historyLine(answer, game.neutralCity, analysis) : null
   return (
-    <article className="fc-card" id={`game-${game.id}`} data-target={target ? "" : undefined}>
+    <article className="fc-card" id={`preview-${game.id}`} data-target={target ? "" : undefined}>
       <div className="fc-card-head">
         <h2>
           <Link href={gameHref(game)}>
@@ -121,7 +123,9 @@ export function GameCard({ game, now, analysis, dayName, target }: {
         <span className="fc-when"><WhenText game={game} now={now} />{game.neutralCity ? ` · ${game.neutralCity}` : ""}</span>
       </div>
       <p className="fc-answer">
-        <strong><Headline game={game} answer={answer} past={past} /></strong> {words.body}
+        <strong>{answer.rested && answer.tired && answer.size
+          ? restComparison(answer.rested, answer.tired, past ? "past" : "present", SIZE_WORDS[answer.size].toLowerCase())
+          : words.head}</strong> {words.body}
       </p>
       <Strips game={game} answer={answer} dayName={dayName} />
       {line ? (
@@ -141,11 +145,12 @@ export function GameCard({ game, now, analysis, dayName, target }: {
  */
 export function TeamLogo({ abbreviation, season }: { abbreviation: string; season: string }) {
   const hide = (event: { currentTarget: HTMLImageElement }) => { event.currentTarget.hidden = true }
-  // The season's mark: New Jersey's for the Nets before 2012. ESPN has none for several old
-  // franchises (Seattle, Vancouver); those hide and leave their slot, so the row keeps its line.
+  // ESPN serves undated marks. Keep the season code visible until that season has verified artwork.
   const mark = getTeamBranding(abbreviation, season).abbreviation
+  if (season !== "2026-27" || season !== currentDisplaySeason()) return <span className="fc-logo fc-initials" aria-hidden="true" data-code={mark} />
   return (
-    <span className="fc-logo" aria-hidden="true">
+    <span key={mark} className="fc-logo" aria-hidden="true">
+      <span className="fc-initials" data-code={mark} />
       {/* Hotlinked from ESPN as D-74 and the privacy page say; next/image would proxy them instead. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="fc-logo-l" src={teamLogoUrl(mark)} alt="" width={28} height={28} loading="lazy" decoding="async" onError={hide} />
@@ -170,7 +175,9 @@ export function TeamMark({ team, season, score, className }: { team: Pick<TeamIn
  * home team, then the answer at the right edge. Tonight's other games and Big gaps coming up both
  * draw their rows with it.
  */
-export function MatchupLine({ id, href, target, when, season, away, home, neutral, awayScore, homeScore, side, sideClass, sideProps }: {
+export function MatchupLine({ select, selected, id, href, target, when, season, away, home, neutral, awayScore, homeScore, side, sideClass, sideProps }: {
+  select?: () => void
+  selected?: boolean
   id?: string
   href: string
   target?: boolean
@@ -186,16 +193,20 @@ export function MatchupLine({ id, href, target, when, season, away, home, neutra
   sideClass?: string
   sideProps?: Record<string, string | undefined>
 }) {
-  return (
-    <Link className="fc-row fc-mrow" id={id} data-target={target ? "" : undefined} href={href}>
+  const content = (
+    <>
       {/* The spaces keep the link's name readable ("Tue, Jan 12 Denver Nuggets at ..."); the grid ignores them. */}
       <span className="fc-rwhen">{when}</span>{" "}
       <TeamMark className="fc-away" team={away} season={season} score={awayScore} />{" "}
       <span className="fc-rat">{neutral ? "vs" : "at"}</span>{" "}
       <TeamMark className="fc-home" team={home} season={season} score={homeScore} />{" "}
       <span className={`fc-side${sideClass ? ` ${sideClass}` : ""}`} {...sideProps}>{side}</span>
-    </Link>
+    </>
   )
+  const row = { className: "fc-row fc-mrow", id, "data-target": target ? "" : undefined }
+  return select
+    ? <button {...row} type="button" aria-pressed={selected} aria-controls="selected-matchup" onClick={select}>{content}</button>
+    : <Link {...row} href={href}>{content}</Link>
 }
 
 /** The row's time column: the tip, or "Final" with the scores beside the names. */
@@ -204,7 +215,7 @@ function RowWhen({ game, now }: { game: GameResponse; now: number }) {
   return <WhenText game={game} now={now} />
 }
 
-export function GameRow({ game, now, target }: { game: GameResponse; now: number; target?: boolean }) {
+export function GameRow({ game, now, target, select, selected }: { game: GameResponse; now: number; target?: boolean; select?: () => void; selected?: boolean }) {
   const answer = gameAnswer(game)
   let side: ReactNode
   if (answer.rested && answer.size) {
@@ -217,6 +228,7 @@ export function GameRow({ game, now, target }: { game: GameResponse; now: number
   return (
     <li>
       <MatchupLine
+        select={select} selected={selected}
         id={`game-${game.id}`}
         href={gameHref(game)}
         target={target}
@@ -229,7 +241,7 @@ export function GameRow({ game, now, target }: { game: GameResponse; now: number
         homeScore={final ? game.homeScore : undefined}
         side={side}
         sideClass={answer.call ? "fc-called" : undefined}
-        sideProps={calledMark(answer)}
+        sideProps={selected && select ? undefined : calledMark(answer)}
       />
     </li>
   )

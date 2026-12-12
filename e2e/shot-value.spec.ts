@@ -146,3 +146,51 @@ test("a failed load says so and can try again", async ({ page }) => {
   await page.getByRole("button", { name: "Try again" }).click()
   await expect(page.getByRole("heading", { level: 1 })).toContainText("worth the most")
 })
+
+test("replacing a comparison keeps the labelled courts in place during loading", async ({ page }) => {
+  await stub(page, history)
+  const pending = Promise.withResolvers<void>()
+  await page.route("**/api/shot-quality?season=2014-15", async (route) => {
+    await pending.promise
+    await route.fulfill({ json: { data: history["2014-15"], error: null } })
+  })
+  await open(page, "/shot-value?a=2025-26&b=2005-06", "light")
+  const courts = page.locator(".fc-sv-fig svg")
+  const boxes = () => courts.evaluateAll((items) => items.map((item) => {
+    const r = item.getBoundingClientRect()
+    return [r.x, r.y + scrollY, r.width, r.height]
+  }))
+  await expect(courts).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready)
+  const before = await boxes()
+  try {
+    await page.getByLabel("Compare with").selectOption("2014-15")
+    await expect(page.locator(".fc-sv-cmp")).toContainText("Loading 2014-15")
+    await expect(page.locator(".fc-sv-fig").last()).toContainText("2005-06")
+    expect(await boxes()).toEqual(before)
+  } finally {
+    pending.resolve()
+  }
+  await expect(page.locator(".fc-sv-fig").last()).toContainText("2014-15")
+  expect(await boxes()).toEqual(before)
+})
+
+test("a failed replacement drops the old comparison and can recover in place", async ({ page }) => {
+  await stub(page, history)
+  let unavailable = true
+  await page.route("**/api/shot-quality?season=2014-15", (route) => unavailable
+    ? route.fulfill({ status: 500, json: { data: null, error: "Season unavailable" } })
+    : route.fulfill({ json: { data: history["2014-15"], error: null } }))
+  await open(page, "/shot-value?a=2025-26&b=2005-06", "light")
+  const maps = page.locator(".fc-sv-fig")
+  await expect(maps.last()).toContainText("2005-06")
+  await page.getByLabel("Compare with").selectOption("2014-15")
+  await expect(page.locator(".fc-sv-cmp")).toContainText("2014-15 map did not load")
+  await expect(maps).toHaveCount(1)
+  await expect(maps.first()).toContainText("2025-26")
+  unavailable = false
+  await page.getByRole("button", { name: "Retry comparison" }).click()
+  await expect(maps).toHaveCount(2)
+  await expect(maps.last()).toContainText("2014-15")
+  await expect(page.locator(".fc-sv-cmp")).not.toContainText("2005-06")
+})

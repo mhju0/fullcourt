@@ -16,7 +16,7 @@ export interface TeamBranding {
 const ESPN_SLUGS: Record<string, string> = { NOP: "no", UTA: "utah" };
 
 /**
- * Every logo, current era and historical, comes from ESPN's set.
+ * ESPN serves undated logos. Only TeamLogo decides whether a season can show one.
  *
  * The NBA's own CDN publishes a light and a dark variant per team (`primary/L`,
  * `primary/D`) and we were serving the dark one — white ink — on this app's near-white
@@ -119,7 +119,7 @@ function currentBranding(
  * otherwise current branding. Optional `fallback` overrides the name on the current-era path, and
  * supplies the city only for an abbreviation with no brand entry.
  *
- * Every logo is an ESPN PNG (see `espnLogo`).
+ * The URL is not evidence that a mark belongs to this season.
  */
 export function getTeamBranding(
   currentAbbreviation: string,
@@ -173,7 +173,7 @@ export function getTeamBranding(
       return {
         abbreviation: "NOK",
         name: "Hornets",
-        city: "New Orleans/OKC",
+        city: "New Orleans/Oklahoma City",
         logoUrl: espnLogo("NOK"),
       };
     }
@@ -185,6 +185,11 @@ export function getTeamBranding(
         logoUrl: espnLogo("NOH"),
       };
     }
+  }
+
+  // The original Hornets used CHH. The schedule still resolves through CHA.
+  if (abbr === "CHA" && startYear >= 1988 && startYear <= 2001) {
+    return { abbreviation: "CHH", name: "Hornets", city: "Charlotte", logoUrl: espnLogo("CHH") };
   }
 
   // Charlotte Bobcats → Hornets (2014-15+)

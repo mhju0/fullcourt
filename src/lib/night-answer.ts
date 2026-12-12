@@ -1,3 +1,4 @@
+import { teamPair } from "@/lib/team-prose"
 import { GAP_RANGES, inGapRange, isCalledSide, type GapRangeKey } from "@/lib/rest-advantage-evidence"
 import { MEDIUM_REST_EDGE_THRESHOLD, restEdgeSize, type RestEdgeSize } from "@/lib/rest-edge"
 import type { AnalysisResponse, FatigueInfo, GameDateCount, GameResponse, RestAdvantage, TeamInfo } from "@/types"
@@ -140,24 +141,31 @@ export function matchupWords(game: Pick<GameResponse, "awayTeam" | "homeTeam" | 
 }
 
 /** The rested team's rest, as a clause after its name. */
-export function restPhrase(f: FatigueInfo, past: boolean): string {
-  if (f.daysRest === null) return past ? "was playing its first game of the season" : "is playing its first game of the season"
+export function restPhrase(f: FatigueInfo, past: boolean, grammar?: ReturnType<typeof teamPair>[number]): string {
+  const be = past ? grammar?.past ?? "was" : grammar?.be ?? "is"
+  if (f.daysRest === null) return `${be} playing ${grammar?.own ?? "its"} first game of the season`
   if (f.daysRest === 0) return past ? "had played the night before" : "played last night"
   if (f.daysRest === 1) return "had a day off"
-  return `${past ? "had" : "has had"} ${f.daysRest} days off`
+  return `${past ? "had" : (grammar?.have ?? "has") + " had"} ${f.daysRest} days off`
+}
+
+function travelPhrase(distance: number, past: boolean, grammar?: ReturnType<typeof teamPair>[number]): string {
+  const have = past ? "had" : grammar?.have ?? "has"
+  return `${have} an estimated ${miles(distance)} ${distance === 1 ? "mile" : "miles"} of travel in seven days`
 }
 
 /** Why the tired team is tired: up to three schedule facts, heaviest first. */
-export function tiredClauses(f: FatigueInfo, past: boolean): string[] {
+export function tiredClauses(f: FatigueInfo, past: boolean, grammar?: ReturnType<typeof teamPair>[number]): string[] {
+  const be = past ? grammar?.past ?? "was" : grammar?.be ?? "is"
   const out: string[] = []
   if (f.isBackToBack) out.push(past ? "had played the night before" : "played last night")
-  if (f.is4In6) out.push(past ? "was on a 4th game in 6 nights" : "is on a 4th game in 6 nights")
-  else if (f.is3In4) out.push(past ? "was on a 3rd game in 4 nights" : "is on a 3rd game in 4 nights")
-  if (f.travelDistanceMiles >= 500) out.push(`${past ? "had flown" : "flew"} ${miles(f.travelDistanceMiles)} miles ${past ? "that week" : "this week"}`)
-  if (f.altitudePenalty) out.push(past ? "was playing at altitude" : "is playing at altitude")
-  if (f.roadTripConsecutiveAway >= 4) out.push(`${past ? "was" : "is"} on a ${ordinal(f.roadTripConsecutiveAway)} straight road game`)
-  if (f.isOvertimePenalty) out.push(past ? "was coming off overtime" : "is coming off overtime")
-  if (f.hasTimeZoneDisplacement) out.push(`${past ? "was" : "is"} still adjusting after crossing 2 or more time zones`)
+  if (f.is4In6) out.push(`${be} on a 4th game in 6 nights`)
+  else if (f.is3In4) out.push(`${be} on a 3rd game in 4 nights`)
+  if (f.travelDistanceMiles >= 500) out.push(travelPhrase(f.travelDistanceMiles, past, grammar))
+  if (f.altitudePenalty) out.push(`${be} playing at altitude`)
+  if (f.roadTripConsecutiveAway >= 4) out.push(`${be} on a ${ordinal(f.roadTripConsecutiveAway)} straight road game`)
+  if (f.isOvertimePenalty) out.push(`${be} coming off overtime`)
+  if (f.hasTimeZoneDisplacement) out.push(`${be} playing at least two time zones from home`)
   return out.slice(0, 3)
 }
 
@@ -184,15 +192,16 @@ export function answerWords(game: GameResponse, answer: GameAnswer, opts: { past
   const fr = (homeRested ? game.homeFatigue : game.awayFatigue)!
   const ft = (homeRested ? game.awayFatigue : game.homeFatigue)!
   const rested = answer.rested!, tired = answer.tired!
-  const head = `${teamCity(rested)} ${past ? "was" : "is"} ${SIZE_WORDS[answer.size!].toLowerCase()}.`
-  let why = tiredClauses(ft, past)
+  const [first, second] = teamPair(rested, tired)
+  const head = `${first.lead} ${past ? first.past : first.be} ${SIZE_WORDS[answer.size!].toLowerCase()}.`
+  let why = tiredClauses(ft, past, second)
   if (opts.short) why = why.slice(0, 2)
-  if (!why.length && ft.travelDistanceMiles > 0) why = [`${past ? "had flown" : "flew"} ${miles(ft.travelDistanceMiles)} miles ${past ? "that week" : "this week"}`]
+  if (!why.length && ft.travelDistanceMiles > 0) why = [travelPhrase(ft.travelDistanceMiles, past, second)]
   const bothOpen = fr.daysRest === null && ft.daysRest === null
-  const tiredLine = why.length ? `${teamCity(tired)} ${joinWords(why)}.` : ""
+  const tiredLine = why.length ? `${second.lead} ${joinWords(why)}.` : ""
   if (bothOpen) return { head, body: `It is the first game of the season for both teams.${tiredLine ? ` ${tiredLine}` : ""}` }
   if (opts.short && tiredLine) return { head, body: tiredLine }
-  return { head, body: `${tiredLine ? `${tiredLine} ` : ""}${teamCity(rested)} ${restPhrase(fr, past)}.` }
+  return { head, body: `${tiredLine ? `${tiredLine} ` : ""}${first.lead} ${restPhrase(fr, past, first)}.` }
 }
 
 // ─── What history says ───────────────────────────────────────────

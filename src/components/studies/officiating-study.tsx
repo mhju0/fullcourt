@@ -142,6 +142,7 @@ export function OfficiatingStudy({ seasons, currentSeason, requested, game, team
   return (
     <div className="fc-night fc-study fc-officiating">
       <div className="fc-lede">
+        <p className="fc-kicker">Studies · Close-game reviews</p>
         <h1>{!season || (!requested && latest?.season !== currentSeason)
           ? "No close-game reviews are out yet this season."
           : partial

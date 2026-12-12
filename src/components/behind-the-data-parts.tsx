@@ -1,9 +1,4 @@
 import { keepTogether } from "@/components/ui/keep-together";
-import { LEAD, TRACK, TYPE, WIDTH } from "@/lib/terminal-styles";
-
-const RED_TINT = "rgba(220, 38, 38, 0.04)";
-const BLUE_TINT = "rgba(37, 99, 235, 0.045)";
-const GOLD_TINT = "rgba(161, 98, 7, 0.07)";
 
 export function Section({
   label,
@@ -32,7 +27,7 @@ export function sectionId(label: string) {
 
 export function Prose({ children }: { children: React.ReactNode }) {
   return (
-    <p style={{ maxWidth: WIDTH.prose, fontSize: TYPE.body, color: "var(--term-text)", lineHeight: LEAD.body }}>
+    <p className="fc-prose">
       {keepTogether(children)}
     </p>
   );
@@ -41,17 +36,7 @@ export function Prose({ children }: { children: React.ReactNode }) {
 /** A group heading inside a section, set as a label so it never competes with the h2. */
 export function Subhead({ children }: { children: React.ReactNode }) {
   return (
-    <h3
-      className="mono"
-      style={{
-        fontSize: TYPE.label,
-        letterSpacing: TRACK.label,
-        textTransform: "uppercase",
-        color: "var(--term-text-muted)",
-        borderTop: "1px solid var(--term-border)",
-        paddingTop: 16,
-      }}
-    >
+    <h3 className="reference-subhead">
       {children}
     </h3>
   );
@@ -80,21 +65,7 @@ export function Term({
 /** Secondary register — caveats, limits, and anything qualifying the claim above it. */
 export function Note({ children }: { children: React.ReactNode }) {
   return (
-    <p
-      style={{
-        maxWidth: WIDTH.prose,
-        fontSize: TYPE.body,
-        color: "var(--term-text-muted)",
-        lineHeight: LEAD.body,
-        // Source names such as "sportsoddshistory.com" are one long word; at 320px with
-        // enlarged text they would push the page sideways.
-        overflowWrap: "anywhere",
-        background: GOLD_TINT,
-        borderLeft: "2px solid rgba(161, 98, 7, 0.5)",
-        borderRadius: "0 var(--term-radius) var(--term-radius) 0",
-        padding: 12,
-      }}
-    >
+    <p className="reference-note">
       {keepTogether(children)}
     </p>
   );
@@ -109,17 +80,7 @@ export function Formula({ children }: { children: React.ReactNode }) {
       // of the arithmetic is unreachable from a keyboard. Eight of the nine method pages tripped
       // axe's `scrollable-region-focusable` on this one element at 390px (audit, 2026-09-01).
       tabIndex={0}
-      className="mono overflow-x-auto"
-      style={{
-        background: BLUE_TINT,
-        border: "1px solid rgba(37, 99, 235, 0.16)",
-        borderLeft: "2px solid var(--term-blue)",
-        borderRadius: "0 var(--term-radius) var(--term-radius) 0",
-        padding: "12px 16px",
-        fontSize: 12,
-        lineHeight: LEAD.body,
-        color: "var(--term-text)",
-      }}
+      className="reference-formula mono overflow-x-auto"
     >
       {children}
     </pre>
@@ -129,22 +90,10 @@ export function Formula({ children }: { children: React.ReactNode }) {
 /** Dashed list for limits — what a model cannot see, stated plainly. */
 export function LimitList({ items }: { items: readonly string[] }) {
   return (
-    <ul
-      className="flex flex-col gap-2"
-      style={{
-        maxWidth: WIDTH.prose,
-        fontSize: TYPE.body,
-        color: "var(--term-text)",
-        lineHeight: LEAD.body,
-        background: RED_TINT,
-        borderLeft: "2px solid var(--term-red)",
-        borderRadius: "0 var(--term-radius) var(--term-radius) 0",
-        padding: "12px 16px",
-      }}
-    >
+    <ul className="reference-limits flex flex-col gap-2">
       {items.map((item) => (
         <li key={item} className="flex gap-3">
-          <span className="mono" style={{ color: "var(--term-red-text)", flexShrink: 0 }}>
+          <span className="mono" style={{ color: "var(--ink-2)", flexShrink: 0 }}>
             —
           </span>
           <span>{keepTogether(item)}</span>
@@ -161,45 +110,13 @@ export function ValueGrid({
   values: readonly { label: string; value: string; sub?: string }[];
 }) {
   return (
-    <div
-      className="grid gap-px overflow-hidden"
-      style={{
-        background: "var(--term-border)",
-        border: "1px solid var(--term-border)",
-        borderRadius: "var(--term-radius)",
-        gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
-      }}
-    >
-      {values.map((v) => (
-        // The tint is layered over the surface rather than used alone: these cells sit on a
-        // 1px grid whose gaps are painted by the parent's background, and a translucent cell
-        // let that border colour through, turning the whole grid grey.
-        <div
-          key={v.label}
-          className="flex flex-col gap-1 px-3 py-3"
-          style={{ background: `linear-gradient(${BLUE_TINT}, ${BLUE_TINT}), var(--term-surface)` }}
-        >
-          <span
-            className="mono"
-            style={{ fontSize: 10, letterSpacing: TRACK.label, textTransform: "uppercase", color: "var(--term-text-muted)" }}
-          >
-            {v.label}
-          </span>
-          {/* The measured numbers are the reason these pages exist, so they carry the data
-              accent rather than sitting in the same near-black as the prose around them. */}
-          <span
-            className="mono"
-            style={{ fontSize: TYPE.emph, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "var(--term-blue-text)" }}
-          >
-            {v.value}
-          </span>
-          {v.sub && (
-            <span className="mono" style={{ fontSize: TYPE.micro, color: "var(--term-text-muted)" }}>
-              {v.sub}
-            </span>
-          )}
+    <dl className="reference-values">
+      {values.map(({ label, value, sub }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd><strong>{value}</strong>{sub && <span>{sub}</span>}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }

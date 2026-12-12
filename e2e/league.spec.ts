@@ -76,6 +76,13 @@ test.describe("one season", () => {
     // Net is signed and ordered friendliest first.
     const nets = (await page.locator("ol.fc-terrain .fc-netv").allTextContents()).map((t) => Number(t.replace("−", "-")))
     expect([...nets].sort((a, b) => b - a)).toEqual(nets)
+    await expect(page.locator('.fc-lgt th[aria-sort="ascending"] button')).toHaveAttribute("data-sort", "team")
+    const names = await page.locator(".fc-lgt tbody .fc-nm").allTextContents()
+    expect(names).toHaveLength(30)
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+    await page.locator('.fc-lgt [data-sort="team"]').click()
+    await expect(page.locator('.fc-lgt th[aria-sort="descending"] button')).toHaveAttribute("data-sort", "team")
+    await expect(page.locator(".fc-lgt tbody .fc-nm")).toHaveText([...names].reverse())
     // Clicking a team opens Team on that season.
     await terrain(page).first().click()
     await expect(page).toHaveURL(/\/teams\?team=[A-Z]{3}&season=2024-25/)
@@ -168,6 +175,8 @@ test.describe("publication", () => {
     await expect(terrain(page)).toHaveCount(30, { timeout: 60_000 })
     const held = soFar(page).getByTestId("league-awaiting")
     await expect(held).toContainText("2026-27 results are not published yet.")
+    await expect(page.locator('.fc-contents a[href="#lg"], .fc-contents a[href="#ld-h"]')).toHaveCount(0)
+    await expect(page.locator('.fc-contents a[href="#so-far"]')).toBeVisible()
     await expect(held.getByRole("link", { name: "See the 2025-26 season so far" })).toHaveAttribute("href", "/league?season=2025-26#so-far")
     await expect(page.locator("table.fc-lgt")).toHaveCount(0)
     await expect(page.locator("[data-fc-rate]")).toHaveCount(0)
@@ -190,8 +199,12 @@ test.describe("publication", () => {
     await page.goto("/league?season=2024-25")
     await expect(soFar(page).getByText("The season so far did not load")).toBeVisible({ timeout: 60_000 })
     await expect(soFar(page)).toContainText("Season report unavailable")
+    const links = page.getByRole("navigation", { name: "League sections" })
+    await expect(links.getByRole("link", { name: "Results" })).toBeVisible()
+    await expect(links.getByRole("link")).toHaveCount(1)
     fail = false
     await soFar(page).getByRole("button", { name: "Try again" }).click()
+    await expect(links.getByRole("link")).toHaveCount(3, { timeout: 60_000 })
     await expect(soFar(page).locator("[data-fc-rate]").first()).toBeVisible({ timeout: 60_000 })
   })
 })
@@ -240,6 +253,7 @@ test.describe("truths", () => {
     for (const n of await page.locator("[data-fc-rate]").evaluateAll((els) => els.map((el) => Number(el.getAttribute("data-fc-n"))))) {
       expect(n).toBeGreaterThan(0)
     }
+    await expect(page.locator("p.fc-lgnote").filter({ hasText: "Reading the columns." })).toContainText("visiting teams. Compare each rate")
     // A rate reads against any home team, never against 50.
     await expect(table.getByRole("columnheader", { name: /Rested at home/ })).toBeVisible()
     await expect(page.getByText(/any home team \(\d+ of 100\)/)).toBeVisible()
@@ -268,3 +282,26 @@ for (const theme of ["light", "dark"] as Theme[]) {
     })
   }
 }
+
+test("a linked schedule stays marked when the ranking arrives after the report", async ({ page }) => {
+  const ready = Promise.withResolvers<void>()
+  await page.route("**/api/schedule-disparity?season=2024-25", async route => {
+    await ready.promise
+    await route.continue()
+  })
+  try {
+    await page.goto("/league?season=2024-25#rank-TOR", { waitUntil: "domcontentloaded" })
+    await expect(page.locator("#ld-h")).toBeVisible({ timeout: 60_000 })
+  } finally {
+    ready.resolve()
+  }
+  const current = page.locator(".fc-terrain li[data-current]")
+  await expect(current).toHaveId("rank-TOR", { timeout: 60_000 })
+  await expect(current).toBeInViewport()
+  await expect(current).not.toHaveCSS("box-shadow", "none")
+  await expect(page.locator(".fc-balance [aria-current=location]")).toHaveAttribute("href", "#rank-TOR")
+  await page.locator('.fc-balance a[href="#rank-DAL"]').click()
+  await expect(current).toHaveId("rank-DAL")
+  await page.goBack()
+  await expect(current).toHaveId("rank-TOR")
+})
