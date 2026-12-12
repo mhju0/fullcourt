@@ -22,6 +22,12 @@ export default function PlayoffMethodPage() {
       description="How previous series length and days off relate to what happened from round 2 on.">
       <Section label="THE COMPARISON" title="Comparing previous rounds">
         <Prose>Rounds 2 and later have a previous round to measure. The reference is the home-court teams’ record across all {base.n} series in those rounds, <span data-fc-rate="" data-fc-n={base.n}>{base.pct.toFixed(1)}%</span>. First rounds and play-in games are excluded.</Prose>
+        <Prose>
+          <strong>Series length and time off can disagree.</strong> Imagine a team
+          finishing a sweep on Friday while its next opponent wins Game 7 on Thursday.
+          If they meet on Sunday, the team that played fewer games has only Saturday
+          off. Its opponent has both Friday and Saturday.
+        </Prose>
       </Section>
       <Section label="&ldquo;ISN&rsquo;T THAT JUST THE BETTER TEAM?&rdquo;" title="Accounting for team strength" disclosure>
         <Prose>

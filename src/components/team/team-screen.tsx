@@ -1,10 +1,11 @@
 "use client"
 
+import { subject as teamSubject, teamPair } from "@/lib/team-prose"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react"
 import useSWR from "swr"
 
-import { gameHref, HistoryWords, MissingValue } from "@/components/nights/game-parts"
+import { gameHref, TeamLogo, HistoryWords, MissingValue } from "@/components/nights/game-parts"
 import { HowThisWorks } from "@/components/nights/how-dialog"
 import { OverviewSvg } from "@/components/team/overview-svg"
 import { MessageCard } from "@/components/ui/message-card"
@@ -14,7 +15,7 @@ import { cupPlaceholders } from "@/lib/nba-cup"
 import { browsableSeasons, formatEasternDateKey } from "@/lib/nba-season"
 import { historyLine, of100, plural, SIZE_WORDS, teamCity } from "@/lib/night-answer"
 import { leagueHref, tabHref } from "@/lib/shell-nav"
-import { fullName } from "@/lib/team-calendar"
+import { addDays, calendarDates, fullName } from "@/lib/team-calendar"
 import { CURRENT_TEAM_ABBREVIATIONS, getTeamBranding } from "@/lib/team-history"
 import {
   calendarByDate, dayLabel, daysBetween, gameWords, isPlayed, nextGameIndex, opponentCode, recordByRest, scheduleRank,
@@ -72,8 +73,11 @@ function AllTeams({ current, season, open }: { current: string | null; season: s
       <ul className="fc-teams">
         {CURRENT_TEAM_ABBREVIATIONS.map((a) => (
           <li key={a}>
-            {/* The visible code starts the link's name (WCAG 2.5.3); the full name follows for a screen reader. */}
-            <Link href={href(a)} aria-current={a === current ? "true" : undefined}>{a}<span className="fc-vh">, {fullName(a, season)}</span></Link>
+            <Link href={href(a)} aria-current={a === current ? "true" : undefined}>
+              <span className="fc-vh">{getTeamBranding(a, season).abbreviation}, </span>
+              <TeamLogo abbreviation={a} season={season} />
+              <span>{fullName(a, season)}</span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -118,6 +122,7 @@ function SeasonStrip({ team, season, games, next, today }: {
 }) {
   const zoom = useZoomOnArrival(team.abbreviation)
   const calendar = useMemo(() => calendarByDate(games), [games])
+  const code = (g: TeamGame) => opponentCode(g, season)
   const words = (i: number) => gameWords(team, games[i], city, calendar.get(games[i].date))
   const initial = next >= 0 ? next : games.length - 1
   const [sel, setSel] = useState(initial)
@@ -205,7 +210,7 @@ function SeasonStrip({ team, season, games, next, today }: {
           <span className="fc-sline-mid" aria-hidden="true" />
           {todayShown ? (
             <span className="fc-todayline" aria-hidden="true" style={{ left: `calc(${todayDay} * var(--day) + var(--day) / 2)` }}>
-              <b>{gameToday ? "Today" : "Today, no game"}</b>
+              <b>{gameToday ? "Today" : "Today, no regular-season game"}</b>
             </span>
           ) : null}
           {games.map((g, i) => (i && dayOf(g.date) - dayOf(games[i - 1].date) === 1
@@ -223,19 +228,39 @@ function SeasonStrip({ team, season, games, next, today }: {
                 tabIndex={i === sel ? 0 : -1}
                 style={at(dayOf(g.date))}
                 // The name starts with what the button shows, in order (WCAG 2.5.3), so "click @CHI 22" works by voice.
-                aria-label={`${i === next ? "NEXT " : ""}${g.kind === "cup" ? "CUP " : ""}${opponentCode(g)} ${Number(g.date.slice(8))}. ${i === next ? "Next game. " : ""}${words(i)}`}
+                aria-label={`${i === next ? "NEXT " : ""}${g.kind === "cup" ? "CUP " : ""}${code(g)} ${Number(g.date.slice(8))}. ${i === next ? "Next game. " : ""}${words(i)}`}
                 onClick={() => select(i, false)}
                 {...(g.role === "rest" ? { "data-fc-mark": "called", "data-fc-venue": "home", "data-fc-gap": g.call ?? undefined } : {})}
               >
                 {i === next ? <span className="fc-res fc-next" aria-hidden="true">NEXT</span> : <span className="fc-res" aria-hidden="true" />}{" "}
                 <span className="fc-zone" aria-hidden="true"><Mark game={g} /><span className="fc-dot" /></span>{" "}
-                <span className="fc-opp" aria-hidden="true">{opponentCode(g)}</span>{" "}
+                <span className="fc-opp" aria-hidden="true">{code(g)}</span>{" "}
                 <span className="fc-dom" aria-hidden="true">{Number(g.date.slice(8))}</span>
               </button>
             )
           })}
         </div>
       </div>
+      <ol className="fc-window" aria-label="Ten days through the selected game">
+        {calendarDates(addDays(games[sel].date, -9), 10).map(date => {
+          const index = games.findIndex(g => g.date === date)
+          const game = games[index]
+          return (
+            <li key={date} aria-current={date === today ? "date" : undefined}>
+              {game ? (
+                <button type="button" aria-pressed={index === sel}
+                  onClick={() => { select(index, true); buttons.current[index]?.focus({ preventScroll: true }) }}>
+                  <span>{dayLabel(date, false)}</span>
+                  <TeamLogo abbreviation={game.opponent.abbreviation} season={season} />
+                  <strong>{code(game)}</strong>
+                  <span className="fc-vh"> {words(index)}</span>
+                </button>
+              ) : <span>{dayLabel(date, false)}<small aria-hidden="true">—</small><span className="fc-vh"> No regular-season game</span></span>}
+            </li>
+          )
+        })}
+      </ol>
+      <p className="fc-note">— No regular-season game.{season >= "2023-24" ? " The Cup final is excluded." : null}</p>
       <div className="fc-pick">
         <p aria-live="polite">{sel === next ? <strong>Next game. </strong> : null}{words(sel)}</p>
         <Link className="fc-textlink" href={gameHref(games[sel], { team: team.abbreviation })}>Open this game</Link>
@@ -282,6 +307,7 @@ function Cell({ cell }: { cell: RecordCell }) {
 function RecordTable({ team, games, analysis }: { team: TeamName; games: readonly TeamGame[]; analysis: AnalysisResponse | undefined }) {
   const record = recordByRest(games)
   const base = venueBaselines(analysis)
+  const subject = teamSubject(team)
   const played = games.filter(isPlayed).length
   const baseLine = (pct: number, n: number, who: string) => (
     <small data-fc-rate="" data-fc-n={n}>{who} wins {of100(pct)} of 100 <span className="fc-nb">({n.toLocaleString("en-US")} games)</span></small>
@@ -292,12 +318,12 @@ function RecordTable({ team, games, analysis }: { team: TeamName; games: readonl
   return (
     <section className="fc-panel" aria-labelledby="rec-h">
       <h2 id="rec-h">Record by rest, so far</h2>
-      {!played ? <p>{city(team)} has not played yet. The split fills in as games are played.</p> : (
+      {!played ? <p>{subject.lead} {subject.have} not played yet. The split fills in as games are played.</p> : (
         <>
-          <p>How {city(team)} has finished in its {played} games played, split by venue and by who had more rest. Home and road are read apart, each against what any team wins there.</p>
+          <p>How {subject.object} {subject.have} finished in {subject.own} {played} games played, split by venue and by who had more rest. Home and road are read apart, each against what any team wins there.</p>
           <div className="fc-tbl-wrap" tabIndex={0} role="region" aria-label="Record by rest, table">
             <table className="fc-rbr">
-              <caption className="fc-vh">{city(team)}&apos;s games played, by venue and rest</caption>
+              <caption className="fc-vh">{teamSubject(team).possessive} games played, by venue and rest</caption>
               <thead>
                 <tr>
                   <th scope="col">Who had more rest</th>
@@ -332,8 +358,8 @@ function ScheduleRankSection({ team, season }: { team: TeamName; season: string 
   let line: ReactNode
   if (error) line = "The schedule ranking did not load."
   else if (!data) line = "Loading the ranking."
-  else if (!rank) line = <MissingValue>{city(team)}&apos;s schedule is not measured yet.</MissingValue>
-  else line = `${city(team)}'s schedule ranks ${ordinal(rank.rank)} friendliest of ${rank.of}: ${plural(rank.favorable, "game", "games")} as the more rested team and ${rank.unfavorable} as the more tired one.${data.provisional ? " The season is still being played, so this can move." : ""}`
+  else if (!rank) line = <MissingValue>{teamSubject(team).possessive} schedule is not measured yet.</MissingValue>
+  else line = `${teamSubject(team).possessive} schedule ranks ${ordinal(rank.rank)} friendliest of ${rank.of}: ${plural(rank.favorable, "game", "games")} as the more rested team and ${rank.unfavorable} as the more tired one.${data.provisional ? " The season is still being played, so this can move." : ""}`
   return (
     <section className="fc-panel" aria-labelledby="edge-h">
       <h2 id="edge-h">Schedule rank</h2>
@@ -351,19 +377,20 @@ function ordinal(n: number): string {
 // ─── The screen ──────────────────────────────────────────────────
 
 function headline(team: TeamName, next: TeamGame | null, today: string, season: string): { h1: ReactNode; called: boolean } {
-  if (!next) return { h1: `${city(team)}'s ${season} season is complete.`, called: false }
+  if (!next) return { h1: `${teamSubject(team).possessive} ${season} season is complete.`, called: false }
   const when = next.date === today ? "tonight" : `on ${dayLabel(next.date)}`
-  const where = next.neutralCity ? `plays ${city(next.opponent)} in ${next.neutralCity}` : `${next.isHome ? "hosts" : "visits"} ${city(next.opponent)}`
+  const [subject, other] = teamPair(team, next.opponent)
+  const where = next.neutralCity ? `${subject.verb("play")} ${other.object} in ${next.neutralCity}` : `${subject.verb(next.isHome ? "host" : "visit")} ${other.object}`
   let gap: ReactNode
   if (next.kind === "cup") gap = "Rest gap coming once the Cup schedule is set."
   else if (next.kind === "missing") gap = <MissingValue>Not measured for this game.</MissingValue>
   else if (next.sign === 0 || !next.size) gap = "It looks about even."
   else {
-    const who = next.sign === 1 ? city(team) : city(next.opponent)
+    const who = next.sign === 1 ? subject : other
     const words = `${SIZE_WORDS[next.size].toLowerCase()}.`
-    gap = next.call ? <><span className="fc-called">{who}</span> is {words}</> : `${who} is ${words}`
+    gap = next.call ? <><span className="fc-called">{who.lead}</span> {who.be} {words}</> : `${who.lead} ${who.be} ${words}`
   }
-  return { h1: <>{city(team)} {where} {when}. {gap}</>, called: Boolean(next.call) }
+  return { h1: <>{subject.lead} {where} {when}. {gap}</>, called: Boolean(next.call) }
 }
 
 /** Arrived from a 10-day strip's team link: the season strip grows out of it once. */
@@ -420,7 +447,7 @@ export function TeamScreen() {
   if (schedule.error && !schedule.data) {
     body = (
       <>
-        <div className="fc-lede"><h1>We couldn&apos;t load {city(team)}&apos;s season.</h1></div>
+        <div className="fc-lede"><h1>We couldn&apos;t load {teamSubject(team).possessive} season.</h1></div>
         <div style={{ marginTop: "1rem" }}>
           <MessageCard tone="error" title="The season did not load" body={errMsg(schedule.error)}
             action={<button className="fc-btn" type="button" onClick={() => void schedule.mutate()}>Try again</button>} />
@@ -431,7 +458,7 @@ export function TeamScreen() {
   } else if (!schedule.data) {
     body = (
       <>
-        <div className="fc-lede" aria-busy="true"><h1>Loading {city(team)}&apos;s season</h1><p className="fc-sub">Every game, with who had more rest.</p></div>
+        <div className="fc-lede" aria-busy="true"><h1>Loading {teamSubject(team).possessive} season</h1><p className="fc-sub">Every game, with who had more rest.</p></div>
         <div className="fc-skel fc-skel-strip" aria-hidden="true" />
         {pickers}
       </>
@@ -453,9 +480,13 @@ export function TeamScreen() {
     const answer = next && next.size ? historyLine(next, next.neutralCity, analysis) : null
     body = (
       <>
-        <div className="fc-lede"><h1>{h1}</h1></div>
+        <div className="fc-lede">
+          <p className="fc-kicker">Teams · {season}</p>
+          <div className="fc-finding"><strong>{games.filter(isPlayed).length} / {games.length}</strong> games played</div>
+          <h1>{h1}</h1>
+        </div>
         <div className="fc-metarow">
-          <span>{team.city} {team.name}{next ? `, ${dayLabel(next.date)}${next.tipOffEt ? `, ${next.tipOffEt.replace(/ (AM|PM) ET$/, " $1 ET")}` : ""}` : `, ${season}`}</span>
+          <span className="fc-club"><TeamLogo abbreviation={abbr} season={season} />{team.city} {team.name}{next ? `, ${dayLabel(next.date)}${next.tipOffEt ? `, ${next.tipOffEt.replace(/ (AM|PM) ET$/, " $1 ET")}` : ""}` : `, ${season}`}</span>
           {next?.projectedFatigue && next.sign !== null ? <span className="fc-tag">Projected from the schedule</span> : null}
           <HowThisWorks />
         </div>

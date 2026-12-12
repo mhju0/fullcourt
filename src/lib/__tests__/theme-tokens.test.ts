@@ -36,17 +36,18 @@ const light = resolved(light0);
 const dark = resolved(block(':root[data-theme="dark"]'));
 
 const ADR_0017: Record<string, [string, string]> = {
-  "--bg": ["#ffffff", "#0c1210"],
-  "--surface": ["#ffffff", "#131a17"],
-  "--sunk": ["#f2f4f1", "#080c0a"],
-  "--ink": ["#121815", "#e4ebe4"],
-  "--ink-2": ["#4a554f", "#9daaa2"],
-  "--rule": ["#dde2dc", "#26302b"],
-  "--rule-strong": ["#77837b", "#6c7a72"],
-  "--rest": ["#007a78", "#22b3a1"],
-  "--tired": ["#bc3a12", "#f06a3c"],
-  "--rest-soft": ["#dcefec", "#10302c"],
-  "--focus": ["#007a78", "#6fe0d0"],
+  "--selection": ["#e5eafb", "#2a3854"],
+  "--bg": ["#f2f6f4", "#0c1515"],
+  "--surface": ["#ffffff", "#142321"],
+  "--sunk": ["#e4efea", "#213531"],
+  "--ink": ["#132822", "#eff6f2"],
+  "--ink-2": ["#465951", "#b2c7c1"],
+  "--rule": ["#c4d1cc", "#3c534d"],
+  "--rule-strong": ["#61716c", "#91a9a2"],
+  "--rest": ["#006954", "#65e3bf"],
+  "--tired": ["#a33909", "#ffad78"],
+  "--rest-soft": ["#d8eee5", "#143e34"],
+  "--focus": ["#3e478f", "#bac5ff"],
 };
 
 function luminance(hex: string): number {

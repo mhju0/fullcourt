@@ -1,10 +1,11 @@
 "use client"
 
+import { subject } from "@/lib/team-prose"
 import Link from "next/link"
-import { useMemo, useRef, type ReactNode } from "react"
+import { useMemo, useRef, useSyncExternalStore, type ReactNode } from "react"
 import useSWR from "swr"
 
-import { MissingValue, OfBars } from "@/components/nights/game-parts"
+import { MissingValue, OfBars, TeamLogo } from "@/components/nights/game-parts"
 import { HowThisWorks } from "@/components/nights/how-dialog"
 import { Tri } from "@/components/nights/strip"
 import { OverviewSvg } from "@/components/team/overview-svg"
@@ -97,6 +98,8 @@ function Headline({ ranking, season, current }: { ranking: LeagueRanking; season
   const counts = (r: RankedTeam) => `${city(r.team.abbreviation, season)}: ${plural(r.team.favorableGames ?? 0, "game", "games")} more rested, ${r.team.unfavorableGames ?? 0} more tired.`
   return (
     <div className="fc-lede">
+      <p className="fc-kicker">League · {season}</p>
+      <div className="fc-finding"><strong>{signedNumber(top[0].value!)}</strong> net games with more rest</div>
       <h1>The friendliest schedule {when}: {names(top, season)}{tied(top)}. The toughest: {names(bottom, season)}{tied(bottom)}.</h1>
       <p className="fc-sub">{top.length === 1 ? counts(top[0]) : null}{top.length === 1 && bottom.length === 1 ? " " : null}{bottom.length === 1 ? counts(bottom[0]) : null}</p>
     </div>
@@ -105,10 +108,19 @@ function Headline({ ranking, season, current }: { ranking: LeagueRanking; season
 
 // ─── All 30 schedules ────────────────────────────────────────────
 
-function ScheduleMap({ data, ranking, season }: { data: ScheduleDisparityResponse; ranking: LeagueRanking; season: string }) {
+// Native :target can miss a row that arrives after the initial fragment navigation.
+function watchRank(onChange: () => void) {
+  window.addEventListener("hashchange", onChange)
+  return () => window.removeEventListener("hashchange", onChange)
+}
+
+function ScheduleMap({ data, ranking, season, hasReport }: { data: ScheduleDisparityResponse; ranking: LeagueRanking; season: string; hasReport: boolean }) {
+  const fragment = useSyncExternalStore(watchRank, () => window.location.hash, () => "")
+  useHashTarget(fragment.startsWith("#rank-"), season)
   const zoom = (abbreviation: string) => () => { try { sessionStorage.setItem(ZOOM_KEY, abbreviation) } catch { /* storage off */ } }
   const games = ranking.unit === "games"
   const { league } = data
+  const extent = Math.max(1, ...ranking.rows.map(row => Math.abs(row.value ?? 0)))
   const unsettled = data.provisional || league.projectedGames > 0 || (data.missingFixtureGames ?? 0) > 0
   return (
     <section className="fc-panel" aria-labelledby="map-h">
@@ -117,23 +129,43 @@ function ScheduleMap({ data, ranking, season }: { data: ScheduleDisparityRespons
         Each row is one team&apos;s season, game by game. Marks above the line: more rest than the opponent. Below: less.
         Teal and orange only for the rested team at home with a gap of 3 or more, and its visitor.
       </p>
+      <nav className="fc-contents" aria-label="League sections">
+        {hasReport ? <>
+          <a href="#lg">Travel and time zones</a>
+          <a href="#ld-h">League load</a>
+        </> : null}
+        <a href="#so-far">Results</a>
+      </nav>
+      <p className="fc-balance-note">Net {ranking.unit} above or below zero. Select a team to find its season strip.</p>
+      <div className="fc-balance" aria-label="Schedule ranking" role="group">
+        {ranking.rows.map(({ team, value }) => {
+          const code = getTeamBranding(team.abbreviation, season).abbreviation
+          return <a key={team.teamId} href={`#rank-${code}`} aria-current={fragment === `#rank-${code}` ? "location" : undefined}>
+            <span>{value === null ? "—" : signedNumber(value)}</span>
+            <i aria-hidden="true"><b style={{ height: `${50 * Math.abs(value ?? 0) / extent}%`, bottom: value && value < 0 ? "auto" : "50%", top: value && value < 0 ? "50%" : "auto" }} /></i>
+            <span>{code}</span>
+            <span className="fc-vh">, {fullName(team.abbreviation, season)}, {value === null ? "not measured" : "net " + ranking.unit}</span>
+          </a>
+        })}
+      </div>
       <div className="fc-terrain-head" aria-hidden="true"><span /><span>Team</span><span>Opening night to the last game</span><span>Net</span></div>
       <ol className="fc-terrain">
         {ranking.rows.map((r) => {
           const t = r.team
+          const rowId = `rank-${getTeamBranding(t.abbreviation, season).abbreviation}`
           const unit = games ? `games more rested, ${t.unfavorableGames} more tired, net` : "net rest days"
           return (
-            <li key={t.teamId}>
+            <li key={t.teamId} id={rowId} data-current={fragment === `#${rowId}` || undefined}>
               <Link href={teamHref(t.abbreviation, season)} onClick={zoom(t.abbreviation)}>
                 <span className="fc-rk">{r.rank ?? ""}</span>
-                <span className="fc-ab">{t.abbreviation}</span>
+                <span className="fc-ab"><TeamLogo abbreviation={t.abbreviation} season={season} />{getTeamBranding(t.abbreviation, season).abbreviation}</span>
                 <span className="fc-vh">
                   , {fullName(t.abbreviation, season)}.{" "}
                   {r.value === null ? "Not measured yet." : games ? `${r.rank === 1 ? "Friendliest" : ordinal(r.rank!)}: ${t.favorableGames} ${unit}` : `${ordinal(r.rank!)}: ${unit}`}
                 </span>
                 {t.strip ? <OverviewSvg marks={decodeStrip(t.strip)} next={t.stripNext} /> : <svg viewBox="0 0 328 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line className="t-mid" x1="0" y1="16" x2="328" y2="16" /></svg>}
                 <span className="fc-netv">{r.value === null ? <MissingValue><span className="fc-vh">Not measured</span></MissingValue> : signedNumber(r.value)}</span>
-                <span className="fc-vh">. Open {city(t.abbreviation, season)}&apos;s season.</span>
+                <span className="fc-vh">. View season for {city(t.abbreviation, season)}.</span>
               </Link>
             </li>
           )
@@ -197,7 +229,7 @@ const SORT_OPTIONS = SORT_COLUMNS.flatMap((c) => c.key === "team"
 function RateCell({ x, base }: { x: { games: number; wins: number }; base: number | null }) {
   const pct = rateOf(x)
   if (pct === null) {
-    return <><span className="fc-v fc-few">Too few to read</span><span className="fc-s">{x.games ? `${x.wins} of ${x.games}` : "No games"}</span></>
+    return <><span className="sr-only">Too few games for a rate. </span><span className="fc-v fc-few">{x.games ? `${x.wins} of ${x.games}` : "No games"}</span></>
   }
   return (
     <span data-fc-rate="" data-fc-n={x.games}>
@@ -249,9 +281,10 @@ function WorkloadTable({ rows, season, selected, sort, onSort, linkFor, base }: 
           {SORT_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </div>
-      {sort.key === "rah" || sort.key === "tor" ? (
-        <p className="fc-smallnote" role="note">Small samples swing widely, so a team with fewer than {MIN_RATE_GAMES} games shows its count and &quot;too few to read&quot; instead of a rate. Those teams sort to the bottom.</p>
-      ) : null}
+      <p className="fc-smallnote" role="note">
+        Below {MIN_RATE_GAMES} games, the record shows wins and games only. Larger samples also show wins per 100.
+        {sort.key === "rah" || sort.key === "tor" ? " Teams without a rate sort to the bottom." : null}
+      </p>
       <div className="fc-lgt-wrap">
         <table className="fc-lgt">
           <caption className="fc-vh">Every team, {season}. Sorted by {label}, {order}.</caption>
@@ -271,7 +304,7 @@ function WorkloadTable({ rows, season, selected, sort, onSort, linkFor, base }: 
               <tr key={r.abbreviation} className={r.abbreviation === selected ? "fc-sel" : undefined}>
                 <th scope="row" className="fc-l">
                   <Link href={linkFor(r.abbreviation)} aria-current={r.abbreviation === selected ? "true" : undefined} scroll={false}>
-                    <span className="fc-ab">{r.abbreviation}</span><span className="fc-nm">{r.name}</span>
+                    <span className="fc-ab">{getTeamBranding(r.abbreviation, season).abbreviation}</span><span className="fc-nm">{fullName(r.abbreviation, season)}</span>
                   </Link>
                 </th>
                 {cols.map((c) => <td key={c.key}><Cell col={c.key} row={r} base={base} /></td>)}
@@ -285,7 +318,7 @@ function WorkloadTable({ rows, season, selected, sort, onSort, linkFor, base }: 
         {sorted.map((r) => (
           <li key={r.abbreviation}>
             <Link href={linkFor(r.abbreviation)} aria-current={r.abbreviation === selected ? "true" : undefined} scroll={false}>
-              <span className="fc-ab">{r.abbreviation}</span><span className="fc-nm">{r.name}</span>
+              <span className="fc-ab">{getTeamBranding(r.abbreviation, season).abbreviation}</span><span className="fc-nm">{fullName(r.abbreviation, season)}</span>
               <span className="fc-val"><Cell col={shown.key} row={r} base={base} /></span>
             </Link>
           </li>
@@ -313,17 +346,18 @@ function IntervalBar({ x, base, label, visitor }: { x: { games: number; wins: nu
 }
 
 function Detail({ row, season, base, closeHref, basis }: { row: WorkloadRow; season: string; base: Bases; closeHref: string; basis: SeasonReportResponse["basis"] }) {
+  const team = subject(getTeamBranding(row.abbreviation, season))
   const nm = city(row.abbreviation, season)
   const pct = (x: { games: number; wins: number }) => of100((x.wins / x.games) * 100)
   const so = basis === "schedule" ? "on the published schedule" : "so far"
   const lead = row.worth === null
-    ? `${nm}'s schedule is not measured yet, so travel, time zones and worth show "—".`
-    : `${nm} has ${num(row.miles ?? 0)} estimated miles of travel ${so}, ${plural(row.timeZones ?? 0, "road game", "road games")} across 2 or more time zones, and rest edges that add up to ${signedNumber(row.worth, 2)} wins.`
+    ? `${team.possessive} schedule is not measured yet, so travel, time zones and worth show "—".`
+    : `${team.lead} ${team.have} ${num(row.miles ?? 0)} estimated miles of travel ${so}, ${plural(row.timeZones ?? 0, "road game", "road games")} across 2 or more time zones, and rest edges that add up to ${signedNumber(row.worth, 2)} wins.`
   const record = (x: { games: number; wins: number }, as: string, basePct: number | undefined, who: "home" | "visiting", any: string) => {
     if (x.games < MIN_RATE_GAMES) {
-      return `As ${as}, ${nm} has played ${plural(x.games, "game", "games")}${x.games ? ` and won ${x.wins}` : ""}. That is too few to read a rate.`
+      return `As ${as}, ${team.object} ${team.have} played ${plural(x.games, "game", "games")}${x.games ? ` and won ${x.wins}` : ""}. That is too few to read a rate.`
     }
-    const line = `As ${as}, ${nm} has won ${x.wins} of ${x.games} (${pct(x)} of 100).`
+    const line = `As ${as}, ${team.object} ${team.have} won ${x.wins} of ${x.games} (${pct(x)} of 100).`
     if (basePct === undefined) return line
     return `${line} ${any} ${of100(basePct)} of 100. ${verdict(x, basePct, who)}.`
   }
@@ -365,7 +399,7 @@ function Detail({ row, season, base, closeHref, basis }: { row: WorkloadRow; sea
       ) : null}
       <p className="fc-note" style={{ marginTop: "0.75rem" }}>These games came against different opponents and venues, so they do not isolate rest.</p>
       <p className="fc-lgd-links">
-        <Link className="fc-btn" href={teamHref(row.abbreviation, season)}>Open {nm}&apos;s season</Link>
+        <Link className="fc-btn" href={teamHref(row.abbreviation, season)}>View season for {nm}</Link>
         <Link className="fc-btn fc-btn-quiet" href={closeHref} scroll={false}>Close details</Link>
       </p>
     </article>
@@ -400,7 +434,7 @@ function Workload({ report, season, base }: { report: SeasonReportResponse; seas
     <section className="fc-panel" aria-labelledby="lg-h" id="lg">
       <h2 id="lg-h">Travel, time zones and schedule worth, team by team</h2>
       <p>
-        Each row is one team: estimated miles flown, road games played across 2 or more time zones, and what its rest edges were worth in wins.
+        Each row is one team: estimated travel in miles, road games played across 2 or more time zones, and what its rest edges were worth in wins.
         The last two columns are the team&apos;s record as the more rested home team and as the tired visitor, each read against what any home team or visitor wins.
       </p>
       <p className="fc-note" style={{ marginTop: "0.5rem" }}>
@@ -413,9 +447,9 @@ function Workload({ report, season, base }: { report: SeasonReportResponse; seas
           linkFor={(a) => query({ team: a === selected ? null : a }, a === selected ? "lg-h" : "detail")} />
       </div>
       <p className="fc-note fc-lgnote">
-        <b>Reading the columns.</b> Travel is estimated from arena locations. Time zones counts road games played after crossing 2 or more time zones, a schedule measure, not a medical finding.
-        Worth turns each game&apos;s rest edge into wins using what history shows: rested and tired home teams differ by {REST_SPAN_PP.toFixed(1)} points of win rate, and home teams beat visitors by {HOME_COURT_SPAN_PP.toFixed(1)} points, so the rest difference is about {REST_SHARE_PERCENT}% as big as playing at home.
-        A rate needs at least {MIN_RATE_GAMES} games. Until then the cell shows the count{homeBase !== null ? `, and after that the rate is read against what any home team (${homeBase} of 100) or any visitor (${roadBase} of 100) wins` : ""}. &quot;—&quot; means not measured.
+        <b>Reading the columns.</b> Travel is estimated from arena locations. The time zone column counts road games after crossing at least two time zones. It measures the schedule, not a medical effect.
+        Worth estimates wins from historical win rates. The gap between rested and tired home teams was {REST_SPAN_PP.toFixed(1)} percentage points, about {REST_SHARE_PERCENT}% of the {HOME_COURT_SPAN_PP.toFixed(1)}-point gap between home and visiting teams.
+        {homeBase !== null ? ` Compare each rate with any home team (${homeBase} of 100) or any visitor (${roadBase} of 100).` : null} &quot;—&quot; means not measured.
       </p>
       <p className="fc-note fc-lgnote">This describes schedule differences. It does not predict results.</p>
       {row ? <Detail row={row} season={season} base={base} basis={report.basis} closeHref={query({ team: null }, "lg-h")} /> : (
@@ -659,7 +693,7 @@ export function LeagueScreen() {
       ) : null}
       {notes}
       {picker}
-      {!waiting && rankable && ranking && disparity.data ? <ScheduleMap data={disparity.data} ranking={ranking} season={season} /> : null}
+      {!waiting && rankable && ranking && disparity.data ? <ScheduleMap data={disparity.data} ranking={ranking} season={season} hasReport={Boolean(report)} /> : null}
       {!waiting && !rankable ? <NotRankable season={season} /> : null}
       {!waiting && report ? <Workload report={report} season={season} base={base} /> : null}
       {!waiting && report ? <CrowdedDays report={report} season={season} /> : null}

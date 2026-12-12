@@ -27,8 +27,8 @@ const num = (n: number) => n.toLocaleString("en-US")
 const MODELS: MapModel[] = ["zone", "location", "diff"]
 const shortDate = (key: string) => new Date(`${key}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" })
 
-function useSeason(season: string | null, enabled = true) {
-  return useSWR<ShotQualityResponse>(enabled ? `/api/shot-quality${season ? `?season=${season}` : ""}` : null, apiFetcher, { revalidateOnFocus: false })
+function useSeason(season: string | null, enabled = true, keepPreviousData = false) {
+  return useSWR<ShotQualityResponse>(enabled ? `/api/shot-quality${season ? `?season=${season}` : ""}` : null, apiFetcher, { revalidateOnFocus: false, keepPreviousData })
 }
 
 const unitNote = (s: SeasonMap, model: MapModel) => !s.hasZone ? "Labels name the zones. There are no model values to show for this season."
@@ -94,10 +94,10 @@ function Legend({ d, model, anyModel, anyAttemptsOnly, anyOutline }: { d: Scales
   return (
     <div className="fc-lg">
       <p className="fc-lg-cap">Expected points a shot: what a league-average shooter would score from that spot. It is twice the expected eFG% in the table.</p>
-      <div className="fc-lg-bar seq" role="img" aria-label={`Color scale from ${points(d.lo, 2)} points a shot, low value, to ${points(d.hi, 2)} points a shot, high value${avg === null ? "" : `. Tick at ${points(avg, 2)}, the average over all mapped shots`}`}>
+      <div className="fc-lg-bar seq" role="img" aria-label={`Color scale from ${points(d.lo, 2)} points a shot or less, to ${points(d.hi, 2)} points a shot or more${avg === null ? "" : `. Tick at ${points(avg, 2)}, the average over all mapped shots`}`}>
         {at === null ? null : <i className="fc-lg-tick" style={{ left: `${at.toFixed(1)}%` }} />}
       </div>
-      <div className="fc-lg-ends"><span>{points(d.lo, 2)}<br /><small>low value</small></span><span>{points(d.hi, 2)}<br /><small>high value</small></span></div>
+      <div className="fc-lg-ends"><span>{points(d.lo, 2)}<br /><small>or less</small></span><span>{points(d.hi, 2)}<br /><small>or more</small></span></div>
       {avg === null ? null : <p className="fc-lg-size"><span className="tk" />Tick: {points(avg, 2)}, the average over all mapped shots</p>}
       {size}{grey}{out}
     </div>
@@ -151,13 +151,16 @@ export function ShotValueScreen() {
   const q = readQuery(params, seasons)
   const A = useSeason(q.a)
   const latest = A.data?.latestPublishedSeason ?? null
-  const B = useSeason(q.b, q.b !== null)
+  // Keep the last labelled comparison in place while its replacement is in flight.
+  const B = useSeason(q.b, q.b !== null, true)
   const [show, setShow] = useState<"a" | "b">("a")
   const [zone, setZone] = useState<ZoneKey | null>(null)
 
   const aLabel = A.data?.season ?? q.a
   const a = useMemo(() => (A.data ? seasonMap(A.data.season, A.data.cells, latest) : null), [A.data, latest])
-  const b = useMemo(() => (q.b && B.data ? seasonMap(B.data.season, B.data.cells, latest) : null), [q.b, B.data, latest])
+  const comparison = q.b && B.data && (B.data.season === q.b || (B.isLoading && !B.error && B.data.season !== aLabel))
+    ? B.data : null
+  const b = useMemo(() => comparison ? seasonMap(comparison.season, comparison.cells, latest) : null, [comparison, latest])
   const shown = useMemo(() => [a, b].filter((s): s is SeasonMap => s !== null), [a, b])
   const d = useMemo(() => scales(shown), [shown])
 
@@ -186,18 +189,21 @@ export function ShotValueScreen() {
     )
   }
 
-  const [h1, sub] = headline(a, q.model, latest)
+  const readings = (["zone", "location", "diff"] as const).map(key => ({
+    key, copy: headline(a, key, latest),
+  }))
   const model = q.model
-  const cmp = b !== null || (q.b !== null && B.isLoading)
+  const cmp = q.b !== null
+  const visibleSide = b ? show : "a"
   const anyModel = shown.some((s) => s.hasZone && (model !== "diff" || s.status === "full") && (model !== "location" || s.hasLoc))
   const anyAttemptsOnly = shown.some((s) => s.cells.length > 0 && !s.hasZone)
   const anyOutline = model === "location" && shown.some((s) => s.status === "partial")
   const intro = !shown.some((s) => s.cells.length) ? "There is no map to draw for the season you picked."
-    : `Each square is one foot across, with the basket near the bottom; a bigger square means more shots from that spot.${
+    : `${
       !shown.some((s) => s.hasZone) ? " There are no model values for this season, so the squares are grey."
         : model === "zone" ? " Color is the zone average: every square in a zone gets that zone's one value."
           : model === "location" ? " Color is the location model's estimate for that exact spot, so squares inside one zone can differ."
-            : " Color shows where the two models disagree: pink where the location model rates a spot higher, blue where it rates it lower, pale where they agree."}${b ? " Both seasons use the same color scale, so the same shade means the same value in each." : ""}`
+            : " Color shows where the two models disagree: pink where the location model rates a spot higher, blue where it rates it lower, pale where they agree."}${b ? " Both seasons use the same color scale, so the same shade represents the same range in each." : ""}`
   const zoneLine = (s: SeasonMap, k: ZoneKey) => {
     const x = s.zones[k]
     return `${s.label}: ${num(x.fga)} attempts. ${s.hasZone && x.zone !== null ? `Zone average ${pct(x.zone)}.` : "No model estimate yet."}${s.hasLoc && x.loc !== null && x.diff !== null ? ` Location model ${pct(x.loc)}, a difference of ${pp(x.diff)}.` : s.hasZone ? " Location model: no estimate." : ""}`
@@ -219,8 +225,15 @@ export function ShotValueScreen() {
   return (
     <div className="fc-night fc-shotvalue">
       <div className="fc-lede">
-        <h1>{h1}</h1>
-        <p className="fc-sub">{sub}</p>
+        <p className="fc-kicker">Shot value · {a.label}</p>
+        <div className="fc-model-headings">
+          {readings.map(({ key, copy }) => (
+            <div key={key} aria-hidden={key !== model}>
+              {key === model ? <h1>{copy[0]}</h1> : <div className="fc-head-measure">{copy[0]}</div>}
+              <p className="fc-sub">{copy[1]}</p>
+            </div>
+          ))}
+        </div>
       </div>
       {q.note ? <p className="fc-callout" role="status">{q.note}</p> : null}
 
@@ -251,20 +264,30 @@ export function ShotValueScreen() {
 
       <section className="fc-panel" aria-labelledby="sv-h">
         <h2 id="sv-h">The floor, square by square</h2>
-        <p>{intro}</p>
-        {b ? <p className="fc-sv-cmp">{compareLine(a, b)}</p> : null}
-        {cmp && b ? (
+        <p>Each square covers one square foot. Larger squares mean more shots. The basket is at the bottom.</p>
+        {cmp && <div className="fc-sv-cmp" role="status">
+          {b && b.label !== q.b && <span>Loading {q.b}. The maps still compare {a.label} with {b.label}.</span>}
+          {b ? <span aria-hidden={b.label !== q.b}>{compareLine(a, b)}</span>
+            : B.error ? <span>The {q.b} map did not load. {errMsg(B.error)}{" "}
+              <button type="button" className="fc-textlink" disabled={B.isValidating} onClick={() => B.mutate()}>
+                {B.isValidating ? "Trying again" : "Retry comparison"}
+              </button>
+            </span>
+            : <span>Loading the {q.b} comparison.</span>}
+        </div>}
+        {cmp ? (
           <div className="fc-sv-seg fc-cmp-toggle" role="group" aria-label="Which season to show">
-            <button type="button" aria-pressed={show === "a"} onClick={() => setShow("a")}>A · {a.label}</button>
-            <button type="button" aria-pressed={show === "b"} onClick={() => setShow("b")}>B · {b.label}</button>
+            <button type="button" aria-pressed={visibleSide === "a"} onClick={() => setShow("a")}>A · {a.label}</button>
+            <button type="button" aria-pressed={visibleSide === "b"} disabled={!b} onClick={() => setShow("b")}>B · {b?.label ?? q.b}</button>
           </div>
         ) : null}
-        <div className={`fc-sv-main ${b ? "compare" : "single"}`}>
-          <div className="fc-sv-figs" data-show={show}>
+        <div className={`fc-sv-main ${cmp ? "compare" : "single"}`}>
+          <div className="fc-sv-figs" data-show={visibleSide}>
             {fig(a, "a")}
-            {b ? fig(b, "b") : q.b && B.error ? <p className="fc-sv-flag" role="status">The {q.b} map did not load. {errMsg(B.error)}</p> : null}
+            {b ? fig(b, "b") : null}
           </div>
           <div className="fc-sv-aside">
+            <p className="fc-note">{intro}</p>
             {shown.some((s) => s.cells.length) ? <Legend d={d} model={model} anyModel={anyModel} anyAttemptsOnly={anyAttemptsOnly} anyOutline={anyOutline} /> : null}
             {shown.some((s) => s.cells.length) ? (
               <>

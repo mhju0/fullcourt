@@ -1,5 +1,6 @@
 "use client"
 
+import { signedNumber } from "@/lib/signed-number"
 import Link from "next/link"
 import { Fragment, type ReactNode } from "react"
 import useSWR from "swr"
@@ -34,7 +35,7 @@ function Dots({ wins, extraFrom, label }: { wins: number; extraFrom: number | nu
         const cy = 5 + Math.floor(i / 10) * 10
         if (i >= wins) return <circle key={i} className="fc-d-loss" cx={cx} cy={cy} r={3.3} />
         if (extraFrom !== null && i >= extraFrom) {
-          return <g key={i}><circle className="fc-d-extra-ring" cx={cx} cy={cy} r={4.7} /><circle className="fc-d-extra" cx={cx} cy={cy} r={3.6} /></g>
+          return <path key={i} className="fc-d-extra" d={`M${cx} ${cy - 4.6}l4.6 4.6-4.6 4.6-4.6-4.6Z`} />
         }
         return <circle key={i} className="fc-d-win" cx={cx} cy={cy} r={3.6} />
       })}
@@ -49,26 +50,28 @@ function DotFigureView({ fig }: { fig: DotFigure }) {
     <>
       <div className="fc-dotfig">
         <figure className="fc-dotcol">
+          <strong>All home teams</strong>
           <Dots wins={fig.base} extraFrom={null} label={`Any home team: ${fig.base} wins in 100 games, shown as ${fig.base} filled dots`} />
           <figcaption>
-            <b data-fc-rate="" data-fc-n={fig.baseGames}>{fig.base} of 100</b>Any home team<span>{num(fig.baseGames)} games</span>
+            <b data-fc-rate="" data-fc-n={fig.baseGames}>{fig.base} <small>of 100</small></b><span>{num(fig.baseGames)} games</span>
           </figcaption>
         </figure>
         <figure className="fc-dotcol">
+          <strong>Much more rested</strong>
           <Dots wins={w} extraFrom={extra > 0 ? fig.base : null}
-            label={`Home team much more rested: ${w} wins in 100 games.${extra > 0 ? ` ${extra} more than any home team, shown in teal` : ""}`} />
+            label={`Home team much more rested: ${w} wins in 100 games.${extra > 0 ? ` ${extra} more than the overall home rate, shown as diamonds` : ""}`} />
           <figcaption>
-            <b data-fc-rate="" data-fc-n={fig.games}>{w} of 100</b>Home team much more rested<span>{num(fig.games)} games</span>
+            <b data-fc-rate="" data-fc-n={fig.games}>{w} <small>of 100</small></b><span>{num(fig.games)} games</span>
           </figcaption>
         </figure>
       </div>
       <p className="fc-dotkey" aria-hidden="true">
         <span><svg viewBox="0 0 10 10"><circle className="fc-d-win" cx="5" cy="5" r="3.6" /></svg>A win</span>
         <span><svg viewBox="0 0 10 10"><circle className="fc-d-loss" cx="5" cy="5" r="3.3" /></svg>A loss</span>
-        {extra > 0 ? <span><svg viewBox="0 0 10 10"><circle className="fc-d-extra-ring" cx="5" cy="5" r="4.7" /><circle className="fc-d-extra" cx="5" cy="5" r="3.2" /></svg>The {extra} extra wins</span> : null}
+        {extra > 0 ? <span><svg viewBox="0 0 10 10"><path className="fc-d-extra" d="M5 0 10 5 5 10 0 5Z" /></svg>The {extra} extra wins</span> : null}
       </p>
       <p className="fc-note fc-dotnote">
-        {num(fig.games)} games. {fig.enough && fig.clear ? "Clearly more than any home team: enough games to say so." : fig.enough ? "About the same as any home team." : "Too few games to say."}
+        {num(fig.games)} games. {fig.enough && fig.clear ? "The win rate was clearly above the overall home rate." : fig.enough ? "About the same as the overall home rate." : "Too few games to say."}
       </p>
     </>
   )
@@ -376,11 +379,13 @@ export function HistoryScreen() {
   return (
     <div className="fc-night fc-history">
       <div className="fc-lede">
-        <h1>Rest has shown up most reliably at home, when the gap is big.</h1>
+        <p className="fc-kicker">Does rest matter? · Regular season</p>
+        {fig && <div className="fc-finding"><strong>{signedNumber(fig.winPct - fig.basePct, 1)} pp</strong> {fig.winPct.toFixed(1)}% vs {fig.basePct.toFixed(1)}% at home</div>}
+        <h1>{fig && of100(fig.winPct) > fig.base ? `At home, a big rest gap went with ${of100(fig.winPct) - fig.base} more wins per 100.` : fig ? "How often did more rested home teams win?" : "Rest has shown up most reliably at home, when the gap is big."}</h1>
         {fig ? (
           <p className="fc-sub">
-            Much more rested home teams won <span data-fc-rate="" data-fc-n={fig.games}>{of100(fig.winPct)} of 100 ({num(fig.games)} games)</span>.
-            Any home team wins {fig.base}.
+            Much more rested home teams won <span data-fc-rate="" data-fc-n={fig.games}><span className="fc-nb">{of100(fig.winPct)} of 100</span> <span className="fc-nb">({num(fig.games)} games)</span></span>.
+            Home teams overall won <span className="fc-nb">{fig.base} of 100</span>. Team strength and scheduling can also explain the difference.
           </p>
         ) : !error ? <p className="fc-sub" aria-busy="true">Counting every game since 1985-86.</p> : null}
       </div>
@@ -389,14 +394,18 @@ export function HistoryScreen() {
         <HowThisWorks />
       </div>
 
+      <nav className="fc-contents" aria-label="In this study">
+        <a href="#ev1">Per 100 games</a><a href="#ev2">By gap size</a><a href="#ev3">Visitors</a>
+        <a href="#home-court">By season</a><a href="#ev5">Figures</a><a href="#ev6">Limits</a>
+      </nav>
       <div className="fc-evpair">
-        <section className="fc-panel" aria-labelledby="ev1">
-          <h2 id="ev1">Out of 100 home games with a big rest gap</h2>
+        <section className="fc-panel fc-dot-study" aria-labelledby="ev1">
+          <h2 id="ev1">Two ways to read 100 home games</h2>
           {fig ? (
             <>
               <p>
-                Home teams that were much more rested won {of100(fig.winPct)} of 100 ({num(fig.games)} games). Any home team wins {fig.base}.
-                {of100(fig.winPct) > fig.base ? ` The ${of100(fig.winPct) - fig.base} extra wins are in teal.` : ""}
+                Each group shows 100 games, rounded from the observed win rate. A big gap means at least 5 schedule points, not five days off.
+                {of100(fig.winPct) > fig.base ? ` The ${of100(fig.winPct) - fig.base} extra wins appear as diamonds.` : ""}
               </p>
               <DotFigureView fig={fig} />
             </>
@@ -419,7 +428,7 @@ export function HistoryScreen() {
         </section>
       </div>
 
-      <section className="fc-panel" aria-labelledby="ev3">
+      <section className="fc-panel fc-context" aria-labelledby="ev3">
         <h2 id="ev3">Rested visitors, era by era</h2>
         <p>
           Visitors have won more often in recent seasons, rested or not. So each era is read against its own visitor baseline:{" "}
@@ -483,7 +492,7 @@ export function HistoryScreen() {
         </p>
       </section>
 
-      <section className="fc-panel" aria-labelledby="ev6">
+      <section className="fc-panel fc-context" aria-labelledby="ev6">
         <h2 id="ev6">What this can&apos;t tell you</h2>
         <p>{CAVEAT} Rested teams are not picked at random, and good teams can have easy weeks. We report the record and make no picks.</p>
         <p><Link className="fc-textlink" href="/behind-the-data/rest-advantage">How the rest reading is built</Link></p>

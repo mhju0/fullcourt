@@ -84,7 +84,7 @@ test.describe("the answer", () => {
     await expect(page.locator(".fc-lede [aria-busy=true]")).toHaveText(/Counting every game/)
     await expect(page.locator(".fc-skel-dots")).toBeVisible()
     release()
-    await expect(page.locator(".fc-lede .fc-sub")).toHaveText("Much more rested home teams won 70 of 100 (1,000 games). Any home team wins 60.")
+    await expect(page.locator(".fc-lede .fc-sub")).toHaveText("Much more rested home teams won 70 of 100 (1,000 games). Home teams overall won 60 of 100. Team strength and scheduling can also explain the difference.")
   })
 })
 
@@ -101,9 +101,13 @@ test.describe("gap by gap, against home court", () => {
     await expect(rows.nth(2)).toContainText("Clearly more than any home team, about 10 more wins per 100")
     await expect(rows.nth(2).locator(".fc-lv b")).toHaveText("+10.0")
     await expect(page.getByText("Read against any home team, which wins 60 of 100.").first()).toBeVisible()
+    await expect(page.locator(".fc-dotcol strong")).toHaveText(["All home teams", "Much more rested"])
+    for (const grid of await page.locator(".fc-dotcol svg").all()) {
+      await expect(grid.locator(".fc-d-win, .fc-d-loss, .fc-d-extra")).toHaveCount(100)
+    }
     // The dot picture: 60 of 100 against 70 of 100, the 10 extra wins in teal.
     await expect(page.locator(".fc-dotcol figcaption b")).toHaveText(["60 of 100", "70 of 100"])
-    await expect(page.locator(".fc-dotcol").nth(1).locator("circle.fc-d-extra")).toHaveCount(10)
+    await expect(page.locator(".fc-dotcol").nth(1).locator("path.fc-d-extra")).toHaveCount(10)
   })
 
   test("rested visitors are their own group: hollow marks, against any visitor, the thin gap says too few", async ({ page }) => {

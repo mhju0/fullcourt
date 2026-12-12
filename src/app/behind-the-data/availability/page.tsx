@@ -55,6 +55,9 @@ export default function AvailabilityMethodPage() {
           The rotation comes from <strong>earlier games</strong>, because a box score can leave
           out players who sat.
         </Prose>
+        <ol className="reference-process" aria-label="Calculation steps">
+          <li>Identify missing players</li><li>Match the two teams</li><li>Compare final margins</li>
+        </ol>
         <Formula>
           {`rotation  ${D.minAppearances}+ appearances with minutes
           in the team's last ${D.rotationWindowGames} games

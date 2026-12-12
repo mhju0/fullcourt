@@ -204,13 +204,13 @@ test.describe("the theme", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
     // Pinned, every browser-bar tag shows the pinned colour, the dark-media one included.
     await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2)
-    for (const meta of await page.locator('meta[name="theme-color"]').all()) await expect(meta).toHaveAttribute("content", "#ffffff")
+    for (const meta of await page.locator('meta[name="theme-color"]').all()) await expect(meta).toHaveAttribute("content", "#f2f6f4")
     await footer.getByRole("button", { name: "Match device" }).click()
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
     expect(await page.evaluate(() => localStorage.getItem("fc-theme"))).toBeNull()
     // Following the device again, the browser bar gets back its light and dark pair.
-    await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute("content", "#0c1210")
-    await expect(page.locator('meta[name="theme-color"][media*="light"]')).toHaveAttribute("content", "#ffffff")
+    await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute("content", "#0c1515")
+    await expect(page.locator('meta[name="theme-color"][media*="light"]')).toHaveAttribute("content", "#f2f6f4")
   })
 
   test("is set before the first paint, so the page never flashes the other theme", async ({ page }) => {
@@ -219,7 +219,7 @@ test.describe("the theme", () => {
     await page.goto("/games", { waitUntil: "commit" })
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-    expect(background).toBe("rgb(12, 18, 16)")
+    expect(background).toBe("rgb(12, 21, 21)")
   })
 })
 

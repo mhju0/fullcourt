@@ -196,7 +196,7 @@ test("method evidence is readable without JavaScript", async ({ browser, baseURL
 
 test("print reveals evidence and restores the prior reading state", async ({ page }) => {
   await page.goto(`${HUB}/rest-advantage`);
-  await page.locator(".reference-contents > summary").click();
+  await expect(page.locator(".reference-contents")).toHaveAttribute("open", "");
   await expect(page.getByRole("button", { name: "Expand technical detail", exact: true })).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
   await expect(page.locator("#reference-body details:not([open])")).toHaveCount(0);
@@ -244,4 +244,14 @@ test.describe("Prose spacing", () => {
       expect(seams, `lost space: ${seams.join(", ")}`).toEqual([]);
     });
   }
+});
+
+test("the reading position follows scrolling independently of the URL", async ({ page }) => {
+  await page.goto(HUB + "/rest-advantage");
+  const current = page.locator('.reference-contents a[aria-current="location"]');
+  const sections = page.locator("#reference-body > section");
+  await expect(current).toHaveAttribute("href", HUB + "/rest-advantage#" + await sections.first().getAttribute("id"));
+  await sections.nth(1).evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+  await expect(current).toHaveAttribute("href", HUB + "/rest-advantage#" + await sections.nth(1).getAttribute("id"));
+  await expect(page).toHaveURL(/\/rest-advantage$/);
 });

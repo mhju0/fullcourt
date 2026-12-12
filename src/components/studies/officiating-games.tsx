@@ -43,6 +43,7 @@ function ReviewedPlays({ game, season, team, category, size, errorsOnly }: {
   return (
     <>
       <div className="fc-lede">
+        <p className="fc-kicker">Close-game reviews · Games</p>
         <h1>The league’s review of {game.awayName} at {game.homeName} found {identified ? reviewTally(game.missed, game.wrong) : "no missed calls or wrong whistles"}.</h1>
         <p className="fc-sub">{gameDate(game.date)}. The NBA reviews the last two minutes of close games.{data && !mismatched ? ` ${events.length} plays reviewed: ${errors.length} identified errors, ${correct} graded correct${ungraded ? `, ${ungraded} not graded` : ""}.` : ""}</p>
       </div>
@@ -105,6 +106,7 @@ export function OfficiatingGames({ season, selected, current, labels, game, team
     const loading = Boolean(season && !data && !error);
     return <>
       <div className="fc-lede">
+        <p className="fc-kicker">Close-game reviews · Games</p>
         <h1>{loading ? "Reviewed plays" : error ? "The game list is unavailable." : "We have no review for that game."}</h1>
         {loading ? <p role="status" className="fc-sub">Loading reviewed games…</p> : null}
         {!loading && !error ? <p className="fc-sub">The game ID may be mistyped, or the NBA published no report for it. Choose a game from the season list.</p> : null}
@@ -167,7 +169,7 @@ export function OfficiatingGames({ season, selected, current, labels, game, team
         <h3 id="review-list">Games{team ? `, ${team}` : ""}</h3>
         <p role="status">{list.length} {list.length === 1 ? "game" : "games"}{category ? ` with an error classified as ${categoryLabel(category)}` : ""}. Showing {shown.length}, newest first.</p>
         {shown.length ? <ul className="fc-review-games">
-          {shown.map((g, i) => <li key={g.id} id={i % REVIEW_PAGE_SIZE === 0 ? `review-game-${i}` : undefined}>
+          {shown.map((g, i) => <li key={g.id} className={i > 0 && shown[i - 1].date !== g.date ? "fc-review-new-day" : undefined} id={i % REVIEW_PAGE_SIZE === 0 ? `review-game-${i}` : undefined}>
             <Link href={reviewUrl(selected, team, category, g.id, { n: size })}>
               <span><b>{g.awayName} at {g.homeName}</b><small>{gameDate(g.date)} · {g.away} at {g.home}</small></span>
               <span className="fc-review-tally">{g.missed + g.wrong ? `${g.missed} missed · ${g.wrong} wrong` : "0 errors"}</span>

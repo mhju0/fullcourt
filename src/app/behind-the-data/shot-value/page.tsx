@@ -31,6 +31,9 @@ export default function ShotValueMethodPage() {
           often a two and a three go in, then blends them by how often the league shoots each
           from that cell in that season.
         </Prose>
+        <ol className="reference-process" aria-label="Calculation steps">
+          <li>Locate the shot</li><li>Estimate shooting percentage</li><li>Account for shot value</li>
+        </ol>
         <Formula>
           {`r3    = threes ÷ all shots in the cell
 

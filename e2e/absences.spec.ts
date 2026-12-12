@@ -30,6 +30,11 @@ test("the Studies tile opens Absences, which is not a tab", async ({ page }) => 
 
 test("each effect is signed by the way it moves the margin", async ({ page }) => {
   await open(page, "/availability", "light")
+  await expect(page.locator(".fc-hero .fc-vz-n")).toHaveText([
+    `−${AVAILABILITY_EFFECTS.bestPlayerOut.points.toFixed(1)} pts`,
+    `+${AVAILABILITY_EFFECTS.homeCourt.points.toFixed(1)} pts`,
+    `−${AVAILABILITY_EFFECTS.backToBack.points.toFixed(1)} pts`,
+  ])
   const row = (k: string) => page.locator(`.fc-hb-row[data-effect="${k}"]`)
   await expect(row("homeCourt")).toHaveAttribute("data-direction", "helps")
   await expect(row("homeCourt").locator(".fc-val")).toHaveText(`+${AVAILABILITY_EFFECTS.homeCourt.points.toFixed(2)} pts`)

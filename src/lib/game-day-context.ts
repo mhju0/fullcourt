@@ -9,10 +9,11 @@ export interface GameDayContext {
 // https://pr.nba.com/2026-27-nba-regular-season-schedule
 // https://www.nba.com/news/nba-cup-101
 // https://www.nba.com/news/key-dates
+export const CUP_FINAL_DATE = "2026-12-11";
 const KNOWN_EMPTY_DAYS: Readonly<Record<string, string>> = {
   "2026-11-03": "Election Day. No games scheduled.",
   "2026-11-26": "Thanksgiving. No games scheduled.",
-  "2026-12-11": "NBA Cup Championship: San Antonio vs. Boston in Indianapolis. No regular-season games scheduled.",
+  [CUP_FINAL_DATE]: "NBA Cup Championship: San Antonio vs. Boston in Indianapolis. No regular-season games scheduled.",
   "2026-12-24": "Christmas Eve. No games scheduled.",
   "2027-04-10": "League off day before the regular-season finale.",
 };

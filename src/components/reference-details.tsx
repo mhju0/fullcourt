@@ -7,7 +7,34 @@ const subscribe = () => () => {};
 export function ReferenceDetails({ scope }: { scope: string }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   useEffect(() => {
+    const contents = document.querySelector<HTMLDetailsElement>(".reference-contents");
+    if (contents) contents.open = window.matchMedia("(min-width: 62rem)").matches;
     const body = document.getElementById("reference-body");
+    const links = Array.from(contents?.querySelectorAll<HTMLAnchorElement>("nav a") ?? []);
+    const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+    let active = -1;
+    const updateLocation = () => {
+      const threshold = Math.min(96, window.innerHeight * 0.2);
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      const index = atEnd ? links.length - 1 : Math.max(0, sections.findLastIndex(
+        (section) => section && section.getBoundingClientRect().top <= threshold,
+      ));
+      if (active === index) return;
+      links[active]?.removeAttribute("aria-current");
+      links[index]?.setAttribute("aria-current", "location");
+      active = index;
+      const link = links[index];
+      if (!contents?.open || !link || contents.contains(document.activeElement)) return;
+      const item = link.getBoundingClientRect();
+      const box = contents.getBoundingClientRect();
+      if (item.bottom > box.bottom) contents.scrollTop += item.bottom - box.bottom;
+      else if (item.top < box.top) contents.scrollTop += item.top - box.top;
+    };
+    const observer = new ResizeObserver(updateLocation);
+    if (body) observer.observe(body);
+    window.addEventListener("scroll", updateLocation, { passive: true });
+    window.addEventListener("resize", updateLocation);
+    updateLocation();
     const reveal = () => {
       let id: string;
       try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
@@ -54,6 +81,9 @@ export function ReferenceDetails({ scope }: { scope: string }) {
     window.addEventListener("beforeprint", beforePrint);
     window.addEventListener("afterprint", afterPrint);
     return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateLocation);
+      window.removeEventListener("resize", updateLocation);
       window.removeEventListener("hashchange", reveal);
       window.removeEventListener("popstate", reveal);
       document.removeEventListener("click", onClick);

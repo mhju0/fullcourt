@@ -74,6 +74,14 @@ export default function TimeZonesMethodPage() {
           played the night before)? The shift compares home base with tonight&rsquo;s arena,
           not with the last game&rsquo;s, so it says nothing about the actual flight.
         </Prose>
+        <figure className="reference-clocks">
+          <figcaption>Example · The same tip-off on two clocks</figcaption>
+          <dl>
+            <div><dt>Visitor’s home base</dt><dd>4:00 pm</dd></div>
+            <div><dt>Arena, {H} hours east</dt><dd>{4 + H}:00 pm</dd></div>
+          </dl>
+          <p>This meets the clock threshold. It enters the short-rest group only if the visitor also played yesterday.</p>
+        </figure>
         <ValueGrid
           values={[
             { label: "Threshold", value: `≥ ${H}h`, sub: "clock shift from home base" },

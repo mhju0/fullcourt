@@ -7,7 +7,6 @@ import {
   Section,
 } from "@/components/behind-the-data-parts";
 import { NBA_SEASONS } from "@/lib/nba-season";
-import { WIDTH } from "@/lib/terminal-styles";
 import { DataTable } from "@/components/ui/data-table";
 import { AVAILABILITY_INPUT_COVERAGE } from "@/lib/availability-facts";
 import officiatingData from "@/data/officiating.json";
@@ -79,7 +78,7 @@ export default function DataAndLimitsPage() {
           Coverage depends on the field. Each entry gives the source and the earliest season
           used here. Individual studies filter further.
         </Prose>
-        <div className="reference-coverage" style={{ maxWidth: WIDTH.prose }}>
+        <div className="reference-coverage">
           {COVERAGE.map((row) => (
             <article key={row.field}>
               <h3>{row.field}</h3>

@@ -1,5 +1,6 @@
 "use client"
 
+import { subject } from "@/lib/team-prose"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import useSWR from "swr"
@@ -46,7 +47,7 @@ function factorRows(f: FatigueInfo): string[] {
   ]
 }
 const FACTOR_NAMES = [
-  "Days off before this game", "Games in the last 7 days", "Games in the last 30 days", "Miles flown, last 7 days", "Back-to-back",
+  "Days off before this game", "Games in the last 7 days", "Games in the last 30 days", "Estimated travel (miles), last 7 days", "Back-to-back",
   "Crowded stretch", "Altitude", "Crossed 2 or more time zones", "Last game went to overtime", "Road games in a row",
 ]
 
@@ -103,10 +104,11 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
   return (
     <>
       <p className="fc-backrow">
-        {backTeam ? <Link className="fc-btn" href={teamHref(backTeam.abbreviation)}>Back to {teamCity(backTeam)}&apos;s season</Link> : null}
+        {backTeam ? <Link className="fc-btn" href={teamHref(backTeam.abbreviation)}>Back to {subject(backTeam).possessive} season</Link> : null}
         <Link className="fc-btn" href={nightHref(backDate === today ? null : backDate)}>Back to {backDate === today ? "tonight" : shortDate(backDate)}</Link>
       </p>
       <div className="fc-lede">
+        <p className="fc-kicker">Game · Schedule comparison</p>
         <h1>
           {answer.kind === "missing" ? <><span className="fc-dash" aria-hidden="true">—</span> </> : null}
           <Headline game={game} answer={answer} past={past} />
@@ -174,8 +176,8 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
           <h2 id="wk-h">Each team&apos;s week</h2>
           <p>{answer.kind === "cup" ? "Rest gap coming once the Cup schedule is set. The team pages still show each season so far." : <MissingValue>Not measured for this game.</MissingValue>}</p>
           <p>
-            <Link className="fc-textlink" href={teamHref(game.awayTeam.abbreviation)}>{teamCity(game.awayTeam)}&apos;s season</Link>{" "}
-            <Link className="fc-textlink" href={teamHref(game.homeTeam.abbreviation)} style={{ marginLeft: "1rem" }}>{teamCity(game.homeTeam)}&apos;s season</Link>
+            <Link className="fc-textlink" href={teamHref(game.awayTeam.abbreviation)}>{subject(game.awayTeam).possessive} season</Link>{" "}
+            <Link className="fc-textlink" href={teamHref(game.homeTeam.abbreviation)} style={{ marginLeft: "1rem" }}>{subject(game.homeTeam).possessive} season</Link>
           </p>
         </section>
       )}
@@ -216,6 +218,7 @@ export function GameScreen() {
     body = (
       <>
         <div className="fc-lede">
+        <p className="fc-kicker">Game · Schedule comparison</p>
           <h1>We can&apos;t find that game.</h1>
           <p className="fc-sub">It may be from another night. Tonight&apos;s games are one tap away.</p>
         </div>
@@ -225,7 +228,8 @@ export function GameScreen() {
   } else if (detail.error || fallback.error) {
     body = (
       <>
-        <div className="fc-lede"><h1>We couldn&apos;t load this game.</h1></div>
+        <div className="fc-lede">
+        <p className="fc-kicker">Game · Schedule comparison</p><h1>We couldn&apos;t load this game.</h1></div>
         <div style={{ marginTop: "1rem" }}>
           <MessageCard tone="error" title="The game did not load" body={errMsg(detail.error ?? fallback.error)}
             action={<button className="fc-btn" type="button" onClick={() => void detail.mutate()}>Try again</button>} />

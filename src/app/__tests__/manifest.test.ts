@@ -23,8 +23,8 @@ describe("web app manifest", () => {
   it("launches on the light theme's page colour", () => {
     // A manifest holds one colour, so it takes the light theme's --bg, the same value
     // layout.tsx gives viewport.themeColor for a light device (ADR 0017).
-    expect(m.theme_color).toBe("#ffffff");
-    expect(m.background_color).toBe("#ffffff");
+    expect(m.theme_color).toBe("#f2f6f4");
+    expect(m.background_color).toBe("#f2f6f4");
   });
 
   it("ships both icon forms — SVG for Chromium, PNG for everything else", () => {

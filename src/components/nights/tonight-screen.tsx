@@ -9,13 +9,14 @@ import { MessageCard } from "@/components/ui/message-card"
 import { useGameSlate } from "@/hooks/useGameSlate"
 import { useNow } from "@/hooks/useNow"
 import { apiFetcher } from "@/lib/fetcher"
-import { gameDayContext } from "@/lib/game-day-context"
+import { CUP_FINAL_DATE, gameDayContext } from "@/lib/game-day-context"
+import { keepTogether } from "@/components/ui/keep-together"
 import { readSlateUrl } from "@/lib/game-slate-url"
 import { gameAnswer, nightCounts, plural, rankGames } from "@/lib/night-answer"
 import { isCalledSide } from "@/lib/rest-advantage-evidence"
 import type { AnalysisResponse, GameResponse } from "@/types"
 
-import { GameCard, GameRow, longDate, nightHref, shortDate } from "./game-parts"
+import { gameHref, GameCard, GameRow, longDate, nightHref, shortDate } from "./game-parts"
 import { Explainer, SlateChecked } from "./how-dialog"
 import { NightsNav } from "./nights-nav"
 import { LegendInline } from "./strip"
@@ -30,9 +31,11 @@ function RouteObserver({ onSearch }: { onSearch: (search: string) => void }) {
 
 type NightKind = "today" | "past" | "future"
 
-function Lede({ h1, sub, extra, busy }: { h1: ReactNode; sub?: ReactNode; extra?: ReactNode; busy?: boolean }) {
+function Lede({ finding, h1, sub, extra, busy }: { finding?: ReactNode; h1: ReactNode; sub?: ReactNode; extra?: ReactNode; busy?: boolean }) {
   return (
     <div className="fc-lede" aria-busy={busy || undefined}>
+      <p className="fc-kicker">Tonight · Eastern time</p>
+      {finding}
       <h1>{h1}</h1>
       {sub ? <p className="fc-sub">{sub}</p> : null}
       {extra}
@@ -79,7 +82,14 @@ export function TonightScreen() {
   const [search, setSearch] = useState<string | null>(null)
   const [firstSearch, setFirstSearch] = useState<string | null>(null)
   const { syncRouteSearch } = slate
+  const [preview, setPreview] = useState<number | null>(null)
+  const lastTarget = useRef<string | null>(null)
   const onSearch = useCallback((s: string) => {
+    const target = new URLSearchParams(s).get("game")
+    if (target !== lastTarget.current) {
+      lastTarget.current = target
+      setPreview(null)
+    }
     setSearch(s)
     setFirstSearch((first) => first ?? s)
     syncRouteSearch(s)
@@ -100,11 +110,19 @@ export function TonightScreen() {
   const targetId = search ? Number(new URLSearchParams(search).get("game")) || null : null
   const scrolled = useRef<number | null>(null)
   useEffect(() => {
-    if (!targetId || scrolled.current === targetId || slate.status !== "slateReady") return
+    if (!targetId) {
+      scrolled.current = null
+      return
+    }
+    if (scrolled.current === targetId || slate.status !== "slateReady") return
     const el = document.getElementById(`game-${targetId}`)
     if (!el) return
     scrolled.current = targetId
-    el.scrollIntoView({ block: "center" })
+    const comparison = window.matchMedia("(max-width: 67.99rem)").matches
+      ? document.getElementById("selected-matchup")
+      : null
+    const destination = comparison ?? el
+    destination.scrollIntoView({ block: comparison ? "start" : "center" })
   }, [targetId, slate.status, games])
 
   const contextFor = (date: string) => gameDayContext({ season: slate.season, date, gameCount: 0, today: todayKey })
@@ -159,14 +177,16 @@ export function TonightScreen() {
       const next = slate.calendarDays.find((d) => d.date > date && d.gameCount > 0)?.date
       const prev = slate.calendarDays.findLast((d) => d.date < date && d.gameCount > 0)?.date
       const cupTbd = context?.count === "TBD"
+      const games = date === CUP_FINAL_DATE ? "regular-season games" : "games"
+      const when = kind === "today" ? "today" : `on ${shortDate(date)}`
       const go = next
-        ? <>The next games are on <Link className="fc-textlink" href={nightHref(next)} scroll={false}>{longDate(next)}</Link>.</>
-        : prev ? <>The last games were on <Link className="fc-textlink" href={nightHref(prev)} scroll={false}>{longDate(prev)}</Link>.</> : null
+        ? <>The next {games} are on <Link className="fc-textlink" href={nightHref(next)} scroll={false}>{longDate(next)}</Link>.</>
+        : prev ? <>The last {games} were on <Link className="fc-textlink" href={nightHref(prev)} scroll={false}>{longDate(prev)}</Link>.</> : null
       body = (
         <>
           <Lede
-            h1={cupTbd ? `Games ${kind === "today" ? "tonight" : `on ${shortDate(date)}`} wait on the NBA Cup schedule.` : kind === "today" ? "No games today." : `No games on ${shortDate(date)}.`}
-            sub={<>{longDate(date)}. {context?.message ?? "No games on the schedule this night."} {go}</>}
+            h1={cupTbd ? `Games ${kind === "today" ? "tonight" : `on ${shortDate(date)}`} wait on the NBA Cup schedule.` : `No ${games} ${when}.`}
+            sub={<>{longDate(date)}. {keepTogether(context?.message ?? "No games on the schedule this night.")} {go}</>}
           />
           {badNote}
         </>
@@ -179,10 +199,8 @@ export function TonightScreen() {
       const projected = games.some((g) => g.projectedFatigue)
       const cupAll = counts.cup === games.length
       const ranked = rankGames(games)
-      let cards = ranked.filter((g) => gameAnswer(g).call)
-      // With no call, the night still leads with its biggest measured gap, drawn in ink.
-      if (!cards.length) cards = ranked.filter((g) => gameAnswer(g).size).slice(0, 1)
-      const rows = ranked.filter((g) => !cards.includes(g))
+      const featured = ranked.find(g => g.id === preview) ?? ranked.find(g => g.id === targetId) ?? ranked[0]
+      const canCompare = ranked.some(g => gameAnswer(g).size)
       const allFinal = games.every((g) => g.status === "final")
       const dayName = kind === "today" ? "Tonight" : shortDate(date)
 
@@ -203,15 +221,10 @@ export function TonightScreen() {
       if (counts.cup && !cupAll) lines.push(`${plural(counts.cup, "game is", "games are")} waiting on the Cup schedule.`)
       if (counts.missing) lines.push(`${plural(counts.missing, "game is", "games are")} not measured.`)
 
-      const rowsTitle = cards.length ? (rows.length === 1 ? "The other game" : `The other ${rows.length} games`)
-        : kind === "today" ? "Tonight's games" : "The games that night"
-      const rowsIntro = cupAll ? "Each opens with its matchup. The strips appear once the Cup schedule is set."
-        : kind === "past" ? "Small gaps, even games and games without a reading. Each opens with its strips."
-          : "Small gaps, even games and games still waiting on a reading. Each opens with its strips."
-
       body = (
         <>
           <Lede
+            finding={canCompare && <div className="fc-finding"><strong>{counts.clearHomeRested} / {games.length}</strong>clear home rest gaps</div>}
             h1={h1}
             sub={sub}
             extra={
@@ -222,23 +235,35 @@ export function TonightScreen() {
             }
           />
           {badNote}
-          {cards.length ? (
-            <div className="fc-slate">
-              {cards.map((g) => <GameCard key={g.id} game={g} now={now} analysis={analysis} dayName={dayName} target={g.id === targetId} />)}
-            </div>
-          ) : null}
-          {cards.length ? <LegendInline /> : null}
+          <div className={canCompare ? "fc-matchups" : undefined}>
+            <section className="fc-panel" aria-labelledby="rest-h">
+              <h2 id="rest-h">{plural(games.length, "game", "games")} on the schedule</h2>
+              <p>{canCompare ? "Select a matchup to compare schedules. More rest does not predict the winner." : "Open a game for its schedule and status."}</p>
+              <ul className="fc-rows fc-mrows">{ranked.map(g => (
+                <GameRow key={g.id} game={g} now={now} target={g.id === targetId}
+                  selected={g === featured} select={canCompare ? () => {
+                    setPreview(g.id)
+                    if (window.matchMedia("(max-width: 67.99rem)").matches) {
+                      document.getElementById("selected-matchup")?.focus()
+                    }
+                  } : undefined} />
+              ))}</ul>
+            </section>
+            {canCompare && <aside id="selected-matchup" tabIndex={-1} aria-label="Selected matchup" aria-live="polite">
+              <p className="fc-kicker">Selected matchup</p>
+              <GameCard game={featured} now={now} analysis={analysis} dayName={dayName} target={featured.id === targetId} />
+              <Link className="fc-textlink" href={gameHref(featured)}>Open game details</Link>
+              <LegendInline />
+              <button type="button" className="fc-textlink fc-return-row"
+                onClick={() => document.getElementById(`game-${featured.id}`)?.focus()}>
+                Back to selected matchup
+              </button>
+            </aside>}
+          </div>
           <Explainer />
           {lines.length ? <p className="fc-quiet">{lines.join(" ")}</p> : null}
           <p className="fc-note fc-why">Rest has shown up most reliably when the rested team is at home and the gap is big.</p>
           {kind === "past" && allFinal ? <PastTotals games={games} /> : null}
-          {rows.length ? (
-            <section className="fc-panel" aria-labelledby="rest-h">
-              <h2 id="rest-h">{rowsTitle}</h2>
-              <p>{rowsIntro}</p>
-              <ul className="fc-rows fc-mrows">{rows.map((g) => <GameRow key={g.id} game={g} now={now} target={g.id === targetId} />)}</ul>
-            </section>
-          ) : null}
         </>
       )
       break

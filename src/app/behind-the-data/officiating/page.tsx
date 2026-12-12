@@ -16,6 +16,11 @@ export default function OfficiatingMethodPage() {
   return <BehindTheDataShell topic="officiating" eyebrow="BEHIND THE DATA · OFFICIATING" title="Officiating" description="How we count errors in the NBA's Last Two Minute reports.">
     <Section label="THE REVIEWED SAMPLE" title="Which games are reviewed">
       <Prose>Since 2017–18, the NBA publishes a report for every game within three points at any time in the last two minutes of the fourth quarter or overtime. Each report grades the calls, and the important non-calls, in that stretch. FullCourt shows regular-season reports only.</Prose>
+      <Prose>
+        <strong>Example under today’s rule.</strong> A two-point game with 1:30 left
+        qualifies even if the final margin grows to ten. The final score alone
+        cannot tell you which games were reviewed.
+      </Prose>
       <Prose>Reports began on March 2, 2015, so 2014–15 is a partial season. Before 2017–18, a game qualified if it was within five points at the two-minute mark. The NBA has also changed how it presents calls over time, which limits comparisons across eras.</Prose>
       <Prose>We check that every report in the NBA&apos;s archive or season index was collected. We do not check whether that index lists every eligible game.</Prose>
       <Prose><a className="fc-textlink" href="https://official.nba.com/nba-last-two-minute-reports-frequently-asked-questions/">NBA report criteria and definitions ↗</a></Prose>

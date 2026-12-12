@@ -37,6 +37,7 @@ export function PlayoffsScreen({ study }: { study: PlayoffStudy }) {
   return (
     <div className="fc-night fc-study fc-playoffs">
       <div className="fc-lede">
+        <p className="fc-kicker">Studies · Playoffs</p>
         <h1>Rested home-court teams won more often against an opponent off a long series.</h1>
         <p className="fc-sub">Round 2 on, {num(base.n)} series. History only: it does not say rest caused it, and it names no winners.</p>
       </div>

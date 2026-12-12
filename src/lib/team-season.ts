@@ -1,3 +1,5 @@
+import { getTeamBranding } from "@/lib/team-history"
+import { teamPair } from "@/lib/team-prose"
 import type { GapRangeKey } from "@/lib/rest-advantage-evidence"
 import type { RestEdgeSize } from "@/lib/rest-edge"
 import { isHeldGame } from "@/lib/game-status"
@@ -58,14 +60,14 @@ export function isPlayed(game: Pick<TeamScheduleGame, "status" | "teamScore" | "
 }
 
 /** "Thu, Dec 25", with the month and day kept on one line. */
-export function dayLabel(date: string): string {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" })
+export function dayLabel(date: string, weekday = true): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: weekday ? "short" : undefined, month: "short", day: "numeric" })
     .replace(/ (\d+)$/, "\u00a0$1")
 }
 
 /** The opponent as the calendar prints it: `@` on the road, `*` at a neutral site (D-164). */
-export function opponentCode(game: Pick<TeamScheduleGame, "isHome" | "neutralCity" | "opponent">): string {
-  return `${game.neutralCity ? "*" : game.isHome ? "" : "@"}${game.opponent.abbreviation}`
+export function opponentCode(game: Pick<TeamScheduleGame, "isHome" | "neutralCity" | "opponent">, season?: string): string {
+  return `${game.neutralCity ? "*" : game.isHome ? "" : "@"}${season ? getTeamBranding(game.opponent.abbreviation, season).abbreviation : game.opponent.abbreviation}`
 }
 
 type City = (team: Pick<TeamInfo, "abbreviation" | "city" | "name">) => string
@@ -77,12 +79,12 @@ export function whereWords(game: Pick<TeamScheduleGame, "isHome" | "neutralCity"
 }
 
 /** The gap from the team's side, in the board's size words. */
-export function gapWords(team: string, game: TeamGame, past: boolean): string {
+export function gapWords(team: string, game: TeamGame, past: boolean, verb = past ? "was" : "is"): string {
   if (game.kind === "cup") return "Rest gap coming once the Cup schedule is set"
   if (game.kind === "missing") return "Not measured"
   if (game.sign === 0 || !game.size) return "About even"
   const words = SIZE_WORDS[game.size].toLowerCase()
-  return `${team} ${past ? "was" : "is"} ${game.sign === 1 ? words : words.replace("rested", "tired")}`
+  return `${team} ${verb} ${game.sign === 1 ? words : words.replace("rested", "tired")}`
 }
 
 /** "Final: Boston 100, Denver 110" (visitor first), with overtime. A score, never a won or lost mark. */
@@ -112,7 +114,8 @@ export function gameWords(team: Pick<TeamInfo, "abbreviation" | "city" | "name">
   const past = isPlayed(game)
   const facts = restFacts(day)
   const lead = `${dayLabel(game.date)}, ${whereWords(game, city)}.`
-  const gap = `${gapWords(city(team), game, past)}.`
+  const [subject] = teamPair(team, game.opponent)
+  const gap = `${gapWords(subject.lead, game, past, past ? subject.past : subject.be)}.`
   const tail = past
     ? ` ${finalWords(game, team, city)}.`
     : game.status === "postponed" ? " Postponed." : game.status === "cancelled" ? " Cancelled."

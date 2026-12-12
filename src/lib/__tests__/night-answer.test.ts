@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { stripFacts } from "@/components/nights/strip"
 import { releaseAnalysis, releaseGame } from "../../../e2e/fixtures/release-data"
 import {
   answerWords, dayMark, gameAnswer, historyLine, matchupWords, nightCounts, rankGames, teamCity,
@@ -88,10 +89,30 @@ describe("words", () => {
     expect(matchupWords(game(1, { neutralCity: "Paris" }))).toBe("Brooklyn vs Boston")
   })
 
+  it("describes estimated travel and venue clocks without claiming flights or physical adjustment", () => {
+    const base = game(1, ra(3.4, "home"))
+    const away = { ...base.awayFatigue!, isBackToBack: false, travelDistanceMiles: 6001, hasTimeZoneDisplacement: true }
+    const g = { ...base, awayFatigue: away }
+    expect(answerWords(g, gameAnswer(g), { past: false, short: true }).body)
+      .toBe("Brooklyn has an estimated 6,001 miles of travel in seven days and is playing at least two time zones from home.")
+    const nearby = { ...g, awayFatigue: { ...away, travelDistanceMiles: 200, hasTimeZoneDisplacement: false } }
+    expect(answerWords(nearby, gameAnswer(nearby), { past: true, short: true }).body)
+      .toBe("Brooklyn had an estimated 200 miles of travel in seven days.")
+  })
+
   it("puts a past night in the past tense", () => {
     const g = game(1, ra(3.4, "home"))
     expect(answerWords(g, gameAnswer(g), { past: false }).head).toBe("Boston is clearly more rested.")
     expect(answerWords(g, gameAnswer(g), { past: true }).head).toBe("Boston was clearly more rested.")
     expect(answerWords(g, gameAnswer(g), { past: false, short: true }).body).toBe("Brooklyn played last night.")
+  })
+})
+
+describe("strip travel caption", () => {
+  it("identifies the seven-day estimate on a ten-day strip", () => {
+    const fatigue = { ...game(1, {}).homeFatigue!, travelDistanceMiles: 1234 }
+    for (const past of [true, false]) {
+      expect(stripFacts(fatigue, past)).toContain("1,234 mi of estimated travel in 7 days")
+    }
   })
 })
