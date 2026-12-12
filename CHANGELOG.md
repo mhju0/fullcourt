@@ -1,5 +1,14 @@
 # Release history
 
+## 2.1.0 — 2026-12-13
+
+- Tonight pairs the selected game with its schedule comparison. Rest labels stay readable across lines, and changing games restores a team logo after an image failure.
+- History shows the sample behind each group of 100 home games. Diamonds mark the difference between rounded counts. The percentage-point figure uses the underlying win rates.
+- League links to each team’s season strip and shows only sections available for the selected season. Historical teams use season-specific names and abbreviations.
+- Shot value keeps both seasons on the same scale and explains missing estimates. The regular-season shot collector now excludes the NBA Cup championship while checking the full calendar.
+- Shooting keeps column headings in view. Absences distinguishes team-games from matched games. Method articles keep track of the section being read.
+- Overlapping requests for the same season calendar share a pending read.
+
 ## 2.0.0 — 2026-12-10
 
 - Tonight opens with the number of clear home rest gaps. Open a matchup to see each team's last ten days and the past results against home court. Teams, League and History use the same strip language across games and seasons.
