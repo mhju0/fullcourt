@@ -214,6 +214,10 @@ test.describe("Prose spacing", () => {
     test(`no run-together words on ${route}`, async ({ page }) => {
       await page.goto(route);
 
+      // A streamed status list can still be hidden at load. In that state innerText
+      // returns raw textContent and joins adjacent headings and definition lists.
+      if (route === "/data-status") await expect(page.locator(".fc-status-item").last()).toBeVisible()
+
       // Prose only. Formula blocks are <pre> and tables are cells; camelCase inside them is
       // code, not run-together words, so reading <p> and <li> is both simpler and stricter
       // than stripping the code blocks out of a whole-body dump.
