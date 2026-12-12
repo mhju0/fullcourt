@@ -116,7 +116,6 @@ function watchRank(onChange: () => void) {
 
 function ScheduleMap({ data, ranking, season, hasReport }: { data: ScheduleDisparityResponse; ranking: LeagueRanking; season: string; hasReport: boolean }) {
   const fragment = useSyncExternalStore(watchRank, () => window.location.hash, () => "")
-  useHashTarget(fragment.startsWith("#rank-"), season)
   const zoom = (abbreviation: string) => () => { try { sessionStorage.setItem(ZOOM_KEY, abbreviation) } catch { /* storage off */ } }
   const games = ranking.unit === "games"
   const { league } = data
@@ -641,7 +640,12 @@ export function LeagueScreen() {
   const ranking = useMemo(() => (disparity.data?.season === season ? leagueRanking(disparity.data.teams) : null), [disparity.data, season])
   const report = reportSwr.data?.season === season && !pick.held ? reportSwr.data : undefined
 
-  useHashTarget(Boolean(report) || pick.held || Boolean(reportSwr.error) || !waiting && !rankable, season)
+  // Resolve each fragment once, even when the two requests settle in different orders.
+  const fragment = useSyncExternalStore(watchRank, () => window.location.hash, () => "")
+  const ready = fragment.startsWith("#rank-")
+    ? !waiting && rankable && Boolean(ranking)
+    : Boolean(report) || pick.held || Boolean(reportSwr.error) || !waiting && !rankable
+  useHashTarget(ready, season)
 
   const picker = <SeasonPicker season={season} onSeason={url.setSeason} />
   const notes = (

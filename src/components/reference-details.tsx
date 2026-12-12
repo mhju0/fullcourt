@@ -30,6 +30,13 @@ export function ReferenceDetails({ scope }: { scope: string }) {
       if (item.bottom > box.bottom) contents.scrollTop += item.bottom - box.bottom;
       else if (item.top < box.top) contents.scrollTop += item.top - box.top;
     };
+    const resumeTracking = (event: FocusEvent) => {
+      if (event.relatedTarget instanceof Node && contents?.contains(event.relatedTarget)) return;
+      links[active]?.removeAttribute("aria-current");
+      active = -1;
+      updateLocation();
+    };
+    contents?.addEventListener("focusout", resumeTracking);
     const observer = new ResizeObserver(updateLocation);
     if (body) observer.observe(body);
     window.addEventListener("scroll", updateLocation, { passive: true });
@@ -82,6 +89,7 @@ export function ReferenceDetails({ scope }: { scope: string }) {
     window.addEventListener("afterprint", afterPrint);
     return () => {
       observer.disconnect();
+      contents?.removeEventListener("focusout", resumeTracking);
       window.removeEventListener("scroll", updateLocation);
       window.removeEventListener("resize", updateLocation);
       window.removeEventListener("hashchange", reveal);
