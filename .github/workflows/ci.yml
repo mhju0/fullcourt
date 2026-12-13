@@ -147,6 +147,8 @@ jobs:
           POSTGRES_DB: fullcourt_ci_disposable
         ports:
           - 55433:5432
+          - 55436:5432
+          - 55437:5432
         options: >-
           --health-cmd "pg_isready -U fullcourt_ci -d fullcourt_ci_disposable"
           --health-interval 5s --health-timeout 5s --health-retries 10
@@ -176,6 +178,23 @@ jobs:
           pnpm exec tsx scripts/tests/serverless-pool.pg.ts
           pnpm exec tsx scripts/tests/seed-season.pg.ts
           pnpm exec tsx scripts/tests/cup-ingest.pg.ts
+
+      - name: Exercise historical correction transactions on disposable databases
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "55433"
+          PGUSER: fullcourt_ci
+          PGPASSWORD: fullcourt_ci
+          OVERTIME_CONTRACT_DATABASE_URL: postgresql://fullcourt_ci@127.0.0.1:55436/fullcourt_overtime
+          ARENA_CONTRACT_DATABASE_URL: postgresql://fullcourt_ci@127.0.0.1:55437/fullcourt_arena_correction
+        run: |
+          for database in fullcourt_overtime fullcourt_arena_correction; do
+            createdb "$database"
+            psql -X -v ON_ERROR_STOP=1 -1 -d "$database" -f scripts/tests/ci-integrity-bootstrap.sql -f scripts/tests/ci-correction-fixtures.sql
+          done
+          for suite in overtime arena; do
+            pnpm exec vitest run --config "scripts/$suite-correction/vitest.config.ts" "scripts/$suite-correction/postgres.test.ts"
+          done
 
       - name: Check entering-game records on PostgreSQL
         env:
