@@ -167,3 +167,16 @@ test("workflow actions stay SHA-pinned and read-only jobs discard checkout crede
   assert.deepEqual(seenWriters, writers, "only the two data publishers retain checkout credentials");
   assert.ok(pins.size >= 6, "scan covers every action in the current workflows");
 });
+
+test("every Python test file sits in a directory the gate discovers", () => {
+  const gate = readFileSync(new URL("../check.sh", import.meta.url), "utf8");
+  const roots = [...gate.matchAll(/unittest discover -s (\S+) -p 'test_\*\.py'/g)].map(match => match[1]);
+  const listed = spawnSync("git", ["ls-files", "*test_*.py"], { cwd: root, encoding: "utf8" });
+  assert.equal(listed.status, 0, listed.stderr);
+  const files = listed.stdout.split("\n").filter(file => /(^|\/)test_[^/]*\.py$/.test(file))
+    .filter(file => !file.startsWith("docs/") && !file.startsWith("fatigue-shooting-qa/"));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    assert.ok(roots.includes(path.dirname(file)), `${file} is never run by scripts/check.sh`);
+  }
+});

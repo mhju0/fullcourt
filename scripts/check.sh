@@ -54,6 +54,7 @@ run_checks() {
   step node --test scripts/tests/*.test.mjs
   step "$py" -m unittest discover -s scripts/tests -p 'test_*.py' -v
   step "$py" -m unittest discover -s ml/tests -p 'test_*.py' -v
+  step "$py" -m unittest discover -s scripts/history-correction -p 'test_*.py' -v
   [ "$part" = checks ] || run_build
   # Run last so new advisories cannot mask correctness failures (docs/DECISIONS.md D-47).
   step pnpm audit --prod
