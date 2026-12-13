@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getCompletedGamesWithFatigueCoverage } from "@/lib/db/queries";
 
+// Exercise the query builder here. serverless-pool.pg.ts checks the transaction and timeout.
+vi.mock("@/lib/db/bounded-read", () => ({
+  boundedRead: (db: unknown, read: (tx: unknown) => unknown) => read(db),
+}));
+
 const query = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", async () => {
   const { drizzle } = await import("drizzle-orm/node-postgres");

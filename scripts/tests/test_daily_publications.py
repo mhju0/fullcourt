@@ -161,4 +161,14 @@ class GitPublicationTests(unittest.TestCase):
             self.assertFalse((root / "manifest.json").exists())
 
 
+class FailureReasonTests(unittest.TestCase):
+    def test_git_failure_names_the_subcommand_without_its_output(self):
+        error = subprocess.CalledProcessError(1, ["git", "push", "origin", "HEAD:refs/heads/data-publications"],
+                                              stderr="remote: token ghs_secret rejected")
+        self.assertEqual(publisher.failure_reason(error), "CalledProcessError from git push")
+        for command in (["node", "private-path"], ["git", "private-argument"]):
+            self.assertEqual(publisher.failure_reason(subprocess.CalledProcessError(1, command)), "CalledProcessError")
+        self.assertEqual(publisher.failure_reason(ValueError("Unexpected publication tree at /tmp/x")), "ValueError")
+
+
 if __name__ == "__main__": unittest.main()

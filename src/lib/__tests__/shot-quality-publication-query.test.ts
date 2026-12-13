@@ -2,6 +2,11 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getLatestPublishedShotQualitySeason } from "@/lib/db/queries";
 
+// Exercise the query builder here. serverless-pool.pg.ts checks the transaction and timeout.
+vi.mock("@/lib/db/bounded-read", () => ({
+  boundedRead: (db: unknown, read: (tx: unknown) => unknown) => read(db),
+}));
+
 const execute = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ db: { execute } }));
 const dialect = new PgDialect();

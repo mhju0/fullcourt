@@ -79,7 +79,7 @@ its reason until its screen is rebuilt. Checks of single pre-2.0 screens wait in
 
 | Workflow | Purpose |
 | --- | --- |
-| `.github/workflows/ci.yml` | Correctness/build checks, secret-free browser smoke, real disposable PostgreSQL contracts; required `verify` aggregates all three |
+| `.github/workflows/ci.yml` | Correctness checks, production build, secret-free browser smoke of that build, real disposable PostgreSQL contracts; required `verify` aggregates all four |
 | `.github/workflows/daily-update.yml` | Season-gated daily ingest at 21:17 UTC; blocked manual sources reject before secret use |
 | `.github/workflows/season-publications.yml` | Current-season observations at 10:50 and 21:50 UTC; isolated collection, then validated publication to `data-publications` with required Shooting health |
 | `.github/workflows/probe-data-sources.yml` | Provider reachability diagnostics, plus a check that the daily season gate reads ESPN's dates rather than the calendar fallback; not proof of successful data ingestion |
@@ -219,7 +219,7 @@ Escape/shortcut focus return and rapid close/reopen. It aborts non-loopback brow
 It does not prove hosted preview connectivity, provider data, physical-device behavior or
 accessibility outside those flows. The fixture spec is excluded from the full connected suite.
 
-CI transfers only its credential-free `.next` build to the browser job, excluding cache; test
+The `build` job (`scripts/check.sh --part build`) runs beside `checks` (`--part checks`, every other step), so the browser job starts once the build is ready. Together the three parts run exactly the default gate; `scripts/tests/release-gate.test.mjs` pins that. CI transfers only the credential-free `.next` build to the browser job, excluding cache; test
 failure reports are retained seven days. The browser gate installs only Chromium's headless
 shell and system dependencies, matching both smoke projects' default headless configuration.
 It skips the unused full browser download. It caches `~/.cache/ms-playwright` keyed by the
@@ -277,3 +277,9 @@ The Node-only maintenance monitor and provider probe disable setup-node package-
 변조 해시, 거짓 Content-Length·stream 초과, 이전 공개본 pin, 불완전 상세와 fallback을 검사한다.
 앱과 데이터 reader/publisher의 frozen SHA는 Class-3 독립 검토를 통과해야 한다.
 현재 운영은 [공개 정책](EARLY_SEASON_PUBLICATION.md)을 따른다.
+
+### Audit safeguards (2026-12-14)
+
+The PostgreSQL job maps its disposable service to ports 55436 and 55437 for the overtime and arena suites. It creates separate databases with synthetic rows from `scripts/tests/ci-integrity-bootstrap.sql` and `scripts/tests/ci-correction-fixtures.sql`. These fixtures are for empty test databases only. The ordinary local gate skips the two live transaction suites unless their dedicated contract URLs are set.
+
+Configure `CRON_SECRET` even for local cron tests. A missing secret returns 503 before any work. Dispatch daily and current-season database jobs from main. Checkout tokens are not retained. The final publication steps use the runner's GitHub CLI with a step-scoped token.

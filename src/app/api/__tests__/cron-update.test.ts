@@ -175,6 +175,13 @@ describe("GET /api/cron/update", () => {
     delete process.env.CRON_SECRET;
   });
 
+  it("fails closed without a configured secret outside Vercel", async () => {
+    delete process.env.CRON_SECRET;
+    expect((await GET(req())).status).toBe(503);
+    expect(selectWhere).not.toHaveBeenCalled();
+    expect(refreshGame).not.toHaveBeenCalled();
+  });
+
   it("rejects a request without the cron secret", async () => {
     const res = await GET(req());
     expect(res.status).toBe(401);

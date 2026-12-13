@@ -2786,3 +2786,19 @@ The team calendar shows regular-season games. An empty date makes no claim about
 Show League section links only when their destinations are available. On narrow screens, the selected game comparison provides a keyboard route back to its schedule row. Changing a team resets its failed artwork state.
 
 Within one worker, concurrent requests for the same season and month may share a pending calendar read for up to five seconds. Discard the entry on success or failure. Keep the existing database connection limits and edge cache policy.
+
+## D-188 — CI build job; serverless read cap left open (2026-12-13)
+
+CI builds the app in its own `build` job beside `checks`; `browser` needs only `build`, and the required `verify` aggregates `checks`, `build`, `browser` and `postgres`. `scripts/check.sh --part checks` therefore leaves the build out, `--part build` runs it, and the default run still executes every step. `scripts/tests/release-gate.test.mjs` proves the three CI parts run exactly the default gate. A part with no `--fast` checks now fails instead of printing `GATE: PASS`. The browser gate still tests the same credential-free build artifact.
+
+Read queries on Vercel still have no server-side statement cap, so a read that outlives the route's 30s `maxDuration` keeps running on Postgres. A session-level `statement_timeout` was tried and withdrawn: Vercel connects through the Supabase transaction pooler, which does not carry session state, and its effect there could not be shown from this branch. Any later cap must be proven through port 6543 on a preview, or set transaction-locally on the read paths as the writers already do.
+
+## D-189 — Bound analytical reads and preserve missing overtime evidence (2026-12-14)
+
+Historical fatigue evidence, coverage and shot-grid reads use read-only transactions with a transaction-local 20-second statement cap. Respect shorter database limits. This confines the extra round trips to these analytical queries and avoids leaking state through pooled connections. The limit is per statement, not an overall request deadline. Cron updates require a configured bearer secret on every host.
+
+Stats schedule inserts still default to zero overtime periods when evidence is absent. On conflict, a skipped, failed or incomplete lookup preserves the existing count. A confirmed final period or accepted fixture correction can replace it. The CDN policy and blocked manual seed tasks remain unchanged.
+
+## D-190 — Isolate publication credentials and exercise correction contracts (2026-12-14)
+
+All checkouts discard credentials. Only the publishing steps receive Git push credentials through the GitHub CLI helper. Daily and seasonal database jobs require main. CI runs both correction transaction suites against synthetic templates in dedicated databases on the existing PostgreSQL service. Keep the tools' exact host, port and database guards. These tests do not attest to private source evidence or authorize a production correction.

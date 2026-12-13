@@ -275,10 +275,18 @@ def main():
             git("worktree", "remove", "--force", str(checkout), check=False)
     return 0
 
+def failure_reason(error):
+    """Name the failure without its message, which can carry git or validator output."""
+    if isinstance(error, subprocess.CalledProcessError) and isinstance(error.cmd, (list, tuple)) and len(error.cmd) > 1 and error.cmd[0] == "git" and error.cmd[1] in (
+        "fetch", "rev-parse", "show", "ls-remote", "worktree", "switch", "rm", "ls-tree", "config", "add", "commit", "push"
+    ):
+        return f"{type(error).__name__} from git {error.cmd[1]}"
+    return type(error).__name__
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
         raise SystemExit(main())
-    except Exception:
-        logging.error("Publication did not pass all checks; inspect the module and Shooting health verdicts.")
+    except Exception as error:
+        logging.error("Publication did not pass all checks (%s); inspect the module and Shooting health verdicts.", failure_reason(error))
         raise SystemExit(1)

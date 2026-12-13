@@ -1,6 +1,6 @@
 {
   "name": "fullcourt",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "license": "UNLICENSED",
   "packageManager": "pnpm@11.8.0",
@@ -26,13 +26,11 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
-    "lucide-react": "^1.88.0",
     "next": "16.5.1",
     "pg": "8.23.1",
     "postgres": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "recharts": "^3.11.3",
     "swr": "^2.5.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"

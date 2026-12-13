@@ -47,7 +47,7 @@ def build_schedule_upsert_sql(policy: ScheduleUpsertPolicy) -> str:
     assignments.append(f"status = CASE WHEN {protect} THEN games.status ELSE EXCLUDED.status END")
 
     if policy.update_overtime_periods:
-        assignments.append(f"overtime_periods = CASE WHEN {protect} THEN games.overtime_periods ELSE EXCLUDED.overtime_periods END")
+        assignments.append(f"overtime_periods = CASE WHEN {protect} OR NOT %s THEN games.overtime_periods ELSE EXCLUDED.overtime_periods END")
     if policy.update_game_type:
         assignments.append("game_type = EXCLUDED.game_type")
 

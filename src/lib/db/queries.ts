@@ -21,6 +21,7 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "./index";
+import { boundedRead } from "./bounded-read";
 import { slateOrder } from "./slate-order";
 import { gameTeamRecordsQuery } from "./game-team-records";
 import { cupSnapshotPendingSides, needsCupScheduleContext, type CupFatigueContext, type CupPendingSides, type CupPhysicalGame, type CupTargetSnapshot } from "@/lib/cup-fatigue-readiness";
@@ -915,7 +916,7 @@ export async function getCompletedGamesWithFatigue(): Promise<HistoricalGameEvid
   const homeFatigue = latestFatigueSubquery("home_fatigue_latest");
   const awayFatigue = latestFatigueSubquery("away_fatigue_latest");
 
-  return db
+  return boundedRead(db, tx => tx
     .select({
       date: games.date,
       season: games.season,
@@ -940,7 +941,7 @@ export async function getCompletedGamesWithFatigue(): Promise<HistoricalGameEvid
         isNotNull(games.homeScore),
         isNotNull(games.awayScore)
       )
-    );
+    ));
 }
 
 /** Count the same evidence population without transferring every historical game. */
@@ -950,14 +951,14 @@ export async function getCompletedGamesWithFatigueCoverage(): Promise<{
 }> {
   const homeFatigue = latestFatigueSubquery("coverage_home_latest");
   const awayFatigue = latestFatigueSubquery("coverage_away_latest");
-  const [row] = await db
+  const [row] = await boundedRead(db, tx => tx
     .select({ total: count(), latest: max(games.date) })
     .from(games)
     .innerJoin(homeFatigue, and(eq(homeFatigue.gameId, games.id), eq(homeFatigue.teamId, games.homeTeamId)))
     .innerJoin(awayFatigue, and(eq(awayFatigue.gameId, games.id), eq(awayFatigue.teamId, games.awayTeamId)))
     .where(publishableGames(
       eq(games.status, "final"), isNotNull(games.homeScore), isNotNull(games.awayScore)
-    ));
+    )));
   return {
     games: Number(row?.total ?? 0),
     latestEvidenceDate: row?.latest ? String(row.latest) : null,
@@ -1617,7 +1618,7 @@ function mapShotQualityRow(row: ShotQualityGridRow): ShotQualityCell {
  * model gets a null sub-object. Returns [] when the season has no league cells (not an error).
  */
 export async function getShotQualityGrid(season: string): Promise<ShotQualityCell[]> {
-  const rows = (await db.execute(sql`
+  const rows = (await boundedRead(db, tx => tx.execute(sql`
     SELECT
       g.cell_x          AS cell_x,
       g.cell_y          AS cell_y,
@@ -1647,19 +1648,19 @@ export async function getShotQualityGrid(season: string): Promise<ShotQualityCel
       AND base.model_version = ${SHOT_MODEL_BASELINE}
     WHERE g.team_id IS NULL AND g.fga > 0 AND g.season = ${season}
     ORDER BY g.cell_x, g.cell_y
-  `)).rows as unknown as ShotQualityGridRow[];
+  `))).rows as unknown as ShotQualityGridRow[];
 
   return rows.map(mapShotQualityRow);
 }
 
 /** Newest positive raw league grid. Model readiness is measured independently across every cell. */
 export async function getLatestPublishedShotQualitySeason(beforeSeason?: string): Promise<string | null> {
-  const rows = (await db.execute(sql`
+  const rows = (await boundedRead(db, tx => tx.execute(sql`
     SELECT max(g.season) AS latest
     FROM shot_grid g
     WHERE g.team_id IS NULL AND g.fga > 0
       AND ${beforeSeason ? sql`g.season < ${beforeSeason}` : sql`true`}
-  `)).rows as unknown as { latest: string | null }[];
+  `))).rows as unknown as { latest: string | null }[];
 
   return rows[0]?.latest ? String(rows[0].latest) : null;
 }
