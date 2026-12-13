@@ -2786,3 +2786,9 @@ The team calendar shows regular-season games. An empty date makes no claim about
 Show League section links only when their destinations are available. On narrow screens, the selected game comparison provides a keyboard route back to its schedule row. Changing a team resets its failed artwork state.
 
 Within one worker, concurrent requests for the same season and month may share a pending calendar read for up to five seconds. Discard the entry on success or failure. Keep the existing database connection limits and edge cache policy.
+
+## D-188 — CI build job; serverless read cap left open (2026-12-13)
+
+CI builds the app in its own `build` job beside `checks`; `browser` needs only `build`, and the required `verify` aggregates `checks`, `build`, `browser` and `postgres`. `scripts/check.sh --part checks` therefore leaves the build out, `--part build` runs it, and the default run still executes every step. `scripts/tests/release-gate.test.mjs` proves the three CI parts run exactly the default gate. A part with no `--fast` checks now fails instead of printing `GATE: PASS`. The browser gate still tests the same credential-free build artifact.
+
+Read queries on Vercel still have no server-side statement cap, so a read that outlives the route's 30s `maxDuration` keeps running on Postgres. A session-level `statement_timeout` was tried and withdrawn: Vercel connects through the Supabase transaction pooler, which does not carry session state, and its effect there could not be shown from this branch. Any later cap must be proven through port 6543 on a preview, or set transaction-locally on the read paths as the writers already do.
