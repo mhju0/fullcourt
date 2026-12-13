@@ -18,11 +18,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
-  if (Boolean(process.env.VERCEL) || Boolean(cronSecret)) {
-    if (!cronSecret) return NextResponse.json({ error: "Server misconfiguration: set CRON_SECRET in the project environment for Vercel cron" }, { status: 503 });
-    const auth = request.headers.get("authorization");
-    if (!auth || !constantTimeEqual(auth, `Bearer ${cronSecret}`)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  if (!cronSecret?.trim()) return NextResponse.json({ error: "Cron authentication is not configured" }, { status: 503 });
+  const auth = request.headers.get("authorization");
+  if (!auth || !constantTimeEqual(auth, `Bearer ${cronSecret}`)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const deadlineMs = Date.now() + ROUTE_BUDGET_MS;
   const today = formatEasternDateKey();
