@@ -134,7 +134,7 @@ test("browser gate installs only the headless shell used by every smoke project"
   }
 });
 
-test("workflow actions stay SHA-pinned and read-only jobs discard checkout credentials", () => {
+test("workflow actions stay SHA-pinned and all jobs discard checkout credentials", () => {
   const directory = new URL("../../.github/workflows/", import.meta.url);
   const writers = new Set(["season-publications.yml/publish", "officiating-refresh.yml/propose"]);
   const pins = new Map();
@@ -153,15 +153,22 @@ test("workflow actions stay SHA-pinned and read-only jobs discard checkout crede
       const checkoutIndex = job.indexOf("uses: actions/checkout@");
       if (checkoutIndex < 0) continue;
       const checkout = job.slice(checkoutIndex).split(/\n      - /)[0];
+      assert.match(checkout, /persist-credentials: false/, identity);
+      if (job.includes("secrets.DATABASE_URL")) {
+        assert.match(job, /^    if: github.ref == 'refs\/heads\/main'$/m, identity);
+      }
       if (writers.has(identity)) {
         seenWriters.add(identity);
         assert.match(job, /contents: write/, identity);
+        assert.match(job, /GH_TOKEN: \$\{\{ github.token \}\}/, identity);
+        assert.ok(job.includes("!gh auth git-credential"), identity);
+        assert.ok(job.indexOf("GH_TOKEN:") > job.lastIndexOf("pnpm install"), identity);
       } else {
-        assert.match(checkout, /persist-credentials: false/, identity);
+        assert.doesNotMatch(job, /contents: write/, identity);
       }
     }
   }
-  assert.deepEqual(seenWriters, writers, "only the two data publishers retain checkout credentials");
+  assert.deepEqual(seenWriters, writers, "only the two data publishers request write access");
   assert.ok(pins.size >= 6, "scan covers every action in the current workflows");
 });
 

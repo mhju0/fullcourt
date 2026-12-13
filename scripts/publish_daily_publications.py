@@ -277,7 +277,9 @@ def main():
 
 def failure_reason(error):
     """Name the failure without its message, which can carry git or validator output."""
-    if isinstance(error, subprocess.CalledProcessError) and isinstance(error.cmd, (list, tuple)) and len(error.cmd) > 1:
+    if isinstance(error, subprocess.CalledProcessError) and isinstance(error.cmd, (list, tuple)) and len(error.cmd) > 1 and error.cmd[0] == "git" and error.cmd[1] in (
+        "fetch", "rev-parse", "show", "ls-remote", "worktree", "switch", "rm", "ls-tree", "config", "add", "commit", "push"
+    ):
         return f"{type(error).__name__} from git {error.cmd[1]}"
     return type(error).__name__
 

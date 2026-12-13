@@ -38,10 +38,8 @@ jobs:
           year = now.year if now.month >= 10 else now.year - 1
           season = os.environ.get('REQUESTED_SEASON') or f'{year}-{str(year+1)[-2:]}'
           if not re.fullmatch(r'20\d{2}-\d{2}', season): raise SystemExit('Invalid season')
-          active = not (os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and now.month in (7, 8, 9))
           with open(os.environ['GITHUB_ENV'], 'a') as f:
-              f.write(f'REVIEW_SEASON={season}\nOFFICIATING_ACTIVE={str(active).lower()}\n')
-          if not active: print('Offseason: scheduled refresh skipped; manual refresh remains available.')
+              f.write(f'REVIEW_SEASON={season}\nOFFICIATING_ACTIVE=true\n')
           PY
       - name: Collect complete source snapshot
         if: env.OFFICIATING_ACTIVE == 'true'
@@ -94,6 +92,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Removed first so a report the publisher dropped is dropped here too.
       - name: Clear published officiating files
         run: rm -rf public/data/officiating src/data/officiating.json
@@ -113,7 +113,7 @@ jobs:
           git add src/data/officiating.json public/data/officiating
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Refresh NBA officiating reports'
-          git push origin "$branch"
+          git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin "$branch"
           cat > /tmp/pr-body.md <<'BODY'
           Refresh the selected season from a complete NBA L2M snapshot, including revisions to previously collected reports. Incomplete snapshots and removed game IDs block publication.
 

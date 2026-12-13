@@ -166,6 +166,8 @@ class FailureReasonTests(unittest.TestCase):
         error = subprocess.CalledProcessError(1, ["git", "push", "origin", "HEAD:refs/heads/data-publications"],
                                               stderr="remote: token ghs_secret rejected")
         self.assertEqual(publisher.failure_reason(error), "CalledProcessError from git push")
+        for command in (["node", "private-path"], ["git", "private-argument"]):
+            self.assertEqual(publisher.failure_reason(subprocess.CalledProcessError(1, command)), "CalledProcessError")
         self.assertEqual(publisher.failure_reason(ValueError("Unexpected publication tree at /tmp/x")), "ValueError")
 
 
