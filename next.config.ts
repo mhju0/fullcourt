@@ -7,7 +7,7 @@ import { worktreeFreeTsconfig } from "./scripts/nested-worktrees.mjs";
 
 // Content-Security-Policy. The app is a read-only dashboard with no user-authored
 // HTML, so 'unsafe-inline' for script/style (required by Next's hydration bootstrap
-// + Recharts/Tailwind inline styles) is an acceptable trade for not running nonce
+// + Tailwind and component inline styles) is an acceptable trade for not running nonce
 // middleware. 'unsafe-eval' is dev-only (React Fast Refresh); prod omits it.
 // connect-src is scoped to Supabase Realtime and Sentry's error intake; img-src to the one team-logo CDN,
 // a.espncdn.com. (cdn.nba.com was dropped on 2026-07-28 — ESPN draws all 30 marks on light.)
