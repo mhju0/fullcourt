@@ -79,7 +79,7 @@ its reason until its screen is rebuilt. Checks of single pre-2.0 screens wait in
 
 | Workflow | Purpose |
 | --- | --- |
-| `.github/workflows/ci.yml` | Correctness/build checks, secret-free browser smoke, real disposable PostgreSQL contracts; required `verify` aggregates all three |
+| `.github/workflows/ci.yml` | Correctness checks, production build, secret-free browser smoke of that build, real disposable PostgreSQL contracts; required `verify` aggregates all four |
 | `.github/workflows/daily-update.yml` | Season-gated daily ingest at 21:17 UTC; blocked manual sources reject before secret use |
 | `.github/workflows/season-publications.yml` | Current-season observations at 10:50 and 21:50 UTC; isolated collection, then validated publication to `data-publications` with required Shooting health |
 | `.github/workflows/probe-data-sources.yml` | Provider reachability diagnostics, plus a check that the daily season gate reads ESPN's dates rather than the calendar fallback; not proof of successful data ingestion |
@@ -219,7 +219,7 @@ Escape/shortcut focus return and rapid close/reopen. It aborts non-loopback brow
 It does not prove hosted preview connectivity, provider data, physical-device behavior or
 accessibility outside those flows. The fixture spec is excluded from the full connected suite.
 
-CI transfers only its credential-free `.next` build to the browser job, excluding cache; test
+The `build` job (`scripts/check.sh --part build`) runs beside `checks` (`--part checks`, every other step), so the browser job starts once the build is ready. Together the three parts run exactly the default gate; `scripts/tests/release-gate.test.mjs` pins that. CI transfers only the credential-free `.next` build to the browser job, excluding cache; test
 failure reports are retained seven days. The browser gate installs only Chromium's headless
 shell and system dependencies, matching both smoke projects' default headless configuration.
 It skips the unused full browser download. It caches `~/.cache/ms-playwright` keyed by the

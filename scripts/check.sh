@@ -1,7 +1,9 @@
 #!/bin/sh
 # Release gate: runs the checks the PR CI runs (.github/workflows/ci.yml).
-# Usage: scripts/check.sh [--fast] [--part checks|browser]
+# Usage: scripts/check.sh [--fast] [--part checks|build|browser]
 # --fast: lint, typecheck, unit tests only (no build, browser, network or audit).
+# --part checks runs everything except the production build; CI runs --part build in a
+# parallel job so the browser gate starts without waiting for the tests. The default runs all.
 # Environment setup (install, Python deps, build artifact download) stays in CI.
 set -eu
 
@@ -15,11 +17,11 @@ while [ $# -gt 0 ]; do
       part=$2
       shift
       ;;
-    *) echo "usage: scripts/check.sh [--fast] [--part checks|browser]" >&2; exit 2 ;;
+    *) echo "usage: scripts/check.sh [--fast] [--part checks|build|browser]" >&2; exit 2 ;;
   esac
   shift
 done
-case "$part" in all | checks | browser) ;; *) echo "unknown part: $part" >&2; exit 2 ;; esac
+case "$part" in all | checks | build | browser) ;; *) echo "unknown part: $part" >&2; exit 2 ;; esac
 
 cd "$(dirname "$0")/.."
 trap 'rc=$?; [ "$rc" -eq 0 ] || echo "GATE: FAIL"' EXIT
@@ -52,18 +54,26 @@ run_checks() {
   step node --test scripts/tests/*.test.mjs
   step "$py" -m unittest discover -s scripts/tests -p 'test_*.py' -v
   step "$py" -m unittest discover -s ml/tests -p 'test_*.py' -v
-  step pnpm build
+  [ "$part" = checks ] || run_build
   # Run last so new advisories cannot mask correctness failures (docs/DECISIONS.md D-47).
   step pnpm audit --prod
+}
+
+run_build() {
+  step pnpm build
 }
 
 run_browser() {
   step heavy browser -- pnpm exec playwright test --config playwright.smoke.config.ts
 }
 
+# A part with no --fast checks would otherwise print GATE: PASS having run nothing.
+case "$fast:$part" in 1:build | 1:browser) echo "$part part has no --fast checks" >&2; exit 2 ;; esac
+
 case "$part" in
   checks) run_checks ;;
-  browser) [ "$fast" -eq 0 ] || { echo "browser part has no --fast checks"; }; [ "$fast" -eq 1 ] || run_browser ;;
+  build) run_build ;;
+  browser) run_browser ;;
   all)
     run_checks
     [ "$fast" -eq 1 ] || run_browser
