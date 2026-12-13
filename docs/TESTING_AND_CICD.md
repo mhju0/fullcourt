@@ -277,3 +277,9 @@ The Node-only maintenance monitor and provider probe disable setup-node package-
 변조 해시, 거짓 Content-Length·stream 초과, 이전 공개본 pin, 불완전 상세와 fallback을 검사한다.
 앱과 데이터 reader/publisher의 frozen SHA는 Class-3 독립 검토를 통과해야 한다.
 현재 운영은 [공개 정책](EARLY_SEASON_PUBLICATION.md)을 따른다.
+
+### Audit safeguards (2026-12-14)
+
+The PostgreSQL job maps its disposable service to ports 55436 and 55437 for the overtime and arena suites. It creates separate databases with synthetic rows from `scripts/tests/ci-integrity-bootstrap.sql` and `scripts/tests/ci-correction-fixtures.sql`. These fixtures are for empty test databases only. The ordinary local gate skips the two live transaction suites unless their dedicated contract URLs are set.
+
+Configure `CRON_SECRET` even for local cron tests. A missing secret returns 503 before any work. Dispatch daily and current-season database jobs from main. Checkout tokens are not retained. The final publication steps use the runner's GitHub CLI with a step-scoped token.

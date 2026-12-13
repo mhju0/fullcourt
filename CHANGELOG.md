@@ -1,5 +1,12 @@
 # Release history
 
+## 2.1.1 — 2026-12-14
+
+- Schedule refreshes preserve recorded overtime when the provider skips or fails a lookup. Confirmed regulation games can still correct the count to zero.
+- Historical fatigue and shot-grid queries respect a server-side time limit. Cron updates require authentication on every host.
+- CI builds alongside tests and now checks historical corrections against disposable PostgreSQL fixtures. Publishing jobs discard checkout credentials and report failures without printing command output.
+- Removed unused chart and icon dependencies.
+
 ## 2.1.0 — 2026-12-13
 
 - Tonight pairs the selected game with its schedule comparison. Rest labels stay readable across lines, and changing games restores a team logo after an image failure.
