@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import sqlite3
-from types import SimpleNamespace
-from unittest.mock import Mock, patch
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+import pandas as pd
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(SCRIPTS_DIR) not in sys.path:
@@ -39,10 +41,19 @@ class ScheduleUpsertContractTests(unittest.TestCase):
         box = Mock()
         endpoints = SimpleNamespace(boxscoresummaryv2=SimpleNamespace(BoxScoreSummaryV2=box))
         with patch.dict(sys.modules, {"nba_api.stats.endpoints": endpoints}):
-            for period, expected in [(4, 0), ("6", 2), (3, None), (None, None), (5.5, None), ("bad", None)]:
-                frame = SimpleNamespace(empty=False, columns=["PERIOD"], iloc=[{"PERIOD": period}])
-                box.return_value.get_data_frames.return_value = [frame]
+            summary = box.return_value.game_summary.get_data_frame
+            for period, expected in [(4, 0), ("6", 2), (3, None), (5.5, None), (float("nan"), None)]:
+                summary.return_value = pd.DataFrame([{
+                    "GAME_ID": "0000000123", "GAME_STATUS_ID": 3, "LIVE_PERIOD": period,
+                }])
                 self.assertEqual(fetch_overtime_periods("123", delay_seconds=0), expected)
+            for gid, status in [("0000000124", 3), ("0000000123", 2)]:
+                summary.return_value = pd.DataFrame([{
+                    "GAME_ID": gid, "GAME_STATUS_ID": status, "LIVE_PERIOD": 4,
+                }])
+                self.assertIsNone(fetch_overtime_periods("123", delay_seconds=0))
+            summary.return_value = pd.DataFrame()
+            self.assertIsNone(fetch_overtime_periods("123", delay_seconds=0))
             box.side_effect = TimeoutError("private detail")
             with self.assertLogs(level="WARNING") as logs:
                 self.assertIsNone(fetch_overtime_periods("123", delay_seconds=0))
