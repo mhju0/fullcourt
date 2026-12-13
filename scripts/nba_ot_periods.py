@@ -6,12 +6,13 @@ Derived from the final period index (period 5 after regulation = 1 OT).
 
 from __future__ import annotations
 
+import logging
 import time
 
 
-def fetch_overtime_periods(game_id: str, *, delay_seconds: float = 0.65) -> int:
+def fetch_overtime_periods(game_id: str, *, delay_seconds: float = 0.65) -> int | None:
     """
-    Return count of overtime periods (0 if regulation or lookup fails).
+    Return count of overtime periods (0 for regulation, None for missing evidence).
 
     Rate-limited: sleeps `delay_seconds` before each HTTP call.
     """
@@ -31,10 +32,11 @@ def fetch_overtime_periods(game_id: str, *, delay_seconds: float = 0.65) -> int:
                     if raw is None:
                         continue
                     try:
-                        period = int(float(raw))
+                        period = float(raw)
                     except (TypeError, ValueError):
                         continue
-                    return max(0, period - 4)
+                    if period.is_integer() and period >= 4:
+                        return int(period) - 4
     except Exception as exc:
-        print(f"      [OT] {gid}: {exc}")
-    return 0
+        logging.warning("OT lookup failed for %s (%s)", gid, type(exc).__name__)
+    return None

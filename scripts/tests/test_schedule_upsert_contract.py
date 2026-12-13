@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import sqlite3
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 import sys
 import unittest
 from pathlib import Path
@@ -10,6 +13,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+from nba_ot_periods import fetch_overtime_periods
 from schedule_upsert_contract import (  # noqa: E402
     CDN_SCHEDULE_UPSERT_POLICY,
     STATS_SCHEDULE_UPSERT_POLICY,
@@ -31,6 +35,34 @@ class ScheduleUpsertContractTests(unittest.TestCase):
         self.assertIn("COALESCE(EXCLUDED.home_score, games.home_score)", sql)
         self.assertIn("games.status = 'final'", sql)
 
+    def test_period_lookup_distinguishes_regulation_from_missing_or_invalid_data(self):
+        box = Mock()
+        endpoints = SimpleNamespace(boxscoresummaryv2=SimpleNamespace(BoxScoreSummaryV2=box))
+        with patch.dict(sys.modules, {"nba_api.stats.endpoints": endpoints}):
+            for period, expected in [(4, 0), ("6", 2), (3, None), (None, None), (5.5, None), ("bad", None)]:
+                frame = SimpleNamespace(empty=False, columns=["PERIOD"], iloc=[{"PERIOD": period}])
+                box.return_value.get_data_frames.return_value = [frame]
+                self.assertEqual(fetch_overtime_periods("123", delay_seconds=0), expected)
+            box.side_effect = TimeoutError("private detail")
+            with self.assertLogs(level="WARNING") as logs:
+                self.assertIsNone(fetch_overtime_periods("123", delay_seconds=0))
+            self.assertNotIn("private detail", str(logs.output))
+
+    def test_missing_evidence_preserves_existing_ot_but_confirmed_regulation_clears_it(self):
+        sql = build_schedule_upsert_sql(STATS_SCHEDULE_UPSERT_POLICY).replace("%s", "?")
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("""CREATE TABLE games (external_id PRIMARY KEY, date, season,
+                   home_team_id, away_team_id, home_score, away_score, status,
+                   overtime_periods INTEGER NOT NULL, game_type)""")
+        def write(periods, known):
+            db.execute(sql, ("g", "2026-01-01", "2025-26", 1, 2, 99, 98, "final", periods, "regular", known))
+            return db.execute("SELECT overtime_periods FROM games").fetchone()[0]
+        self.assertEqual(write(0, False), 0)
+        self.assertEqual(write(2, True), 2)
+        self.assertEqual(write(0, False), 2)
+        self.assertEqual(write(0, True), 0)
+
     def test_stats_results_refresh_outcomes_without_reassigning_game_dates(self) -> None:
         policy = STATS_SCHEDULE_UPSERT_POLICY
         sql = build_schedule_upsert_sql(policy)
@@ -42,7 +74,9 @@ class ScheduleUpsertContractTests(unittest.TestCase):
         self.assertTrue(policy.update_game_type)
         self.assertNotIn("    date = EXCLUDED.date", sql)
         self.assertIn("ELSE EXCLUDED.home_score END", sql)
-        self.assertIn("ELSE EXCLUDED.overtime_periods END", sql)
+        self.assertIn("OR NOT %s THEN games.overtime_periods ELSE EXCLUDED.overtime_periods END", sql)
+        self.assertEqual(sql.count("%s"), 11)
+        self.assertEqual(build_schedule_upsert_sql(CDN_SCHEDULE_UPSERT_POLICY).count("%s"), 10)
         self.assertIn("game_type = EXCLUDED.game_type", sql)
 
 

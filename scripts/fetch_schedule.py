@@ -284,7 +284,7 @@ def _pair_games_dataframe(
         if is_final and not skip_ot:
             ot_periods = fetch_overtime_periods(gid_str)
         else:
-            ot_periods = 0
+            ot_periods = None
         game_type = game_type_override or get_game_type(gid_str, home["GAME_DATE"])
 
         accepted = apply_game_input_correction(home["GAME_DATE"], home_abbr, away_abbr,
@@ -298,8 +298,10 @@ def _pair_games_dataframe(
             home_score,
             away_score,
             status,
-            accepted["overtimePeriods"],
+            accepted["overtimePeriods"] if accepted["overtimePeriods"] is not None else 0,
             accepted["gameType"],
+            # The last parameter is for the conflict clause only. New rows still require an integer.
+            accepted["overtimePeriods"] is not None,
         ))
 
     if skipped_non_regular:
