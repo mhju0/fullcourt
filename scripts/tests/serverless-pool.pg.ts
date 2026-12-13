@@ -1,3 +1,4 @@
+import { boundedRead } from "../../src/lib/db/bounded-read";
 import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
 import { createDatabase, createDbPool, dbPoolConfig } from "../../src/lib/db/pool";
@@ -34,6 +35,17 @@ async function main() {
     pass("transactions commit and rollback temporary writes without persistent mutations");
 
     const baseline = (await db.execute(sql`select current_setting('statement_timeout') as statement, current_setting('lock_timeout') as lock`)).rows[0];
+    await assert.rejects(
+      boundedRead(db, tx => tx.execute(sql`select pg_sleep(1)`), 50),
+      (error: unknown) => (error as { cause?: { code?: string } }).cause?.code === "57014",
+    );
+    const read = await boundedRead(db, tx => tx.execute(sql`
+      select current_setting('transaction_read_only') as mode, current_setting('statement_timeout') as cap
+    `));
+    assert.deepEqual(read.rows[0], { mode: "on", cap: "20s" });
+    assert.equal((await db.execute(sql`select current_setting('statement_timeout') as cap`)).rows[0].cap, baseline.statement);
+    pass("analytical reads time out on the server and leave no session state");
+
     await assert.rejects(withCronDbDeadline(db, Date.now() + 60, tx => tx.execute(sql`select pg_sleep(0.2)`)));
     const restored = (await db.execute(sql`select current_setting('statement_timeout') as statement, current_setting('lock_timeout') as lock`)).rows[0];
     assert.deepEqual(restored, baseline);
