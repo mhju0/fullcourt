@@ -22,12 +22,9 @@ test("aggregate shell refuses failed, cancelled, skipped and missing results", (
   const script = body.split("\n").map(line => line.slice(10)).join("\n");
   const states = ["success", "failure", "cancelled", "skipped", ""];
   const names = ["CHECKS_RESULT", "BUILD_RESULT", "BROWSER_RESULT", "POSTGRES_RESULT"];
-  // Every gate failing alone, every non-success state, and the all-success case.
-  const cases = [names.map(() => "success")];
-  for (let gate = 0; gate < names.length; gate += 1) {
-    for (const state of states.slice(1)) cases.push(names.map((_, index) => index === gate ? state : "success"));
-  }
-  for (const state of states.slice(1)) cases.push(names.map(() => state));
+  let cases = [[]];
+  for (let gate = 0; gate < names.length; gate += 1) cases = cases.flatMap(prefix => states.map(state => [...prefix, state]));
+  assert.equal(cases.length, states.length ** names.length);
   for (const values of cases) {
     const env = { ...process.env, ...Object.fromEntries(names.map((name, index) => [name, values[index]])) };
     const result = spawnSync("bash", ["-c", script], { env, encoding: "utf8", timeout: 2_000 });
