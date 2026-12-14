@@ -66,10 +66,11 @@ export function FindButton() {
       })
   }, [])
 
-  const open = useCallback(() => {
+  const open = useCallback((trigger?: HTMLElement) => {
     const node = dialog.current
     if (!node || node.open) return
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    // Safari does not focus a button on click, so the Find button names itself as the opener.
+    opener.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     navigating.current = false
     setQuery("")
     setActive(0)
@@ -136,7 +137,7 @@ export function FindButton() {
         aria-haspopup="dialog"
         aria-label="Find a team, player or page"
         aria-keyshortcuts="Meta+K Control+K /"
-        onClick={open}
+        onClick={(event) => open(event.currentTarget)}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <circle cx="7" cy="7" r="4.5" />
