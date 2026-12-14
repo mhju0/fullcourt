@@ -22,6 +22,7 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "./index";
 import { boundedRead } from "./bounded-read";
+import { createTimedMemo } from "@/lib/timed-memo";
 import { slateOrder } from "./slate-order";
 import { gameTeamRecordsQuery } from "./game-team-records";
 import { cupSnapshotPendingSides, needsCupScheduleContext, type CupFatigueContext, type CupPendingSides, type CupPhysicalGame, type CupTargetSnapshot } from "@/lib/cup-fatigue-readiness";
@@ -866,11 +867,24 @@ async function readGameInputDigest(scope: SQL | undefined, physicalContext = fal
   return row?.digest ?? "empty";
 }
 
-/** The completed loader's cache key includes content corrections and lost/recovered fatigue. */
-export async function getCompletedGamesStamp(): Promise<string> {
-  return `completed-v3:${await readGameInputDigest(publishableGames(
+/** How long one server instance reuses a completed-games stamp (D-195). */
+export const COMPLETED_STAMP_MEMO_MS = 60_000;
+const completedStampMemo = createTimedMemo<string>(COMPLETED_STAMP_MEMO_MS);
+
+/**
+ * The completed loader's cache key includes content corrections and lost/recovered fatigue.
+ * One fingerprint run serves this instance for 60 seconds, so a new final can take that much
+ * longer to reach cached pages.
+ */
+export function getCompletedGamesStamp(): Promise<string> {
+  return completedStampMemo.read(async () => `completed-v3:${await readGameInputDigest(publishableGames(
     eq(games.status, "final"), isNotNull(games.homeScore), isNotNull(games.awayScore)
-  ))}`;
+  ))}`);
+}
+
+/** For tests and scripts that write rows and need the next stamp read to reach the database. */
+export function resetCompletedGamesStampMemo(): void {
+  completedStampMemo.reset();
 }
 
 /** The public date/count remain a cheap game aggregate, independent of cache revision hashing. */

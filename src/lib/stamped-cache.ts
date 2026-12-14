@@ -2,8 +2,9 @@
  * Hold an expensive read until the rows behind it change.
  *
  * The stamp must cover the loader's population, including scheduled games for season
- * reports. Every request checks it; concurrent reads of the same key and stamp share
- * one load. Max age also limits changes the stamp cannot see. Failed or timed-out
+ * reports. Every request checks it, though a stamp reader may reuse its own result for a
+ * short time (the completed-games stamp does, for 60 seconds). Concurrent reads of the
+ * same key and stamp share one load. Max age also limits changes the stamp cannot see. Failed or timed-out
  * loads are discarded so the next request can retry.
  */
 
