@@ -1757,7 +1757,7 @@ export async function getTeamDirectory(): Promise<
 export async function getPublishedSeasonReportSeasons(): Promise<string[]> {
   const homeFatigue = latestFatigueLateral(games.homeTeamId, "home_fatigue_report_publication");
   const awayFatigue = latestFatigueLateral(games.awayTeamId, "away_fatigue_report_publication");
-  const rows = await db.select({ season: games.season }).from(games)
+  const rows = await boundedRead(db, tx => tx.select({ season: games.season }).from(games)
     .innerJoinLateral(homeFatigue, sql`true`)
     .innerJoinLateral(awayFatigue, sql`true`)
     .where(publishableGames(and(
@@ -1766,7 +1766,7 @@ export async function getPublishedSeasonReportSeasons(): Promise<string[]> {
       sql`${games.homeScore} <> ${games.awayScore}`,
     )))
     .groupBy(games.season)
-    .orderBy(asc(games.season));
+    .orderBy(asc(games.season)));
   return rows.map((row) => String(row.season));
 }
 
