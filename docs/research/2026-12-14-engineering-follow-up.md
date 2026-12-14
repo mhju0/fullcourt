@@ -201,19 +201,23 @@ The last 53 scheduled `season-publications` runs:
 | Shooting | 2 runs (Nov 28: all three attempts; Dec 12: two of three) | `source-error` |
 | Officiating | 0 | |
 
-Each Shot Quality failure recovered on a later run without a code change, except Dec 12, which
-needed #316. The reason code could not say which check refused the data.
+Every Shot Quality failure recovered on a later run without a code change. That includes Dec 12:
+#316 merged at 17:59 UTC, two dispatches on that commit failed at 17:59 and 18:06, and a third on
+the same commit published at 18:13. The reason code could not say which check refused the data.
 
-The cause of the other six is unknown. No failing run recorded where it failed, and the one
-diagnostic run on Dec 12 (49008172910) passed every stage. One candidate: the collector refuses a
-cohort whose set of final games changed between its first read and its closing recheck, and GitHub
-starts the 21:50 UTC schedule hours late (observed starts between 00:04 and 04:38 UTC), inside
-game time. The timing does not settle it. The Nov 21 failure started at 17:47 UTC, before any game,
-and most runs that start inside game time pass.
+The cause is unknown. No failing run recorded where it failed, and the one diagnostic run on
+Dec 12 (49008172910, 18:09 UTC) passed every stage. One candidate was a game ending mid-run: the
+collector refuses a cohort whose set of final games changed between its first read and its closing
+recheck, and GitHub starts the 21:50 UTC schedule hours late (observed starts between 00:04 and
+04:38 UTC), inside game time. The timing argues against it as the only cause. The Dec 12 failures
+came at 1 PM Eastern and the Nov 21 failure started at 17:47 UTC, both before any game that day
+could end, and most runs that start inside game time pass. A provider that briefly serves
+inconsistent data fits those two days better. Neither is shown.
 
 #320 makes the next failure answer the question. A moved schedule now reports `source-changed` and
-is read once more; any other validation failure records the function and line that refused the
-data. Separately, `maintenance-health` failed on Dec 2 and Dec 3 with "Daily scheduled run is
+is read once more. The retry covers that reason only, so it will not help if the cause is
+elsewhere. Any other validation failure records the function and line that refused the data.
+Separately, `maintenance-health` failed on Dec 2 and Dec 3 with "Daily scheduled run is
 missing", which is the same scheduling delay seen from the other side.
 
 Open: the Shooting `source-error` on Nov 28 exhausted all three attempts and is still unexplained.
