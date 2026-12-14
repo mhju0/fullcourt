@@ -7,7 +7,7 @@ PostgreSQL 18. Nothing here was applied to the production database.
 | Item | Result | Where |
 |---|---|---|
 | SQL profiling | Done. One index worth testing; the largest cost is a design question, not an index. | [below](#sql-profiling) |
-| Timeout protection | Five more reads capped at 20 s. | #324, D-191 |
+| Timeout protection | Six more reads capped at 20 s. The cap added 0 to 27 ms to an uncached request. | #324, #326, D-191 |
 | Provider failures | Cause named and made observable; one retry added. | #320, D-192 |
 | Accessibility and mobile | Emulated-phone audit run; three defects fixed, one left open. No real device. | #323, [below](#accessibility-and-mobile) |
 | Unused code | Eight modules and one dependency removed. | #321 |
@@ -65,7 +65,8 @@ The index-only scan also held with the app's twelve-column subquery when the out
 only `score`. Queries that read other fatigue columns still lose the sort but keep heap fetches.
 
 This is local evidence on synthetic rows, not a production measurement. SQL for the Supabase SQL
-editor, to be run by the owner:
+editor, to be run by the owner. Run the three statements one at a time: `create index concurrently`
+and `vacuum` both fail inside a transaction, and the editor wraps a multi-statement run in one.
 
 ```sql
 -- Build without blocking writes. Run outside a transaction.
@@ -115,10 +116,13 @@ iPhone 15 (WebKit 27.2) and Pixel 7 (Chromium). 476 tests per device: axe in bot
 and desktop widths on all 24 routes, 44 px targets, 320 px at 200% text, reduced motion, clipped
 text and unbroken figures.
 
-| Device | Passed | Failed |
+| Device | Production before: passed / failed | #323 preview: passed / failed / skipped |
 |---|---|---|
-| iPhone 15, WebKit | 441 | 35 |
-| Pixel 7, Chromium | 450 | 26 |
+| iPhone 15, WebKit | 441 / 35 | 471 / 2 / 3 |
+| Pixel 7, Chromium | 450 / 26 | 474 / 0 / 2 |
+
+The two failures left are the WebKit figure breaks listed below. The skips are checks that cannot
+apply to the device.
 
 Product defects found, all fixed in #323:
 
@@ -137,13 +141,14 @@ Found and left open:
   "59.9 %" on `/behind-the-data/rest-advantage` at 390 px. Chromium keeps both whole at the same
   widths.
 
-Not defects:
+Not defects, fixed in the spec by #323:
 
-- **24 failures per device are the spec's desktop assumption**: `shell.spec.ts` expects the tab
-  label "Does rest matter?", and phones show the designed short label "History".
-- **The footer hover test fails on both devices** because touch has no hover.
-- **"The first Tab lands on a skip link" fails on WebKit** because Safari does not Tab to links
-  unless the user turns that on. The link is present and works.
+- **24 failures per device were the spec's desktop assumption**: `shell.spec.ts` expected the tab
+  label "Does rest matter?", and phones show the designed short label "History". The spec now
+  expects the short labels under 640 px.
+- **Two hover tests failed on both devices** because touch has no hover. They skip on touch.
+- **"The first Tab lands on a skip link" failed on WebKit** because Safari does not Tab to links
+  unless the user turns that on. The link is present and works. The test skips on WebKit.
 
 The WebKit build is the macOS port driven with iPhone settings. It shares the engine with iOS
 Safari, but iOS draws some form controls differently, so the select finding is confirmed for
@@ -199,10 +204,12 @@ The last 53 scheduled `season-publications` runs:
 Each Shot Quality failure recovered on a later run without a code change, except Dec 12, which
 needed #316. The reason code could not say which check refused the data.
 
-The collector refuses a cohort whose set of final games changed between its first read and its
-closing recheck. GitHub starts the 21:50 UTC schedule hours late (observed starts between 00:04
-and 04:38 UTC), which puts the run inside game time. A game ending mid-run is the suspected cause.
-It is not proven: no failing run recorded where it failed.
+The cause of the other six is unknown. No failing run recorded where it failed, and the one
+diagnostic run on Dec 12 (49008172910) passed every stage. One candidate: the collector refuses a
+cohort whose set of final games changed between its first read and its closing recheck, and GitHub
+starts the 21:50 UTC schedule hours late (observed starts between 00:04 and 04:38 UTC), inside
+game time. The timing does not settle it. The Nov 21 failure started at 17:47 UTC, before any game,
+and most runs that start inside game time pass.
 
 #320 makes the next failure answer the question. A moved schedule now reports `source-changed` and
 is read once more; any other validation failure records the function and line that refused the
