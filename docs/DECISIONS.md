@@ -2841,3 +2841,15 @@ The D-194 audit measured this query as the largest database cost. On 2026-12-14 
 The cost is freshness: a newly finished game, or a corrected score or fatigue row, can take up to 60 seconds longer to reach pages built from completed games. The 60 seconds count from the start of a run. Season reports and Schedule Edge use `getSeasonGamesStamp`, which is not memoized.
 
 No route, pipeline step or revalidation path reads the stamp right after a write. `scripts/verify_completed_games_stamp.ts` does, against the local recalculation database, so it calls `resetCompletedGamesStampMemo()` before each read. Any new code that writes rows and then reads this stamp in the same process must do the same.
+
+## D-196 — Live-score Realtime stays; the 2026-12-14 database follow-ups are closed (2026-12-15)
+
+Realtime change polling stays as it is. On 2026-12-14 `extensions.pg_stat_statements` showed 1,896,779 calls to `realtime.list_changes` at a mean of 5.2 ms since 2026-06-29: 9,890 s in total, about 59 seconds of database time a day. It runs only while a visitor has the slate open. Removing it would save no money and would make a finished result appear up to a minute later, because the slate's own refresh runs every 60 seconds. The owner chose to keep it.
+
+The other items left open by the D-194 audit and by D-195 are closed:
+
+- **Anon access after the policy drop (D-194).** Checked on production on 2026-12-14 with the browser's own anon key: the slate joins its Realtime channel and receives `Subscribed to PostgreSQL`, a Data API read of `games` returns 200, and a read of `teams` returns 401 as `drizzle/0013` intends. A pushed change frame was not observed, because no game row changed during the check. If Realtime ever stopped delivering, the slate's 60-second refresh would still pick the change up.
+- **The 60-second memo (D-195) works in production.** Twelve uncached requests to `/api/analysis` within six seconds added one fingerprint run (19,526 to 19,527 calls). Before the memo each request ran at least one. The planned one-week comparison is dropped; this is the measurement.
+- **`scripts/verify_completed_games_stamp.ts` runs again.** It had failed since D-191 put the fingerprint inside `boundedRead`, which opens a transaction that the script's reserved connection could not start. The script now runs that read in a savepoint. All 11 cases passed and the rollback check held, against a throwaway local PostgreSQL 16 database with a five-game fixture, not against a copy of production.
+- **`fatigue_scores_latest_idx` is applied** (`drizzle/0015`), so its roadmap item is removed.
+

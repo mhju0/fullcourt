@@ -75,12 +75,6 @@ no published figure; its closeout is in CHANGELOG.md.
   and homepage motion. Browser automation does not close this item.
   The 2026-12-14 emulated iPhone and Pixel run fixed three defects and left two WebKit-only figure
   breaks open; see the [follow-up record](research/2026-12-14-engineering-follow-up.md).
-- Decide on `fatigue_scores_latest_idx`. The SQL and the local before/after plans are in the
-  [follow-up record](research/2026-12-14-engineering-follow-up.md); the owner runs it in the
-  Supabase SQL editor.
-- Decide whether live-score Realtime polling earns its cost; it is in the same record. The
-  completed-games fingerprint now runs at most once a minute per server instance (D-195).
-  Compare its `pg_stat_statements` call count with the D-195 figures after 2026-12-22.
 - Read the first `source-changed` or `validation-error at <site>` line from `season-publications`
   and confirm or reject the game-ended-mid-run explanation (D-192). The November 28 Shooting
   `source-error` is still unexplained.
