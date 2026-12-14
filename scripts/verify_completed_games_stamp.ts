@@ -6,13 +6,20 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "@/lib/db/schema";
 import {
-  getCompletedGamesStamp,
+  getCompletedGamesStamp as readMemoizedCompletedGamesStamp,
   getCompletedGamesWithFatigue,
   getDataAsOf,
   getSeasonGamesStamp,
   getSeasonReportRows,
+  resetCompletedGamesStampMemo,
 } from "@/lib/db/queries";
 import { getHistoricalBacktest } from "@/lib/rest-advantage-evidence-server";
+
+/** Every read here follows a write, so none may reuse the 60-second memo (D-195). */
+function getCompletedGamesStamp(): Promise<string> {
+  resetCompletedGamesStampMemo();
+  return readMemoizedCompletedGamesStamp();
+}
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 const target = new URL(databaseUrl);
@@ -79,9 +86,11 @@ async function main() {
     await changed("isolated fatigue score edit invalidates warmed backtest", async () => {
       await connection`update fatigue_scores set score=${changedFatigue} where id=${game.fatigue_id}`;
       assert.deepEqual(await getDataAsOf(), publicDate);
+      resetCompletedGamesStampMemo();
       const corrected = await getHistoricalBacktest(0);
       assert.equal(corrected.totalGames, baselineBacktest.totalGames - 1);
     });
+    resetCompletedGamesStampMemo();
     assert.equal((await getHistoricalBacktest(0)).totalGames, baselineBacktest.totalGames);
     await changed("deleted fatigue side and same-row recovery", async () => {
       const removed = await connection`delete from fatigue_scores where game_id=${game.id} and team_id=${game.home_team_id} returning to_jsonb(fatigue_scores) as row`;

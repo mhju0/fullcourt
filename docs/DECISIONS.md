@@ -2832,3 +2832,12 @@ Six foreign keys to `teams` stay without a covering index, and the two rarely sc
 
 A full audit on 2026-12-14 found no security findings, no orphaned rows, no duplicate game keys and integer keys under 0.05% used. The two largest database costs are application behavior and were left alone: the completed-games fingerprint (15,558 s since June 29) and Realtime change polling for live scores (9,868 s).
 
+## D-195 — The completed-games stamp is reused for 60 seconds per server instance (2026-12-15)
+
+`getCompletedGamesStamp` keeps its last result for 60 seconds in each server instance. Callers that arrive during a run share it, and a failed run is not kept. The fingerprint query and what it hashes are unchanged. The memo is module state in `src/lib/timed-memo.ts`, not a Next.js cache.
+
+The D-194 audit measured this query as the largest database cost. On 2026-12-14 14:06 UTC `extensions.pg_stat_statements` showed 19,515 calls at a mean of 797.4 ms (15,560.5 s in total, slowest 10.2 s) since the statistics reset on 2026-06-29. Every stamped read of completed games ran it, and a page that made several such reads ran it several times.
+
+The cost is freshness: a newly finished game, or a corrected score or fatigue row, can take up to 60 seconds longer to reach pages built from completed games. The 60 seconds count from the start of a run. Season reports and Schedule Edge use `getSeasonGamesStamp`, which is not memoized.
+
+No route, pipeline step or revalidation path reads the stamp right after a write. `scripts/verify_completed_games_stamp.ts` does, against the local recalculation database, so it calls `resetCompletedGamesStampMemo()` before each read. Any new code that writes rows and then reads this stamp in the same process must do the same.

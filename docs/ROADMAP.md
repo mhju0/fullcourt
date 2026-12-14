@@ -78,8 +78,9 @@ no published figure; its closeout is in CHANGELOG.md.
 - Decide on `fatigue_scores_latest_idx`. The SQL and the local before/after plans are in the
   [follow-up record](research/2026-12-14-engineering-follow-up.md); the owner runs it in the
   Supabase SQL editor.
-- Decide whether the completed-games fingerprint should run less often, and whether live-score
-  Realtime polling earns its cost. Both are in the same record.
+- Decide whether live-score Realtime polling earns its cost; it is in the same record. The
+  completed-games fingerprint now runs at most once a minute per server instance (D-195).
+  Compare its `pg_stat_statements` call count with the D-195 figures after 2026-12-22.
 - Read the first `source-changed` or `validation-error at <site>` line from `season-publications`
   and confirm or reject the game-ended-mid-run explanation (D-192). The November 28 Shooting
   `source-error` is still unexplained.
