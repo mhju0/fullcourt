@@ -2823,3 +2823,11 @@ A page that reads `searchParams` renders per request, so it must not export `rev
 
 CI wall-clock fell from 279 to 177 seconds after D-188 while runner time rose from 337 to 389 seconds. The repository is public, so billed minutes are zero. The split stays.
 
+## D-194 — One RLS policy per table; unindexed foreign keys to teams are accepted (2026-12-14)
+
+Each public table carries one policy, `Allow public read`. The `Allow service role all` policy is gone: `service_role` and `postgres` bypass row security, so it granted nothing, and it was evaluated per row for anon. New tables get the read policy only. `drizzle/0016` has the checks and the rollback.
+
+Six foreign keys to `teams` stay without a covering index, and the two rarely scanned `team_id` indexes stay. Such an index is only used when a `teams` row is deleted or re-keyed, which does not happen. Supabase's linter will keep listing the six as notes.
+
+A full audit on 2026-12-14 found no security findings, no orphaned rows, no duplicate game keys and integer keys under 0.05% used. The two largest database costs are application behavior and were left alone: the completed-games fingerprint (15,558 s since June 29) and Realtime change polling for live scores (9,868 s).
+
