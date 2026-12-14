@@ -184,3 +184,11 @@ test("every Python test file sits in a directory the gate discovers", () => {
     assert.ok(roots.includes(path.dirname(file)), `${file} is never run by scripts/check.sh`);
   }
 });
+
+test("every service container image is pinned by digest", () => {
+  const images = [...readdirSync(new URL("../../.github/workflows/", import.meta.url))]
+    .flatMap(file => [...readFileSync(new URL(`../../.github/workflows/${file}`, import.meta.url), "utf8")
+      .matchAll(/^\s+image:\s*(\S+)/gm)].map(match => `${file}: ${match[1]}`));
+  assert.ok(images.length > 0, "the PostgreSQL service image exists");
+  for (const image of images) assert.match(image, /@sha256:[0-9a-f]{64}$/, image);
+});
