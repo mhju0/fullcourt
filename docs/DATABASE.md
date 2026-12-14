@@ -335,8 +335,8 @@ created by `drizzle/0008_shot_quality_grid.sql`; written by `scripts/aggregate_s
 | `computed_at` | timestamp | no | `now()` | |
 | `external_cell_key` | varchar | no | — | **unique**; deterministic key for idempotent upserts |
 
-**Indexes:** `shot_grid_season_idx (season)`, `shot_grid_team_id_idx (team_id)`,
-`shot_grid_season_team_idx (season, team_id)`.
+**Indexes:** `shot_grid_team_id_idx (team_id)`, `shot_grid_season_team_idx (season, team_id)`.
+`shot_grid_season_idx (season)` was dropped by `0016`: the two-column index serves season reads.
 
 > **Observation (not fixed — read-only migration file):** `drizzle/0008_shot_quality_grid.sql`
 > line 22 has a typo, `CREATE INDEIF NOT EXISTS` (missing an `X`), on the `shot_grid_season_idx`
@@ -368,8 +368,8 @@ model trained on the **full** season range (not a single walk-forward fold — s
 | `created_at` | timestamp | no | `now()` | |
 | `external_surface_key` | varchar | no | — | **unique**; deterministic key for idempotent upserts |
 
-**Indexes:** `shot_value_surface_season_idx (season)`,
-`shot_value_surface_season_model_idx (season, model_version)`.
+**Indexes:** `shot_value_surface_season_model_idx (season, model_version)`.
+`shot_value_surface_season_idx (season)` was dropped by `0016` for the same reason.
 
 **Verified (`ml/shot_value/sq5_surface_summary.txt`, `ml/shot_value/sq5_db_verify.txt`):**
 55,036 league-wide `shot_grid` cells across 30 seasons (1996-97…2025-26); **110,072**
@@ -388,15 +388,17 @@ ALTER TABLE public.fatigue_scores  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.predictions     ENABLE ROW LEVEL SECURITY;
 ```
 
-Policies (identical wording per table):
+Policy (identical wording per table):
 
 | Policy name | Command | Using clause |
 |-------------|---------|--------------|
 | `Allow public read` | `FOR SELECT` | `USING (true)` |
-| `Allow service role all` | `FOR ALL` | `USING (auth.role() = 'service_role')` |
 
-The policies let anon read every row, but since `0013` the anon role holds a table grant only
-on `games`, so the Data API refuses every other table. The service role can do everything.
+The policy lets anon read every row, but since `0013` the anon role holds a table grant only
+on `games`, so the Data API refuses every other table. `service_role` and `postgres` have
+`BYPASSRLS`, so they need no policy. The `Allow service role all` policy that `0004`, `0006`,
+`0007` and `0008` created was dropped by `0016`: it granted nothing and was evaluated per row
+for anon.
 
 ## Data API grants — `drizzle/0005_supabase_grants.sql`
 
@@ -421,7 +423,8 @@ grant select, insert, update, delete on public.predictions    to service_role;
 | `service_role` | `SELECT, INSERT, UPDATE, DELETE` | API handlers + pipeline scripts (`DATABASE_URL`) |
 
 **When adding a new public table:** add a new migration with a `grant select, insert, update,
-delete … to service_role` **and** an RLS block mirroring `0004`. Grant `select … to anon` only
+delete … to service_role`, enable row security and add the `Allow public read` policy (not the
+service-role policy `0004` also shows; see `0016`). Grant `select … to anon` only
 if the browser reads that table directly; since `0013`, only `games` is readable with the anon key. Apply
 migrations manually (e.g. Supabase SQL editor) — nothing in the repo auto-applies them.
 `drizzle/0006_playoff_series.sql` is the worked example: it bundles the table, RLS policies,
@@ -448,6 +451,7 @@ grants for **two** tables, `shot_grid` and `shot_value_surface`, in one file).
 | `0013_limit_anon_reads_to_games.sql` | Revoke `anon`/`authenticated` access to every table except `SELECT` on `games`, which Realtime needs. Applied 2026-10-21; afterwards the only grant is `anon` `SELECT` on `games`. |
 | `0014_games_season_date_index.sql` | `games (season, date)` index for season-scoped reads. Applied 2026-10-21 (concurrently). The 2025-26 regular-season read went from a sequential scan (1,123 buffers, 487 ms) to an index scan (171 buffers, 65 ms). |
 | `0015_fatigue_scores_latest_index.sql` | `fatigue_scores (game_id, team_id, computed_at desc, id desc) include (score)` for latest-fatigue reads. Applied 2026-12-14 (concurrently, then `vacuum (analyze)`). The file's check query now runs as an index-only scan with 0 heap fetches: 1,747 buffers, 116 ms. No production baseline was taken for that query before the build. |
+| `0016_drop_redundant_policies_and_indexes.sql` | Drop the `Allow service role all` policy on all eight tables and the two single-column `season` indexes on the shot tables; refresh statistics. Applied 2026-12-14. Supabase's linter went from 48 warnings to 0; the 7 remaining notes are listed in the file as accepted. |
 
 The **next migration number is `0015`**. `drizzle.config.ts` restricts introspection to
 `schemaFilter: ["public"]`,
