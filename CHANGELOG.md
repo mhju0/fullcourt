@@ -1,5 +1,14 @@
 # Release history
 
+## 2.1.2 — 2026-12-14
+
+- On phones, filters on Teams, League, Shooting, Shot value and Officiating are full height in Safari. Closing Find with Escape returns focus to the Find button. Tonight no longer scrolls sideways at 320 px with 200% text.
+- Six more heavy reads respect the server-side time limit.
+- Shot collection names a schedule that moved during the read and reads once more. Other validation failures log the function and line that refused the data.
+- Schedule refreshes send 200 statements per round trip.
+- Officiating no longer declares a cache lifetime it could not use. The CI PostgreSQL image is pinned by digest.
+- Removed eight unused modules and the `@base-ui/react` dependency.
+
 ## 2.1.1 — 2026-12-14
 
 - Schedule refreshes preserve recorded overtime when the provider skips or fails a lookup. Confirmed regulation games can still correct the count to zero.
