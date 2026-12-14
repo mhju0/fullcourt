@@ -1,7 +1,7 @@
 ---
 name: antislop-ui
-description: "UI and visual skill for antislop. Use when building or editing any interface: color, layout, components, motion. Load with the core."
-allowed-tools: Read Write Edit Glob Grep
+description: "UI and visual skill for antislop. Use when building or editing any interface: color, layout, components, motion, and page performance. Load with the core."
+allowed-tools: Read, Write, Edit, Glob, Grep
 ---
 # antislop-ui
 
@@ -14,6 +14,16 @@ allowed-tools: Read Write Edit Glob Grep
 - Load together with `antislop.md` whenever the task is UI or visual work. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds UI-specific depth.
 - Every entry has the same shape: **Tell** (the pattern), **Why** (why it reads as slop), **Fix** (what to do instead), with the governing core rule cited as R-XX.
 - The Delivery Gate in the core remains the gate. The "UI Skill Checklist" at the end of this file is the UI-specific supplement to run alongside it.
+
+## Direction before layout
+
+Direction is not optional for shippable UI. Check for `DESIGN.md` or `design.md`, or an explicit reference, before building. Linux and macOS are case-sensitive, so check both names. When both exist, `DESIGN.md` wins.
+
+- **With direction:** follow it and apply the rules in this skill as a filter. When `design.md` carries a measured `:root` CSS token block from `antislop-pixel`, use those custom properties directly for colors, typography, radii, shadows, and spacing instead of re-approximating values by eye.
+- **Without direction:** ask once whether the user has a `DESIGN.md`, a `design.md`, a reference, or none.
+  - If the user gives a reference (screenshot, live link, or recording) and wants it built, offer `antislop-pixel` once. It builds a new page or section from that reference, or extracts a `design.md` for a redesign.
+  - If the user declines `antislop-pixel` or has no reference, continue without it. The result is labelled a draft without direction under R-37, and it is not a shippable deliverable.
+- **Never force `antislop-pixel`.** It only runs when the user provides a reference and agrees to it. Reference-direct redesign of an existing site is not supported: use `design.md` first, confirm, then rebuild.
 
 ## Visual & Color
 
@@ -91,6 +101,12 @@ allowed-tools: Read Write Edit Glob Grep
 - **Tell:** identical size, height, icon, layout, and padding across all feature cards.
 - **Why:** uniform cards flatten the content. When every feature is a card with an icon, the features with real weight and the ones without look the same.
 - **Fix:** create variation that reflects content hierarchy, with the reason written down (R-14). Not every feature needs to be a card. The flagship feature may deserve a full-width treatment, the supporting ones a list.
+
+### Nested Boxes
+
+- **Tell:** a bordered section card containing a bordered group box, containing bordered and shadowed item cards, with each icon sitting inside its own tinted rounded square, stacking three or four visible containers for one title and one line.
+- **Why:** every container edge competes for attention and squeezes the content inside. Wrapping elements in repeated boxes is the default way to make a flat block feel "structured" without building real visual hierarchy.
+- **Fix:** flatten to one container layer per group, or let whitespace and typography do the grouping instead of borders and shadows (R-12, R-14, R-31). Keep a box only when it separates distinct interactive items or carries a stated hierarchy reason.
 
 ### Bento Grid
 
@@ -179,6 +195,18 @@ allowed-tools: Read Write Edit Glob Grep
 - **Why:** the capsule-plus-glow-plus-dot combination is a self-referential badge that says "made by AI, about being made by AI". It adds noise, not information.
 - **Fix:** badges only when functionally needed, with the need written down, and never the full combination (R-09). A real status label is fine; a decorative "AI Powered" pill is not.
 
+### Eyebrow Badge Above the Headline
+
+- **Tell:** a small pill sitting directly above the H1, often with a dot and a thin border, holding a category label ("Aplikasi Tagihan UKM", "The platform for teams") that the headline beneath it already says.
+- **Why:** the badge duplicates the headline, so it adds a line of reading without adding a fact. It lands in the same spot on every generated page, which is why it reads as a template rather than a decision. When it carries a dot as well, it borrows status-indicator language for a label that marks no state.
+- **Fix:** cut it and let the headline do the work. If the label carries information the headline does not, fold it into the headline or the subheadline, where it reads as content instead of ornament. A badge above the fold needs a written reason like any other badge (R-09), and a dot inside it needs a real state to mark (R-31).
+
+### Decorative Status Dot
+
+- **Tell:** a small colored dot beside a heading, eyebrow, nav item, or label, usually glowing and pulsing on a loop, that marks nothing. It borrows the visual language of a live or recording indicator for a page where nothing is live.
+- **Why:** the dot is an attention grab with nothing behind it: a glow plus an endless pulse is a double bid for the eye over a fact that does not exist. It reads as AI because generated pages reach for system-status vocabulary as decoration, and the same dot lands in the same place on every one of them.
+- **Fix:** a dot must mark a real state (active, live, recording, warning). If it does, keep one dot, drop the glow, and drop the endless pulse (R-19). If it marks nothing, remove it: a heading needs no indicator to be a heading (R-31).
+
 ### Generic AI Typography
 
 - **Tell:** large monospace headings, or uppercase labels with extreme letter-spacing ("HOW IT WORKS", "FEATURES").
@@ -212,6 +240,12 @@ allowed-tools: Read Write Edit Glob Grep
 - **Why:** the visual is finished but the behavior is not. This is the difference between a mockup and a product.
 - **Fix:** every interactive element has real behavior, or it is removed (R-26). If an element genuinely cannot have a destination, ship a clear `// TODO` plus a visible "Coming soon" label, or do not ship it.
 
+### Placebo Controls
+
+- **Tell:** a control that looks wired up because it has an event handler, yet never performs the action it promises: an "Export CSV" button that only triggers an "Export started" toast, a search input whose text changes without filtering the list below it, or a sort dropdown that leaves row order unchanged.
+- **Why:** a toast or state flash hides a dead control behind fake feedback. It passes a superficial "does it have an `onClick`?" check while failing the user the moment they actually rely on it.
+- **Fix:** wire the control to perform its real action (filter the rendered rows, generate and download the file, update the sort order), or remove the control (R-26, C-2). If the action cannot exist yet, label it visibly as "Coming soon" with a `// TODO` in code instead of faking success.
+
 ### Sections That Fill a Template
 
 - **Tell:** a section exists because "every AI landing page has one", not because the content needs it.
@@ -227,6 +261,12 @@ The patterns above are landing-page shapes. These are the app-side equivalents: 
 - **Tell:** left sidebar, top bar, four stat cards, a chart, a table. Chosen before anyone asked what the screen is for, and identical whether it manages invoices, patients, or servers.
 - **Why:** it is the landing-page template problem in an app: a layout picked from memory instead of from the work the screen supports. Swap the labels and it belongs to any product.
 - **Fix:** name the screen's job and the one decision the user makes on it, then build the hierarchy around that (C-3, R-20). If the job is "spot the failing job and retry it", the failing jobs are the page and the stat row is a footnote. Sections that survive only because dashboards usually have them get cut (C-3).
+
+### Scaffold Sidebar
+
+- **Tell:** the page got a design pass and the navigation did not: one flat list of eight or more identical rows, "active" is only a slightly darker tint, no hover or pressed state, a collapse that clips labels mid-word, and on a phone the rail disappears with no trigger.
+- **Why:** the shell is on every screen, so its defects are paid on every navigation. It is the most-seen element in the product and the only one nobody designed. Avoiding the stat-row template is not permission to leave the shell at its starter value.
+- **Fix:** design the shell as a component. Group destinations with a quiet label, mark the current one with shape or weight as well as color, and keep that marker when the rail collapses to icons (R-24, R-25). Collapse is a real button with `aria-expanded`, every icon-only destination keeps an accessible name (R-39), and on a phone the control returns as a sheet with a trigger, Escape to close, and focus back on the trigger (R-26, C-4). Rows meet the touch target minimum (R-03), and destinations that load asynchronously arrive as skeleton rows instead of a jump (R-27).
 
 ### Stat Cards With Invented Numbers
 
@@ -278,6 +318,38 @@ The patterns above are landing-page shapes. These are the app-side equivalents: 
 - **Why:** a page where everything animates has no focal point. Motion becomes wallpaper.
 - **Fix:** choreograph motion to a purpose and to the MOTION dial (R-19). Not everything moves. The hero speaks, the supporting elements stay calm. Claimed "cinematic" pages must actually move; claimed "static" pages must not.
 
+## Performance
+
+A page that looks finished but shifts under the thumb or shows its main image last was built for the screenshot, not for use. R-40 gates what the code shows; the LCP, INP, and CLS thresholds are field data and live in [references/CORE-WEB-VITALS.md](references/CORE-WEB-VITALS.md), read when a real measurement exists. Never report a number that was not measured (R-36).
+
+### Unsized Media That Shifts the Layout
+
+- **Tell:** `<img>`, `<video>`, `<iframe>`, ads, or embeds with no `width`/`height` or `aspect-ratio`; a banner or late font that pushes content down.
+- **Why:** the page jumps while people read or tap, and they hit the wrong control (R-40).
+- **Fix:** give every media element intrinsic dimensions or `aspect-ratio`, reserve space for anything that loads late, and overlay banners instead of inserting them above content.
+
+### Hero Image Loaded Like Any Other Image
+
+- **Tell:** the largest above-the-fold image is `loading="lazy"`, set as a CSS background, or injected by JavaScript.
+- **Why:** the browser discovers the most important pixel last, and the first impression is an empty box (R-40).
+- **Fix:** an `<img>` in the HTML with `fetchpriority="high"`, never lazy; lazy-load only what is below the fold.
+
+### Render-Blocking Third-Party Script
+
+- **Tell:** synchronous analytics, chat, or tag-manager scripts in `<head>`.
+- **Why:** nothing paints until someone else's server answers, which on a phone on a slow network is the whole first impression (R-40).
+- **Fix:** `defer`/`async`, or load on interaction.
+
+## Page Basics
+
+Optional page-level checks. Not a gate.
+
+### Web Baseline Checklist
+
+- **Tell:** a page shipped with no doctype, mixed `http://` content, a secret in client code, or an unpinned third-party script.
+- **Why:** none of it shows in a screenshot, so it is the first thing skipped, and each one is expensive to find after launch.
+- **Fix:** run the checklist in [references/WEB-BASELINE.md](references/WEB-BASELINE.md) when the task asks for a production-ready page or a web-quality review.
+
 ## UI Skill Checklist
 
 Run these alongside the core Delivery Gate when the task is UI work. All answers must be **yes**:
@@ -287,11 +359,16 @@ Run these alongside the core Delivery Gate when the task is UI work. All answers
 - [ ] Is the copy free of decorative emoji scattered through headings, bullets, and buttons? (R-04)
 - [ ] Do section compositions vary according to the declared RHYTHM dial instead of repeating one template? (R-05)
 - [ ] Is the layout free of the default AI shapes: bento-grid mosaic, fake terminal window, three pricing columns, and left-edge color stripes with no meaning? (R-05, R-01)
-- [ ] Does every navigation item and interactive element have a real destination or behavior, or a visible "Coming soon" label? (R-24, R-26)
+- [ ] Is the layout free of nested boxes (cards bordered inside bordered cards inside tinted icon boxes) where whitespace and typography could group the content cleanly? (R-12, R-14, R-31)
+- [ ] Is the space above the H1 clear of a pill badge holding a label the headline already says? (R-09)
+- [ ] Does every navigation item and interactive element have a real destination or behavior (no placebo controls that only show a toast without acting), or a visible "Coming soon" label? (R-24, R-26)
 - [ ] Does motion follow the declared MOTION dial and serve a written purpose, with no endless loops? (R-19)
 - [ ] Is glass, glow, shadow, and radius used at their dose caps, not as a page-wide default? (R-10, R-11, R-12, R-13)
+- [ ] Is every colored dot and status light marking a real state, with no decorative glow or endless pulse? (R-13, R-19, R-31)
 - [ ] On an app screen, is the layout built around the decision the user makes there, rather than the sidebar plus stat row plus chart plus table default? (C-3, R-20)
+- [ ] On an app screen, is the navigation shell itself designed, with grouping, a current marker that survives icon-only and mobile, a working collapse, and a mobile trigger, rather than left at the starter default? (R-24, R-26, R-39)
 - [ ] Is every number, delta, feed entry, and table row real or a labelled placeholder, with no invented metrics? (R-17, R-18, R-38)
 - [ ] Do empty form fields and table cells stay empty or carry honest placeholders (Your Name, email@example.com) instead of fake-looking data (John Doe, johndoe@example.com)? (R-23, R-38)
 - [ ] Do the empty, loading, and error states name the cause and the next action instead of saying "No data"? (R-27)
 - [ ] Does the page hold up at every breakpoint, theme, and state, and pass keyboard-only use? (R-03, R-34, C-4)
+- [ ] Is every media element sized, the hero image in the HTML with `fetchpriority="high"` and not lazy, no third-party script blocking render, and every reported metric actually measured? (R-40, R-36)
