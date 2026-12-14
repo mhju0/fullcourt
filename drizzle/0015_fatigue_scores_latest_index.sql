@@ -37,9 +37,10 @@
 --   4. Re-run step 1. Expect "Index Only Scan using fatigue_scores_latest_idx" and fewer buffers.
 --      If the plan did not change, drop the index (ROLLBACK): it would only cost writes.
 --
--- LATER, separately: once this index is in use, fatigue_scores_game_team_computed_idx (0009,
---      11 MB) is a strict prefix of it and can be dropped. Leave fatigue_scores_game_id_idx
---      until pg_stat_user_indexes shows it idle.
+-- DONE 2026-12-14: fatigue_scores_game_team_computed_idx (0009, 11 MB) was a strict prefix of
+--      this index and was dropped with DROP INDEX CONCURRENTLY, after pg_stat_user_indexes
+--      showed 8,419 scans on this index and none on 0009's since the build. To restore it, run
+--      0009's CREATE statement. Leave fatigue_scores_game_id_idx: it is still scanned.
 
 CREATE INDEX CONCURRENTLY IF NOT EXISTS fatigue_scores_latest_idx
   ON public.fatigue_scores (game_id, team_id, computed_at DESC, id DESC)

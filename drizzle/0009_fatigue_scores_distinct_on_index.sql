@@ -1,4 +1,6 @@
 -- 0009_fatigue_scores_distinct_on_index.sql
+-- DROPPED 2026-12-14: replaced by 0015_fatigue_scores_latest_index.sql, whose index starts
+-- with the same columns. This file stays as the record and as the way to restore it.
 -- Composite index backing the "latest fatigue row per (game, team)" DISTINCT ON.
 -- HAND-APPLY in the Supabase SQL editor. Do NOT run drizzle-kit push/generate,
 -- and do NOT sync schema.ts to this index (schema.ts intentionally lags the live DB).

@@ -92,6 +92,11 @@ If the plan changes as expected, `fatigue_scores_game_team_computed_idx` (11 MB)
 prefix of the new index and can be dropped in a later step. Do not drop
 `fatigue_scores_game_id_idx` until `pg_stat_user_indexes` shows it idle.
 
+Applied the same day. The index was built and the check query became an index-only scan (0 heap
+fetches, 1,747 buffers, 116 ms); no production baseline was taken first.
+`fatigue_scores_game_team_computed_idx` was then dropped, after the new index showed 8,419 scans
+and the old one none since the build. `fatigue_scores_game_id_idx` stays: it is still scanned.
+
 ### Smaller findings
 
 - **Two indexes duplicate a prefix of another index** and are nearly unused: `shot_grid_season_idx`
