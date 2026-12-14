@@ -50,9 +50,22 @@ async function main() {
   try {
     await connection`begin isolation level repeatable read`;
     transactionOpen = true;
+    // boundedRead (D-191) opens a read-only transaction. A reserved connection has no `begin`,
+    // and this one is already inside the mutation transaction, so run the read in a savepoint
+    // and roll it back: that also undoes the read-only mode and the statement timeout.
+    async function readInSavepoint(...args: unknown[]) {
+      const read = args.at(-1) as (sql: unknown) => Promise<unknown>;
+      await connection`savepoint bounded_read`;
+      try {
+        return await read(connection);
+      } finally {
+        await connection`rollback to savepoint bounded_read`;
+        await connection`release savepoint bounded_read`;
+      }
+    }
     runtime.__nbaRestAdvantageDb = {
       sqlClient: client,
-      dbInstance: drizzle(Object.assign(connection, { options: client.options }) as unknown as postgres.Sql, { schema, logger: { logQuery(query, values) { logged.push({ query, params: values }); } } }),
+      dbInstance: drizzle(Object.assign(connection, { options: client.options, begin: readInSavepoint }) as unknown as postgres.Sql, { schema, logger: { logQuery(query, values) { logged.push({ query, params: values }); } } }),
     };
     const candidates = await connection`
       select g.id, g.date::text as date, g.season, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
