@@ -85,7 +85,7 @@ const nextConfig: NextConfig = {
           // SAMEORIGIN here since nothing embeds it in an iframe. (CSP
           // frame-ancestors covers modern browsers; this covers older ones.)
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Referrer-Policy", value: "strict-origin" },
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",

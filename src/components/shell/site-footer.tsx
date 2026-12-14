@@ -22,7 +22,7 @@ export function SiteFooter() {
         </div>
         <p className="fc-notice">
           FullCourt is an independent project. It is not affiliated with or endorsed by the NBA or its teams. Team
-          names and logos belong to their owners. Vercel Analytics counts visits, guide clicks and matchup selections.
+          names and logos belong to their owners.
         </p>
       </div>
     </footer>

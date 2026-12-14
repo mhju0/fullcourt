@@ -15,7 +15,7 @@ export function PrivacyNotice() {
       <section className={styles.chapter} aria-labelledby="privacy-collects">
         <div className={styles.heading}><h3 id="privacy-collects">What FullCourt records about you</h3></div>
         <p className={styles.lead}>FullCourt has no sign-in and sets no cookies. If you choose a theme, your browser saves that setting on this device.</p>
-        <p className={styles.text}>The only measurement is a count of page views, which shows which pages people read. The count is kept in total, not per person.</p>
+        <p className={styles.text}>Vercel counts page views.{process.env.NEXT_PUBLIC_ACTION_METRICS === "1" && " It also counts visits to the schedule from the rest guide and matchup selections."} FullCourt removes query strings and fragments from analytics URLs.</p>
       </section>
       <section className={styles.chapter} aria-labelledby="privacy-services">
         <div className={styles.heading}><h3 id="privacy-services">Services that receive a request when you visit</h3></div>
@@ -34,7 +34,7 @@ export function PrivacyNotice() {
         <div className={styles.heading}><h3 id="privacy-contact">Contact</h3></div>
         <p className={styles.text}>Write to {SUPPORT_EMAIL} with a privacy question or a figure you think is wrong. If you write, your message and address are kept only to answer you.</p>
         <a className={styles.link} href={REPORT_ERROR_HREF}>Email FullCourt</a>
-        <p className={styles.text}>Last updated October 6, 2026.</p>
+        <p className={styles.text}>Last updated December 14, 2026.</p>
       </section>
     </div>
   </section>;

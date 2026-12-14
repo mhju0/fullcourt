@@ -852,6 +852,7 @@ The footer keeps `Find a page`. It is the only visible door to the page finder.
 
 Decided by the owner on 2026-10-05, ahead of the first public promotion.
 
+- As of December 14, 2026, Vercel also counts guide clicks and matchup selections when `NEXT_PUBLIC_ACTION_METRICS=1`. Analytics URLs omit query strings and fragments. The referrer policy sends only the origin.
 - `/privacy` states what a visit records. The site has no sign-in, sets no cookies and writes
   nothing to browser storage; page views are counted by Vercel Web Analytics. The page names the
   three outside services a browser contacts: Vercel, Supabase (the live-score connection on Games)
