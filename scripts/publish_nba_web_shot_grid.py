@@ -20,7 +20,7 @@ import urllib.request
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 
-from collection_failure import EmptyResponse, InvalidResponse, ValidationFailure, failure_reason, write_failure_reason
+from collection_failure import EmptyResponse, InvalidResponse, SourceChanged, ValidationFailure, failure_reason, write_failure_reason
 from publish_current_shot_grid import valid_season
 from season_window import current_season_start_year
 
@@ -433,12 +433,16 @@ def collect(season, fetch=fetch_page, now=lambda: datetime.now(timezone.utc), bu
     def check_slate(day):
         budget.check()
         props = fetch(ORIGIN + "/games?date=" + day, budget)
-        require(calendar(props, days) == counts)
+        # A calendar that moved, or a game that went final, during the read is not a bad source.
+        if calendar(props, days) != counts:
+            raise SourceChanged()
         checked = parse_slate(props, day, season, counts[day])
-        require(final_signature(checked) == final_signature(slates[day]))
+        if final_signature(checked) != final_signature(slates[day]):
+            raise SourceChanged()
     parallel(recheck, check_slate, budget)
     fetched = now()
-    require(fetched.astimezone(EASTERN).date() == today)
+    if fetched.astimezone(EASTERN).date() != today:
+        raise SourceChanged()
     budget.check()
     return build_snapshot(results, season, started.isoformat(), fetched.isoformat()) if results else None
 
