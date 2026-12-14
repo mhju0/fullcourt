@@ -1,5 +1,9 @@
 # Release history
 
+## 2.2.1 — 2026-12-14
+
+- Published search engine ownership verification files. No change to game data or analysis.
+
 ## 2.2.0 — 2026-12-14
 
 - A guide to NBA rest days links a dated matchup to the schedule and the historical comparison. Tonight now names the sport and topic in search results.
