@@ -123,10 +123,17 @@ study, exclusions, amendments, and authorization boundary are in
 
 `collect_daily_publications.py` records each module's collection `reason` in the staged
 candidate and Actions summary. Shot Quality reports `source-timeout`, `http-403`, `http-error`,
-`empty-response`, `invalid-response`, or `validation-error` when that cause is known;
-unclassified failures remain `source-error`. The child passes only a versioned, allowlisted
+`empty-response`, `invalid-response`, `source-changed` or `validation-error` when that cause is
+known; unclassified failures remain `source-error`. The child passes only a versioned, allowlisted
 code through a sidecar cleared before launch. Raw exceptions, URLs and child stderr are not
 included in these diagnostics. Missing or malformed sidecars yield `source-error`.
+
+`source-changed` means the provider's calendar or its set of final games moved between the first
+read and the closing recheck, usually because a game ended during the run. The parent reads Shot
+Quality once more for that reason only. A `validation-error` sidecar also carries `site`, the
+innermost FullCourt function and line that refused the data (`parse_game:287`). The parent logs it
+as `shotQuality attempt 1/2: validation-error at parse_game:287` and never stages it: it is a code
+location, so it holds no provider value.
 
 A valid collection with no completed regular-season shots stays `unavailable` with
 `no-observed-shots`; this describes the observed cohort, not complete provider coverage. Shooting retains its existing

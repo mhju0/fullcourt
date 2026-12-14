@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 from daily_publications import DATASETS, MAX_BYTES, empty_manifest, load_manifest
-from collection_failure import FAILURE_REASONS, REASON_PATH_ENV, failure_reason, read_failure_reason
+from collection_failure import FAILURE_REASONS, REASON_PATH_ENV, failure_reason, read_failure
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://raw.githubusercontent.com/mhju0/fullcourt/data-publications/"
@@ -161,8 +161,15 @@ def main():
             else:
                 command = [sys.executable, "scripts/publish_nba_web_shot_grid.py", "--season", season, "--output", str(args.out / f"{name}.json")]
                 reason_path = args.out / "shot-quality-reason.json"
-                code = run(command, 900, reason_path=reason_path)
-                entry["reason"] = read_failure_reason(reason_path)
+                # The provider's schedule can move under one read (a game ends); read once more.
+                for attempt in range(2):
+                    code = run(command, 900, reason_path=reason_path)
+                    entry["reason"], site = read_failure(reason_path)
+                    if code == 1:
+                        logging.info("shotQuality attempt %s/2: %s%s", attempt + 1, entry["reason"],
+                                     f" at {site}" if site else "")
+                    if code != 1 or entry["reason"] != "source-changed":
+                        break
             if code == 3:
                 entry["status"] = "unavailable"
                 entry["reason"] = "no-observed-shots" if name == "shotQuality" else "awaiting-first-reports"
