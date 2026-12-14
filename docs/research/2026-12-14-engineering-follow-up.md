@@ -9,7 +9,7 @@ PostgreSQL 18. Nothing here was applied to the production database.
 | SQL profiling | Done. One index worth testing; the largest cost is a design question, not an index. | [below](#sql-profiling) |
 | Timeout protection | Five more reads capped at 20 s. | #324, D-191 |
 | Provider failures | Cause named and made observable; one retry added. | #320, D-192 |
-| Accessibility and mobile | Emulated-phone audit run; one reflow defect fixed. No real device. | #323, [below](#accessibility-and-mobile) |
+| Accessibility and mobile | Emulated-phone audit run; three defects fixed, one left open. No real device. | #323, [below](#accessibility-and-mobile) |
 | Unused code | Eight modules and one dependency removed. | #321 |
 | Schedule batching | About 1,300 round trips per season became 7. | #322 |
 | Caching | One ineffective directive removed; the rest work. | #325, [below](#caching) |
@@ -120,16 +120,34 @@ text and unbroken figures.
 | iPhone 15, WebKit | 441 | 35 |
 | Pixel 7, Chromium | 450 | 26 |
 
-- **One product defect, fixed in #323.** At 320 px with 200% text, `/` scrolled 13 px sideways
-  (WCAG 1.4.10). The selected matchup's headline could not break "Sacramento". It depends on the
-  night's slate, which is why earlier runs passed.
-- **24 failures per device are the spec's desktop assumption**, not defects: `shell.spec.ts` expects
-  the tab label "Does rest matter?", and phones show the designed short label "History".
-- **Two more are input-model artifacts**: the footer hover test on both devices (touch has no
-  hover) and, on WebKit, "the first Tab lands on a skip link" (Safari does not Tab to links unless
-  the user turns that on).
-- **The rest of the WebKit failures** are the same `shell.spec.ts` tab-label assumption on the
-  remaining routes and the shell's own menu checks; none reported an axe violation.
+Product defects found, all fixed in #323:
+
+- **Sideways scroll at 200% text.** At 320 px with 200% text, `/` scrolled 13 px sideways on both
+  devices (WCAG 1.4.10). The selected matchup's headline could not break "Sacramento". It depends
+  on the night's slate, which is why earlier runs passed.
+- **Selects 24 px tall in WebKit.** Eleven filters on `/teams`, `/league`, `/shooting`,
+  `/shot-value` and `/officiating` measured 24 px instead of 44. WebKit sizes a native select from
+  `height` and ignores `min-height`.
+- **Find lost focus on Escape in WebKit.** Safari does not focus a button on click, so closing Find
+  returned focus to the page instead of the Find button.
+
+Found and left open:
+
+- **Two figures break across lines in WebKit only**: "1985-86." on `/game` at 320 px and
+  "59.9 %" on `/behind-the-data/rest-advantage` at 390 px. Chromium keeps both whole at the same
+  widths.
+
+Not defects:
+
+- **24 failures per device are the spec's desktop assumption**: `shell.spec.ts` expects the tab
+  label "Does rest matter?", and phones show the designed short label "History".
+- **The footer hover test fails on both devices** because touch has no hover.
+- **"The first Tab lands on a skip link" fails on WebKit** because Safari does not Tab to links
+  unless the user turns that on. The link is present and works.
+
+The WebKit build is the macOS port driven with iPhone settings. It shares the engine with iOS
+Safari, but iOS draws some form controls differently, so the select finding is confirmed for
+WebKit and unconfirmed on a real iPhone.
 
 Not done, and not claimed: any physical phone, VoiceOver, TalkBack, real touch scrolling, or
 Safari's toolbar and input-zoom behavior. Emulation shares the engine, not the device. The

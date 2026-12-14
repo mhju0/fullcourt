@@ -2802,3 +2802,24 @@ Stats schedule inserts still default to zero overtime periods when evidence is a
 ## D-190 — Isolate publication credentials and exercise correction contracts (2026-12-14)
 
 All checkouts discard credentials. Only the publishing steps receive Git push credentials through the GitHub CLI helper. Daily and seasonal database jobs require main. CI runs both correction transaction suites against synthetic templates in dedicated databases on the existing PostgreSQL service. Keep the tools' exact host, port and database guards. These tests do not attest to private source evidence or authorize a production correction.
+
+## D-191 — Cap the reads production shows running for seconds (2026-12-14)
+
+The completed-games fingerprint, the historical game search, the upcoming board, the Schedule Edge season read and the Season Report rows join the four reads of D-189 under the transaction-local 20-second statement cap. They were chosen from production `pg_stat_statements`: each had a worst case between 5 and 12 seconds. Small keyed reads stay uncapped, because the wrapper costs three round trips. `bounded-heavy-reads.test.ts` pins the list. This is a cap; it does not explain or close Sentry #4.
+
+The fingerprint is also the largest single database cost (19,408 calls at 801 ms). No index helps it, because it hashes the whole history by design. Running it less often changes the freshness contract and is left for an owner decision. See the [follow-up record](research/2026-12-14-engineering-follow-up.md).
+
+## D-192 — A schedule that moves mid-read is its own reason, read once more (2026-12-14)
+
+Shot Quality collection reports `source-changed` when the provider's calendar or final-game set moves between the first read and the closing recheck, and the parent reads once more for that reason only. Other validation failures carry `site`, the function and line that refused the data, logged and never staged. The suspected cause of seven `validation-error` runs since November 19 is a game ending during a run that GitHub starts hours late; that is not proven, and the next failure will show which it was. Statuses, last-good preservation, CAS and the Shooting gate are unchanged.
+
+## D-193 — Service images by digest, batched schedule writes, no revalidate on request-time pages (2026-12-14)
+
+Every workflow service image is pinned by digest, enforced by `release-gate.test.mjs`. Dependabot does not update service images; `ci.yml` carries the refresh command.
+
+Schedule upserts send 200 statements per round trip through `execute_schedule_upserts`. Each row stays its own statement in input order, because the Stats policy takes a per-row overtime-evidence parameter in its conflict clause; a single multi-row `VALUES` would lose it.
+
+A page that reads `searchParams` renders per request, so it must not export `revalidate`: the directive caches nothing and misleads. `/officiating` no longer carries one.
+
+CI wall-clock fell from 279 to 177 seconds after D-188 while runner time rose from 337 to 389 seconds. The repository is public, so billed minutes are zero. The split stays.
+

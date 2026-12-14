@@ -5,6 +5,7 @@ coverage. Current officiating figures come from the [publication pipeline](../OF
 
 | Question | Record |
 | --- | --- |
+| Where does database time go, and what did the 2026-12-14 follow-up find? | [Engineering follow-up, 2026-12-14](2026-12-14-engineering-follow-up.md) |
 | Why is current-season Shot Value missing? | [Collection diagnosis, 2026-10-30](2026-10-30-shot-value-collection.md) |
 | Can ESPN or hoopR replace the shot source? | [Measured source comparison, 2026-10-30](2026-10-30-shot-source-comparison.md) |
 | Do stored fatigue scores and picks follow from the stored games? | [Recompute audit, 2026-10-11](2026-10-11-fatigue-recompute-audit.md) |
