@@ -19,7 +19,9 @@ from nba_ot_periods import fetch_overtime_periods
 from schedule_upsert_contract import (  # noqa: E402
     CDN_SCHEDULE_UPSERT_POLICY,
     STATS_SCHEDULE_UPSERT_POLICY,
+    SCHEDULE_UPSERT_PAGE_SIZE,
     build_schedule_upsert_sql,
+    execute_schedule_upserts,
 )
 
 
@@ -36,6 +38,25 @@ class ScheduleUpsertContractTests(unittest.TestCase):
         self.assertIn("WHERE games.date = EXCLUDED.date", sql)
         self.assertIn("COALESCE(EXCLUDED.home_score, games.home_score)", sql)
         self.assertIn("games.status = 'final'", sql)
+
+    def test_batched_write_sends_every_row_once_in_order_a_page_per_round_trip(self) -> None:
+        class Cursor:
+            def __init__(self) -> None:
+                self.sent: list[bytes] = []
+
+            def mogrify(self, sql: str, args: tuple) -> bytes:
+                return f"{sql.strip()}|{args!r}".encode()
+
+            def execute(self, statement: bytes) -> None:
+                self.sent.append(statement)
+
+        records = [(f"g{index}", index, index % 2 == 0) for index in range(SCHEDULE_UPSERT_PAGE_SIZE * 2 + 1)]
+        cursor = Cursor()
+        execute_schedule_upserts(cursor, "UPSERT", records)
+
+        self.assertEqual(len(cursor.sent), 3)
+        statements = [statement for page in cursor.sent for statement in page.split(b";")]
+        self.assertEqual(statements, [f"UPSERT|{record!r}".encode() for record in records])
 
     def test_period_lookup_distinguishes_regulation_from_missing_or_invalid_data(self):
         box = Mock()

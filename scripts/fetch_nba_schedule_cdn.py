@@ -49,6 +49,7 @@ from game_input_corrections import apply_game_input_correction
 from schedule_upsert_contract import (
     CDN_SCHEDULE_UPSERT_POLICY,
     build_schedule_upsert_sql,
+    execute_schedule_upserts,
 )
 
 CDN_URL = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -263,7 +264,7 @@ def upsert_game_records(conn: psycopg2.extensions.connection, records: list[tupl
         return 0
     with conn:
         with conn.cursor() as cur:
-            cur.executemany(UPSERT_SQL, records)
+            execute_schedule_upserts(cur, UPSERT_SQL, records)
     return len(records)
 
 

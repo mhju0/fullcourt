@@ -807,12 +807,12 @@ async function readCompletedInputFingerprint(scope: SQL | undefined): Promise<st
       or(eq(fatigueScores.teamId, games.homeTeamId), eq(fatigueScores.teamId, games.awayTeamId))))
     .where(scope);
   const inputs = gameInputs.unionAll(fatigueInputs).as("completed_stamp_inputs");
-  const [row] = await db.select({
+  const [row] = await boundedRead(db, tx => tx.select({
     games: sql<string>`(count(*) filter (where ${inputs.kind} = 'game'))::text`,
     fatigue: sql<string>`(count(*) filter (where ${inputs.kind} = 'fatigue'))::text`,
     first: sql<string>`coalesce(bit_xor(hashtextextended(${inputs.input}, 0)), 0)::text`,
     second: sql<string>`coalesce(bit_xor(hashtextextended(${inputs.input}, 1)), 0)::text`,
-  }).from(inputs);
+  }).from(inputs));
   return row ? `${row.games}:${row.fatigue}:${row.first}:${row.second}` : "0:0:0:0";
 }
 
@@ -1033,7 +1033,7 @@ export async function searchRegularSeasonGames(
     );
   }
 
-  return db
+  return boundedRead(db, tx => tx
     .select({
       id: games.id,
       date: games.date,
@@ -1058,7 +1058,7 @@ export async function searchRegularSeasonGames(
       and(eq(awayFatigue.gameId, games.id), eq(awayFatigue.teamId, games.awayTeamId))
     )
     .where(and(...conditions))
-    .orderBy(desc(games.date));
+    .orderBy(desc(games.date)));
 }
 
 // ─── Private helpers ─────────────────────────────────────────────
@@ -1216,7 +1216,7 @@ export async function getUpcomingGamesWithRA(
 
   const firstUnplayed = await getFirstUnplayedDate(season);
 
-  const rows = await db
+  const rows = await boundedRead(db, tx => tx
     .select({
       gameId: games.id,
       date: games.date,
@@ -1252,7 +1252,7 @@ export async function getUpcomingGamesWithRA(
       and(eq(awayFatigue.gameId, games.id), eq(awayFatigue.teamId, games.awayTeamId))
     )
     .where(and(...conditions))
-    .orderBy(asc(games.date), asc(games.id));
+    .orderBy(asc(games.date), asc(games.id)));
 
   // A game stays `scheduled` until its final is written, so the status alone would list a
   // game that is being played as still ahead.
@@ -1685,7 +1685,7 @@ export async function getRegularSeasonScheduleForDisparity(
   const homeFatigue = latestFatigueSubquery("home_fatigue_disparity");
   const awayFatigue = latestFatigueSubquery("away_fatigue_disparity");
 
-  const rows = await db
+  const rows = await boundedRead(db, tx => tx
     .select({
       id: games.id,
       season: games.season,
@@ -1710,7 +1710,7 @@ export async function getRegularSeasonScheduleForDisparity(
       and(eq(awayFatigue.gameId, games.id), eq(awayFatigue.teamId, games.awayTeamId))
     )
     .where(eq(games.season, season))
-    .orderBy(asc(games.date), asc(games.id));
+    .orderBy(asc(games.date), asc(games.id)));
 
   // The Games board withholds a Cup-window comparison until the knockout schedule is complete and
   // the stored rows match it (cup-fatigue-readiness.ts). Ranking teams on the same stored rows would
@@ -1757,7 +1757,7 @@ export async function getTeamDirectory(): Promise<
 export async function getPublishedSeasonReportSeasons(): Promise<string[]> {
   const homeFatigue = latestFatigueLateral(games.homeTeamId, "home_fatigue_report_publication");
   const awayFatigue = latestFatigueLateral(games.awayTeamId, "away_fatigue_report_publication");
-  const rows = await db.select({ season: games.season }).from(games)
+  const rows = await boundedRead(db, tx => tx.select({ season: games.season }).from(games)
     .innerJoinLateral(homeFatigue, sql`true`)
     .innerJoinLateral(awayFatigue, sql`true`)
     .where(publishableGames(and(
@@ -1766,7 +1766,7 @@ export async function getPublishedSeasonReportSeasons(): Promise<string[]> {
       sql`${games.homeScore} <> ${games.awayScore}`,
     )))
     .groupBy(games.season)
-    .orderBy(asc(games.season));
+    .orderBy(asc(games.season)));
   return rows.map((row) => String(row.season));
 }
 
@@ -1803,7 +1803,7 @@ export async function getSeasonReportRows(season: string): Promise<SeasonReportR
   const homeTeam = alias(teams, "home_team_season_report");
   const awayTeam = alias(teams, "away_team_season_report");
 
-  const rows = await db
+  const rows = await boundedRead(db, tx => tx
     .select({
       gameId: games.id,
       published: sql<boolean>`${publishableGames(eq(games.season, season))}`,
@@ -1838,7 +1838,7 @@ export async function getSeasonReportRows(season: string): Promise<SeasonReportR
     .where(eq(games.season, season))
     // Date-ascending is a contract, not a convenience: the reducer dates its fatigue
     // calendar from the first row it accepts.
-    .orderBy(asc(games.date), asc(games.id));
+    .orderBy(asc(games.date), asc(games.id)));
 
   // Physical context supplies Cup/play-in waypoints without becoming report targets. A target's
   // assigned mileage may include several legs since its previous published appearance.
