@@ -73,6 +73,16 @@ no published figure; its closeout is in CHANGELOG.md.
   not just successful scheduled jobs, then audit dates, fatigue coverage, and resolved predictions.
 - Complete physical-device checks for mobile Safari input sizing, navigation, focus, table scrolling,
   and homepage motion. Browser automation does not close this item.
+  The 2026-12-14 emulated iPhone and Pixel run fixed three defects and left two WebKit-only figure
+  breaks open; see the [follow-up record](research/2026-12-14-engineering-follow-up.md).
+- Decide on `fatigue_scores_latest_idx`. The SQL and the local before/after plans are in the
+  [follow-up record](research/2026-12-14-engineering-follow-up.md); the owner runs it in the
+  Supabase SQL editor.
+- Decide whether the completed-games fingerprint should run less often, and whether live-score
+  Realtime polling earns its cost. Both are in the same record.
+- Read the first `source-changed` or `validation-error at <site>` line from `season-publications`
+  and confirm or reject the game-ended-mid-run explanation (D-192). The November 28 Shooting
+  `source-error` is still unexplained.
 - Re-key ESPN-seeded games to canonical hoopR IDs once played-game data is available. Review a dry
   run before applying; see [season rollover](SEASON_ROLLOVER.md). This enables shooting-data joins.
 

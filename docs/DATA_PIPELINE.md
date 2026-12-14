@@ -129,7 +129,7 @@ code through a sidecar cleared before launch. Raw exceptions, URLs and child std
 included in these diagnostics. Missing or malformed sidecars yield `source-error`.
 
 `source-changed` means the provider's calendar or its set of final games moved between the first
-read and the closing recheck, usually because a game ended during the run. The parent reads Shot
+read and the closing recheck, for example when a game ends during the run. The parent reads Shot
 Quality once more for that reason only. A `validation-error` sidecar also carries `site`, the
 innermost FullCourt function and line that refused the data (`parse_game:287`). The parent logs it
 as `shotQuality attempt 1/2: validation-error at parse_game:287` and never stages it: it is a code
