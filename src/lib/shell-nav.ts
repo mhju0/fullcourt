@@ -88,6 +88,7 @@ export const FIND_PAGES: readonly FindPage[] = [
   { href: "/officiating", label: "Officiating", keywords: "referees l2m last two minute calls" },
   { href: "/behind-the-data", label: "How it's measured", keywords: "methods methodology behind the data articles" },
   { href: "/data-status", label: "Data status", keywords: "freshness coverage updated" },
+  { href: "/nba-rest", label: "NBA rest days", keywords: "back-to-back travel days off guide" },
   { href: "/about", label: "About", keywords: "who built contact" },
   { href: "/about#how-it-was-built", label: "How it was built", keywords: "build story engineering" },
   { href: "/about#privacy", label: "Privacy", keywords: "analytics visit records data" },

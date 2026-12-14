@@ -99,6 +99,7 @@ const NO_PAGE_HEADER = new Map([
   ["/shooting", "Shooting by rest (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/shot-value", "Shot value (ADR 0017): its answer line is the heading, on the 2.0 scale"],
   ["/playoffs", "Playoffs (ADR 0017): its answer line is the heading, on the 2.0 scale"],
+  ["/nba-rest", "Rest guide uses the ADR 0017 method lede and panel spacing, like About"],
   ["/about", "About and privacy (ADR 0017): purpose first, followed by the walkthrough and notice"],
   ["/data-status", "Data status (ADR 0017): the published coverage and freshness list"],
   ["/behind-the-data", "How it’s measured (ADR 0017): the main finding, article list and sources"],
