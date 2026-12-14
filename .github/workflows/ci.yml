@@ -140,7 +140,10 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:18
+        # Pinned by multi-arch index digest so a re-tagged postgres:18 cannot change CI unreviewed.
+        # Dependabot does not update service images. Refresh by hand:
+        #   docker buildx imagetools inspect postgres:18 --format '{{.Manifest.Digest}}'
+        image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
         env:
           POSTGRES_USER: fullcourt_ci
           POSTGRES_PASSWORD: fullcourt_ci
