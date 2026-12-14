@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getCompletedGamesStamp,
+  getPublishedSeasonReportSeasons,
   getRegularSeasonScheduleForDisparity,
   getSeasonReportRows,
   getUpcomingGamesWithRA,
@@ -54,6 +55,12 @@ describe("reads with multi-second worst cases in production run under the statem
     await getRegularSeasonScheduleForDisparity("2026-27");
     expect(bounded).toHaveBeenCalledOnce();
     boundedStatement(/home_fatigue_disparity/);
+  });
+
+  it("the list of seasons with a published Season Report", async () => {
+    expect(await getPublishedSeasonReportSeasons()).toEqual([]);
+    expect(bounded).toHaveBeenCalledOnce();
+    boundedStatement(/home_fatigue_report_publication/);
   });
 
   it("the Season Report rows", async () => {
