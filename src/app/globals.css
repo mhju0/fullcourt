@@ -566,14 +566,11 @@
 /* Methods are part of the page introduction, not a separate chapter. */
 .page-intro { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 24px; }
 .page-intro > div { flex: 1 1 480px; }
-.method-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; color: var(--term-text-muted); text-decoration: underline; text-underline-offset: 4px; }
-.method-link:focus-visible { outline: 2px solid var(--term-accent); outline-offset: 4px; }
 
 .build-action { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--term-hairline); border-radius: 8px; background: var(--term-surface); color: var(--term-text); font-size: 15px; }
 .build-action:focus-visible { outline: 2px solid var(--term-accent); outline-offset: 4px; }
 @media (hover: hover) { .build-action:hover { background: var(--term-surface-2); } }
 
-@media (hover: hover) { .method-link:hover { color: var(--term-accent); text-decoration-thickness: 2px; } }
 
 /* Filters share geometry; labels remain above their own controls when wrapping. */
 :root { --term-control-height: 44px; --term-control-border: #858B91; }
