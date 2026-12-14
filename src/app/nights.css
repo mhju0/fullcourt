@@ -463,7 +463,7 @@ details.fc-more > div p + p { margin-top: 0.5rem; }
 .fc-teampick .fc-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; max-width: 100%; }
 .fc-teampick label { font-size: 0.9375rem; font-weight: 600; }
 .fc-teampick select {
-  width: 16rem; min-width: 0; max-width: 100%; min-height: 2.75rem; padding: 0 0.625rem; color: var(--ink); background: var(--surface);
+  width: 16rem; min-width: 0; max-width: 100%; height: 2.75rem; min-height: 2.75rem; padding: 0 0.625rem; color: var(--ink); background: var(--surface);
   border: 1px solid var(--rule-strong); border-radius: 8px; font: 0.9375rem var(--sans);
 }
 @media (hover: hover) and (pointer: fine) { .fc-teampick select:hover { border-color: var(--ink); } }
@@ -539,7 +539,7 @@ table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-we
 .fc-lgbar label { font-size: 0.875rem; color: var(--ink-2); }
 /* Wide enough for "Tired on the road, most first" before it wraps under its label. */
 .fc-lgbar select {
-  flex: 1 1 12rem; min-width: 0; min-height: 2.75rem; padding: 0 0.625rem; font: inherit; color: var(--ink);
+  flex: 1 1 12rem; min-width: 0; height: 2.75rem; min-height: 2.75rem; padding: 0 0.625rem; font: inherit; color: var(--ink);
   background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px;
 }
 .fc-lgt-wrap { display: none; }
@@ -865,6 +865,8 @@ table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-we
 .fc-fform { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0.75rem; align-items: end; margin-top: 1rem; max-width: 56rem; }
 .fc-fform label { display: grid; gap: 0.25rem; min-width: 0; font-size: 0.875rem; font-weight: 600; }
 .fc-fform select, .fc-fform input[type="search"] { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0 0.625rem; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: 400 0.9375rem var(--sans); }
+/* WebKit sizes a native select from `height` and ignores `min-height`: 24 px tall without this. */
+.fc-fform select { height: 2.75rem; }
 .fc-fform .fc-fact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .fc-fform .fc-btn { min-height: 2.75rem; }
 .fc-night .fc-count { margin-top: 0.75rem; font: 0.8125rem/1.4 var(--sans); color: var(--ink-2); }
@@ -930,7 +932,7 @@ table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-we
 @media (min-width: 52rem) { .fc-sv-ctl { grid-template-columns: auto minmax(8rem, 11rem) minmax(8rem, 14rem); } }
 .fc-ctl { display: grid; gap: 0.25rem; min-width: 0; }
 .fc-ctl-l { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
-.fc-ctl select { min-height: 2.75rem; width: 100%; min-width: 0; font: 0.9375rem var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 0 0.75rem; }
+.fc-ctl select { height: 2.75rem; min-height: 2.75rem; width: 100%; min-width: 0; font: 0.9375rem var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 0 0.75rem; }
 @media (hover: hover) and (pointer: fine) { .fc-ctl select:hover { border-color: var(--ink); } }
 .fc-sv-seg { display: flex; flex-wrap: wrap; gap: 2px; background: var(--sunk); padding: 2px; border-radius: 8px; }
 .fc-sv-seg button { flex: 1 1 auto; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 6px; background: transparent; color: var(--ink-2); font-size: 0.9375rem; font-weight: 500; line-height: 1.2; transition: background-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out); }

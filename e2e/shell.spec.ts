@@ -10,15 +10,18 @@ import { open } from "./fixtures/shell"
  */
 
 const TABS = ["Tonight", "Teams", "League", "Does rest matter?", "Studies"]
+/** Under 40rem the header shows each tab's short label (shell-nav.ts `shortLabel`). */
+const PHONE_TABS = ["Tonight", "Teams", "League", "History", "Studies"]
 
 test.describe("every page carries the shell", () => {
   for (const route of ROUTES) {
     test(`${route.path}`, async ({ page }) => {
       await open(page, route.path)
       const main = page.getByRole("navigation", { name: "Main", exact: true })
-      await expect(main.getByRole("link")).toHaveText(TABS, { useInnerText: true })
+      const phone = (page.viewportSize()?.width ?? 1280) < 640
+      await expect(main.getByRole("link")).toHaveText(phone ? PHONE_TABS : TABS, { useInnerText: true })
       const current = main.locator('[aria-current="page"]')
-      if (route.tab) await expect(current).toHaveText(route.tab === "History" ? "Does rest matter?" : route.tab, { useInnerText: true })
+      if (route.tab) await expect(current).toHaveText(route.tab === "History" && !phone ? "Does rest matter?" : route.tab, { useInnerText: true })
       else await expect(current).toHaveCount(0)
 
       await expect(page.getByRole("button", { name: "Find a team, player or page" })).toBeVisible()
@@ -224,7 +227,8 @@ test.describe("the theme", () => {
 })
 
 test.describe("the way in and the way back", () => {
-  test("the first Tab lands on a skip link that moves focus into the page", async ({ page }) => {
+  test("the first Tab lands on a skip link that moves focus into the page", async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "Safari does not Tab to links unless the reader turns that on")
     await open(page, "/")
     await page.keyboard.press("Tab")
     const skip = page.getByRole("link", { name: "Skip to content" })
@@ -264,13 +268,15 @@ async function answersThePointer(page: Page, el: Locator) {
   await expect.poll(() => paintOf(el)).not.toBe(rest);
 }
 
-test("the method link visibly answers the pointer", async ({ page }) => {
+test("the method link visibly answers the pointer", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "a touch screen has no hover")
   await page.goto("/history");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 60_000 });
   await answersThePointer(page, page.locator("main").locator('a[href^="/behind-the-data"]').first());
 });
 
-test("the footer's links visibly answer the pointer", async ({ page }) => {
+test("the footer's links visibly answer the pointer", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "a touch screen has no hover")
   await page.goto("/history");
   const footer = page.getByRole("navigation", { name: "More pages" });
   await answersThePointer(page, footer.getByRole("link", { name: "Data status", exact: true }));
