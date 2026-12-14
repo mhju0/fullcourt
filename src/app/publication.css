@@ -114,7 +114,7 @@
 .fc-matchups .fc-row[aria-pressed=true] { background: var(--selection); box-shadow: inset 3px 0 var(--focus); }
 .fc-matchups aside { margin-top: 2rem; background: var(--sunk); padding: 1rem; border-radius: .75rem; }
 .fc-matchups aside .fc-card { border: none; padding: 0; background: transparent; }
-.fc-matchups .fc-answer strong { display: block; font: 500 1.625rem/1.15 var(--editorial); margin-bottom: .5rem; }
+.fc-matchups .fc-answer strong { display: block; font: 500 1.625rem/1.15 var(--editorial); margin-bottom: .5rem; overflow-wrap: break-word; }
 .fc-matchups aside .fc-answer { font: 1rem/1.5 var(--sans); }
 .fc-matchups .fc-row .fc-rwhen, .fc-matchups .fc-tscore { font-family: var(--sans); font-variant-numeric: tabular-nums; }
 @media (min-width: 68rem) {
