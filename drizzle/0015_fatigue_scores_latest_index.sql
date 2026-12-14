@@ -12,6 +12,10 @@
 --      step 1 and step 4 are that measurement.
 --      Record: docs/research/2026-12-14-engineering-follow-up.md.
 --
+-- APPLIED 2026-12-14 from the Supabase SQL editor (concurrently, then vacuum analyze).
+--      Step 4 afterwards: Index Only Scan using fatigue_scores_latest_idx, 0 heap fetches,
+--      1,747 buffers, 116 ms. Step 1 was not run first, so there is no production baseline.
+--
 -- RLS/GRANTS: none needed. An index on an existing table is orthogonal to row-access policies.
 --
 -- ── APPLY (Supabase SQL editor) ──────────────────────────────────────────────

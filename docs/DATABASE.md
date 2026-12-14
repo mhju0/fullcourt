@@ -447,7 +447,7 @@ grants for **two** tables, `shot_grid` and `shot_value_surface`, in one file).
 | `0012_playoff_series_prior_grind.sql` | Add `playoff_series.prior_grind_diff` (nullable numeric). Standalone SQL; RLS and grants already cover the table. Applied 2026-07-31. |
 | `0013_limit_anon_reads_to_games.sql` | Revoke `anon`/`authenticated` access to every table except `SELECT` on `games`, which Realtime needs. Applied 2026-10-21; afterwards the only grant is `anon` `SELECT` on `games`. |
 | `0014_games_season_date_index.sql` | `games (season, date)` index for season-scoped reads. Applied 2026-10-21 (concurrently). The 2025-26 regular-season read went from a sequential scan (1,123 buffers, 487 ms) to an index scan (171 buffers, 65 ms). |
-| `0015_fatigue_scores_latest_index.sql` | `fatigue_scores (game_id, team_id, computed_at desc, id desc) include (score)` for latest-fatigue reads. **Not applied** as of 2026-12-14; the file carries the before/after check. |
+| `0015_fatigue_scores_latest_index.sql` | `fatigue_scores (game_id, team_id, computed_at desc, id desc) include (score)` for latest-fatigue reads. Applied 2026-12-14 (concurrently, then `vacuum (analyze)`). The file's check query now runs as an index-only scan with 0 heap fetches: 1,747 buffers, 116 ms. No production baseline was taken for that query before the build. |
 
 The **next migration number is `0015`**. `drizzle.config.ts` restricts introspection to
 `schemaFilter: ["public"]`,
