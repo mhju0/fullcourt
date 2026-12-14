@@ -1,5 +1,9 @@
 # Release history
 
+## 2.2.2 — 2026-12-14
+
+- Link the NBA rest guide from the repository README.
+
 ## 2.2.1 — 2026-12-14
 
 - Published search engine ownership verification files. No change to game data or analysis.

@@ -2,7 +2,7 @@
 
 NBA rest and schedule analysis, player shooting splits, and source-linked officiating reports.
 
-**[Live app](https://fullcourt.fyi)** · [Methods](https://fullcourt.fyi/behind-the-data) · [Data status](https://fullcourt.fyi/data-status)
+**[Live app](https://fullcourt.fyi)** · [How to compare NBA rest days](https://fullcourt.fyi/nba-rest) · [Methods](https://fullcourt.fyi/behind-the-data) · [Data status](https://fullcourt.fyi/data-status)
 
 Compare schedule load before a matchup, inspect historical rest results, or explore shooting, shot location, player availability and NBA Last Two Minute reports. No account is needed; selected views can be shared by URL.
 
