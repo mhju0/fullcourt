@@ -422,13 +422,14 @@ class CollectionTests(unittest.TestCase):
                                        gameStatus=1 if calls.count(url) == 1 else 3)
             slate["gameCardFeed"]["modules"][0]["cards"] = [row]
             return slate
-        with self.assertRaises(ValueError): web.collect("2026-27", fetch=fetch, now=lambda: NOW)
+        with self.assertRaises(web.SourceChanged) as raised: web.collect("2026-27", fetch=fetch, now=lambda: NOW)
+        self.assertEqual(web.failure_reason(raised.exception), "source-changed")
         self.assertEqual(calls.count(web.ORIGIN + "/games?date=2026-10-27"), 2)
 
     def test_changed_calendar_or_final_score_refuses_entire_collection(self):
         for change in (lambda s: s["allGamesInCurrentYear"]["2026"].update({"2026-10-01": 1}),
                        lambda s: s["gameCardFeed"]["modules"][0]["cards"][0]["cardData"]["homeTeam"].update(score=101)):
-            with self.assertRaises(ValueError): self.collect(change)
+            with self.assertRaises(web.SourceChanged): self.collect(change)
 
     def test_budget_and_atomic_version2_regression_preserve_prior_bytes(self):
         result = web.parse_game(GAME, card())

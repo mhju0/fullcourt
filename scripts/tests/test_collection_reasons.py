@@ -70,7 +70,9 @@ class ShotReasonTests(unittest.TestCase):
         for payload in ({"private": SECRET}, [], None, False):
             with self.subTest(payload=payload):
                 code, diagnostic = self.invoke(lambda *args, **kwargs: io.BytesIO(json.dumps(payload).encode()))
-                self.assertEqual((code, diagnostic), (1, {"schemaVersion": 1, "reason": "validation-error"}))
+                self.assertEqual((code, set(diagnostic)), (1, {"schemaVersion", "reason", "site"}))
+                self.assertEqual(diagnostic["reason"], "validation-error")
+                self.assertRegex(diagnostic["site"], r"\A[a-z_][a-z0-9_]*:[0-9]+\Z")
 
 
 class ParentReasonTests(unittest.TestCase):
@@ -126,6 +128,30 @@ class ParentReasonTests(unittest.TestCase):
             with self.subTest(diagnostic=diagnostic):
                 candidate, _ = self.collect(diagnostic)
                 self.assertEqual(candidate["datasets"]["shotQuality"]["reason"], "source-error")
+
+    def test_changed_source_is_read_once_more_and_other_failures_are_not(self):
+        candidate, summary = self.collect({"schemaVersion": 1, "reason": "source-changed"})
+        self.assertEqual(len(self.child_calls), 2)
+        self.assertEqual(candidate["datasets"]["shotQuality"]["reason"], "source-changed")
+        self.assertIn("shotQuality: failed; reason: source-changed", summary)
+        for reason in ("validation-error", "http-403", "source-timeout"):
+            with self.subTest(reason=reason):
+                self.collect({"schemaVersion": 1, "reason": reason})
+                self.assertEqual(len(self.child_calls), 1)
+
+    def test_validation_site_is_logged_as_a_code_location_and_never_staged(self):
+        with self.assertLogs(level=logging.INFO) as logs:
+            candidate, _ = self.collect({"schemaVersion": 1, "reason": "validation-error", "site": "parse_game:287"})
+        self.assertEqual(candidate["datasets"]["shotQuality"]["reason"], "validation-error")
+        self.assertNotIn("site", candidate["datasets"]["shotQuality"])
+        self.assertIn("shotQuality attempt 1/2: validation-error at parse_game:287", "\n".join(logs.output))
+        for diagnostic in ({"schemaVersion": 1, "reason": "validation-error", "site": SECRET},
+                           {"schemaVersion": 1, "reason": "validation-error", "site": 7},
+                           {"schemaVersion": 1, "reason": "http-403", "site": "parse_game:287"}):
+            with self.subTest(diagnostic=diagnostic), self.assertLogs(level=logging.INFO) as logs:
+                candidate, _ = self.collect(diagnostic)
+                self.assertEqual(candidate["datasets"]["shotQuality"]["reason"], "source-error")
+                self.assertNotIn(SECRET, "\n".join(logs.output))
 
     def test_valid_empty_source_has_an_observation_reason_not_a_transport_failure(self):
         candidate, summary = self.collect(None, code=3)
