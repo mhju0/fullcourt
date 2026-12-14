@@ -33,6 +33,18 @@ STATS_SCHEDULE_UPSERT_POLICY = ScheduleUpsertPolicy(
 )
 
 
+# Statements sent per round trip. Each row stays its own statement, in input order, so the
+# per-row conflict rules and the overtime-evidence parameter behave as they did one at a time.
+SCHEDULE_UPSERT_PAGE_SIZE = 200
+
+
+def execute_schedule_upserts(cursor, sql: str, records: list[tuple]) -> None:
+    """Apply one upsert per record, a page of statements per round trip."""
+    from psycopg2.extras import execute_batch
+
+    execute_batch(cursor, sql, records, page_size=SCHEDULE_UPSERT_PAGE_SIZE)
+
+
 def build_schedule_upsert_sql(policy: ScheduleUpsertPolicy) -> str:
     """Render the shared game insert with source-specific conflict assignments."""
     assignments: list[str] = []

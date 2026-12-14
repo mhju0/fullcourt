@@ -61,6 +61,7 @@ from nba_ot_periods import fetch_overtime_periods
 from schedule_upsert_contract import (
     STATS_SCHEDULE_UPSERT_POLICY,
     build_schedule_upsert_sql,
+    execute_schedule_upserts,
 )
 from season_window import current_season_start_year
 
@@ -381,7 +382,7 @@ def upsert_game_records(conn, records: list[tuple]) -> int:
         seen[rec[0]] = rec
     unique = list(seen.values())
     with conn.cursor() as cur:
-        cur.executemany(INSERT_SQL, unique)
+        execute_schedule_upserts(cur, INSERT_SQL, unique)
     return len(unique)
 
 
@@ -432,7 +433,7 @@ def main() -> None:
 
             with conn:
                 with conn.cursor() as cur:
-                    cur.executemany(INSERT_SQL, unique_records)
+                    execute_schedule_upserts(cur, INSERT_SQL, unique_records)
                     total_upserts += len(unique_records)
                     print(f"  Upserted {len(unique_records)} game row(s) (insert or update).\n")
 
