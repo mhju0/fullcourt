@@ -63,6 +63,7 @@ export const ROUTES: readonly Route[] = [
   { path: "/behind-the-data/referees", tab: null },
   { path: "/behind-the-data/data-and-limits", tab: null },
   { path: "/data-status", tab: null },
+  { path: "/nba-rest", tab: null },
   { path: "/about", tab: null },
 ]
 

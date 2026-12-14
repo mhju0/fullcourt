@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/site-analytics";
 import localFont from "next/font/local";
 import { RouteTransitionLifecycle } from "@/lib/route-transition";
 import { SiteHeader } from "@/components/shell/site-header";
@@ -106,7 +106,7 @@ export default function RootLayout({
         </main>
 
         <SiteFooter />
-        <Analytics />
+        {process.env.VERCEL === "1" && <SiteAnalytics />}
       </body>
     </html>
   );

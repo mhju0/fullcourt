@@ -8,6 +8,7 @@ import { SITE_URL } from "@/lib/site-url";
  */
 const SURFACES = [
   "/",
+  "/nba-rest",
   "/league",
   "/studies",
   "/history",

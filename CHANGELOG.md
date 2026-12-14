@@ -1,5 +1,9 @@
 # Release history
 
+## 2.2.0 — 2026-12-14
+
+- A guide to NBA rest days links a dated matchup to the schedule and the historical comparison. Tonight now names the sport and topic in search results.
+
 ## 2.1.2 — 2026-12-14
 
 - On phones, filters on Teams, League, Shooting, Shot value and Officiating are full height in Safari. Closing Find with Escape returns focus to the Find button. Tonight no longer scrolls sideways at 320 px with 200% text.

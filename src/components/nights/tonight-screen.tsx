@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { track } from "@vercel/analytics"
 import { useSearchParams } from "next/navigation"
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import useSWR from "swr"
@@ -137,7 +138,7 @@ export function TonightScreen() {
   const badNote = badDate ? <p className="fc-callout">That isn&apos;t a date we can read, so this shows {selected === todayKey ? "tonight" : "the nearest night with games"}. Pick one below.</p> : null
   const retry = <button className="fc-btn" type="button" onClick={() => slate.send({ type: "RETRY_REQUESTED" })}>Try again</button>
   const topic = (
-    <p className="fc-topic-link"><Link className="fc-textlink" href="/behind-the-data/rest-advantage">How the rest reading is made</Link></p>
+    <p className="fc-topic-link"><Link className="fc-textlink" href="/behind-the-data/rest-advantage">How the rest reading is made</Link> · <Link className="fc-textlink" href="/nba-rest">Read a back-to-back schedule</Link></p>
   )
 
   let body: ReactNode
@@ -243,6 +244,10 @@ export function TonightScreen() {
                 <GameRow key={g.id} game={g} now={now} target={g.id === targetId}
                   selected={g === featured} select={canCompare ? () => {
                     setPreview(g.id)
+                    window.dispatchEvent(new window.CustomEvent("product-action", { detail: "matchup_selected" }))
+                    if (process.env.NEXT_PUBLIC_ACTION_METRICS === "1" && window.va) {
+                      track("matchup_selected")
+                    }
                     if (window.matchMedia("(max-width: 67.99rem)").matches) {
                       document.getElementById("selected-matchup")?.focus()
                     }
