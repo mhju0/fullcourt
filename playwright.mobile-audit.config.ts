@@ -17,7 +17,8 @@ export default defineConfig({
   retries: 0,
   workers: 2,
   reporter: [["list"], ["json", { outputFile: process.env.MOBILE_AUDIT_REPORT ?? "test-results/mobile-audit.json" }]],
-  use: { baseURL: BASE_URL, trace: "off" },
+  // A protected preview needs its share cookie: save one with `context.storageState()` and pass the path.
+  use: { baseURL: BASE_URL, trace: "off", storageState: process.env.PLAYWRIGHT_STORAGE_STATE },
   projects: [
     { name: "iphone-webkit", use: { ...devices["iPhone 15"] } },
     { name: "pixel-chromium", use: { ...devices["Pixel 7"] } },
