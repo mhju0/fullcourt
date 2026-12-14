@@ -245,7 +245,7 @@ export function TonightScreen() {
                   selected={g === featured} select={canCompare ? () => {
                     setPreview(g.id)
                     window.dispatchEvent(new window.CustomEvent("product-action", { detail: "matchup_selected" }))
-                    if (process.env.NEXT_PUBLIC_ACTION_METRICS === "1" && !window.location.search) {
+                    if (process.env.NEXT_PUBLIC_ACTION_METRICS === "1" && window.va) {
                       track("matchup_selected")
                     }
                     if (window.matchMedia("(max-width: 67.99rem)").matches) {

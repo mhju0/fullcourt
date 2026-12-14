@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GuideLink } from "./guide-link";
+
+const title = "NBA rest days, travel and back-to-backs";
+const description = "Compare two teams’ rest days and travel before an NBA game. See how to count back-to-backs and read the last ten days of each schedule.";
 
 export const metadata: Metadata = {
-  title: "NBA rest days, travel and back-to-backs",
-  description: "Read a team's last ten days, compare travel and rest before an NBA game, and check historical outcomes against home court.",
+  title,
+  description,
+  openGraph: { title, description, url: "/nba-rest", siteName: "FullCourt", type: "website", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
   alternates: { canonical: "/nba-rest" },
 };
 
@@ -12,7 +18,7 @@ export default function RestGuide() {
     <div className="fc-lede">
       <h1>Which NBA team has more rest tonight?</h1>
       <p className="fc-sub">Choose a matchup to see when each team last played, how far it traveled and whether it went to overtime.</p>
-      <p className="fc-link-row"><Link className="fc-textlink" href="/">Compare tonight’s games</Link></p>
+      <p className="fc-link-row"><GuideLink className="fc-textlink" href="/">Compare tonight’s games</GuideLink></p>
     </div>
     <section className="fc-panel">
       <h2>How to count rest days</h2>
@@ -22,7 +28,7 @@ export default function RestGuide() {
     <section className="fc-panel">
       <h2>What the schedule misses</h2>
       <p>On December 13, 2026, the Clippers arrived in San Antonio with an estimated 4,269 miles of travel over seven days. The Spurs had a small rest advantage. The game still went to overtime.</p>
-      <p className="fc-link-row"><Link className="fc-textlink" href="/?date=2026-12-13">See the December 13 schedule</Link></p>
+      <p className="fc-link-row"><GuideLink className="fc-textlink" href="/?date=2026-12-13">See the December 13 schedule</GuideLink></p>
       <p className="fc-caveat">A single result can’t tell us how much rest mattered. Compare teams at the same venue type and check how many games support each rate. Team strength and injuries also affect the outcome.</p>
       <p className="fc-link-row">
         <Link className="fc-textlink" href="/history">Compare historical win rates</Link>
