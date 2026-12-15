@@ -865,7 +865,7 @@ Decided by the owner on 2026-10-05, ahead of the first public promotion.
 - The database stays on the Supabase Free plan through opening night. Size on 2026-10-05: 318 MB of
   500 MB, of which `shot_grid` is 227 MB.
 
-### D-75 · The database reconnect wait is capped at two seconds — ACTIVE
+### D-75 · The database reconnect wait is capped at two seconds — **SUPERSEDED by D-198**
 
 Approved by the owner on 2026-10-05. A rehearsal with the database unreachable showed every page
 still opening and each failed read reaching its error card, but the driver's reconnect wait climbs
@@ -2865,3 +2865,18 @@ The owner chose these from mock-ups on 2026-12-15, after finding the 10-day stri
 - **Does rest matter?** Rested visitors by era are two dots per era on a scale cut to the figures. Home court by season is a line on a scale from just below the lowest season to just above the highest; the scale's ends are written under each chart. The home-court title is unchanged. A season in progress joins the line once it has 100 home games, so an opening week cannot stretch the scale.
 - **Loading.** Tonight, Game, Teams and League keep the loaded screen's headline block while loading, and their placeholder is tall enough that nothing below it is on screen to move. The same collapse on a team, season or night change is not addressed here.
 
+## D-198 — The 2026-12-15 engineering audit: what was changed and what was turned down (2026-12-16)
+
+An unattended audit of security, performance and architecture, fixed on one branch. The owner asked for the recommended fix on every finding, with the choice and the rejected alternative recorded. The report itself is local (`docs/audit/2026-12-15-engineering-audit.md`, git-ignored).
+
+- **Officiating reports are checked in the browser without zod.** `src/lib/officiating.ts` is imported by a client component, and its one schema put the whole library in the page script. A hand-written check returns the same value for all 4,548 bundled reports. Client chunks for `/officiating`: 65,330 to 35,614 bytes gzip.
+- **A slate read sends 4 statements, not 7.** The 4-in-6, 3-in-4 and 30-day counts are windows inside the Season strip's own 30-day read, so they count its rows. A window longer than that read throws. Responses were byte-identical over 86 slates of a fixture database.
+- **Pinned publication hashes have a budget.** The officiating routes fetch `blobs/<name>-<hash>.json` for the hash in the query string. A hash this instance has seen in a manifest or has verified is always read; any other shares 20 reads a minute per instance, and past that only a hash the manifest lists is fetched. Rejected: the manifest as the only allowlist, which would empty the game list of a tab pinned to yesterday's publication.
+- **Unverified database TLS is logged, not refused.** Without `DATABASE_SSL_CA` the connection string decides whether the certificate is checked. Pool creation in production now logs one error with the reason. Rejected: refusing to connect. Production's environment was not read during the audit, and a refusal there would take every database page down. If the log line appears, set `DATABASE_SSL_CA` (D-126).
+- **Year 0000 is a 400 on `/api/games/[date]`.** Postgres has no such year and failed the read as a 500.
+- **The game search is deleted.** D-172 kept `searchHistoricalGameEvidence` and its query as tested read-only code after `/api/games/search` left. This reverses that: no route or script reaches them, and each extra reader is one more place the publishing rules must hold. Rejected: keeping them.
+- **Seven modules only their tests imported are deleted:** `db/reconnect`, `home-findings-server`, `home-win-trend`, `matchup-flags`, `nba-team-colors`, `rank`, `season-readiness`. Kept: `playoff-seasons` and `playoff-model-metrics` (D-175, D-183), `game-storyline` (two regression tests read real queries through it), `analysis-claims` and `rest-advantage-display` (see the last point).
+- **D-75 is superseded.** Its two-second cap lived in `db/reconnect.ts`, written for the postgres.js driver. D-126 replaced that driver with node-postgres, which opens a fresh client on demand and has no reconnect backoff, and nothing imported the module. A connection that cannot be opened now fails at `connectionTimeoutMillis`, 5 seconds, in `src/lib/db/pool.ts`. Lowering that to 2 seconds was not tried: a slow first TLS handshake would then fail reads that succeed today.
+- **Python gets no scheduled Dependabot updates.** The audit first proposed them and then turned them down. CI installs only `ml/requirements.txt`, the pinned modeling environment, so a routine bump elsewhere would merge untested. Advisories already open PRs: the dependency graph tracks the three files.
+- **The Cup schedule read is unchanged.** `getCupSchedulePending` reads every 2026-27 game on each slate, game, team and schedule read from 2026-12-05. Caching it would weaken the rule that an estimate with incomplete inputs is withheld, and trimming columns saves little. It needs `pg_stat_statements` from production before anything is changed. Its season is now bound from the targets, not written into the SQL.
+- **Open, for the owner: D-98 and the Game screen.** ADR 0017 says D-98 (one decimal, cut) still holds, but "The numbers behind it" on Game prints two decimals, as the approved prototype did and as `e2e/game.spec.ts` pins. `cutToTenths()` is imported by no page. Either the Game line moves to one decimal or ADR 0017 and D-98 say that this line shows two. Nothing was changed.
