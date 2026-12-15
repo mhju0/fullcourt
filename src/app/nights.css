@@ -88,8 +88,8 @@ p.fc-history { min-height: 0; }
 .fc-pips i:nth-child(2) { height: 0.5rem; }
 .fc-pips i:nth-child(3) { height: 0.6875rem; }
 .fc-pips i.fc-on { opacity: 1; }
-.fc-sgrid { display: grid; grid-template-columns: minmax(4.875rem, max-content) minmax(0, 1fr); column-gap: 0.5rem; align-items: center; }
-.fc-doff { display: grid; justify-items: start; }
+.fc-sgrid { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); column-gap: 0.5rem; align-items: center; }
+.fc-doff { display: grid; justify-items: start; min-width: min(4.875rem, 100%); }
 .fc-doff b { font: 700 2.5rem/1 var(--sans); letter-spacing: -0.03em; color: var(--tone); }
 .fc-doff span { max-width: 5.25rem; font-size: 0.75rem; font-weight: 600; line-height: 1.25; }
 .fc-doff small { font-size: 0.75rem; line-height: 1.25; color: var(--ink-2); white-space: nowrap; }
@@ -122,6 +122,7 @@ p.fc-history { min-height: 0; }
   .fc-doff { grid-auto-flow: column; justify-content: start; align-items: baseline; column-gap: 0.375rem; }
   .fc-doff b { font-size: 1.75rem; }
   .fc-doff span { max-width: none; }
+  .fc-doff small { white-space: normal; }
 }
 /* Travel over the same 7 days, both teams on one scale. */
 .fc-trav { padding-top: 0.75rem; border-top: 1px solid var(--rule); }
@@ -485,7 +486,7 @@ table.fc-rbr td { font-family: var(--mono); font-variant-numeric: tabular-nums; 
 .fc-league .fc-sofar { scroll-margin-top: 1rem; }
 .fc-league .fc-sofar:focus { outline: none; }
 .fc-league .fc-callout b { font-weight: 700; }
-.fc-terrain-head, .fc-terrain a { display: grid; grid-template-columns: 1.75rem 2.75rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.5rem; }
+.fc-terrain-head, .fc-terrain a { display: grid; grid-template-columns: 1.75rem 3.75rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.5rem; }
 .fc-terrain-head { margin-top: 0.875rem; padding: 0 0.25rem; font-size: 0.75rem; color: var(--ink-2); }
 .fc-terrain-head span:last-child { text-align: right; }
 .fc-terrain { margin-top: 0.25rem; border-top: 1px solid var(--rule); }
@@ -498,12 +499,12 @@ table.fc-rbr td { font-family: var(--mono); font-variant-numeric: tabular-nums; 
 .fc-terrain .fc-netv { font: 700 0.9375rem var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
 .fc-terrain svg { width: 100%; height: 2rem; }
 .fc-lkey { margin-top: 0.75rem; }
-.fc-th-strip, .fc-th-bars { display: flex; justify-content: space-between; gap: 0.5rem; }
+.fc-th-strip, .fc-th-bars { display: flex; justify-content: space-between; gap: 0.5rem; min-width: 0; overflow: hidden; }
 .fc-th-bars, .fc-tbars, .fc-lphone { display: none; }
-.fc-tbars { grid-template-columns: 1fr 1fr; align-items: center; height: 1.75rem; font: 0.8125rem var(--mono); color: var(--ink-2); background: linear-gradient(var(--rule-strong), var(--rule-strong)) 50% 0 / 1px 100% no-repeat; }
+.fc-tbars { min-width: 0; overflow: hidden; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; height: 1.75rem; font: 0.8125rem var(--mono); color: var(--ink-2); background: linear-gradient(var(--rule-strong), var(--rule-strong)) 50% 0 / 1px 100% no-repeat; }
 .fc-tbars > span { display: flex; align-items: center; gap: 0.25rem; }
 .fc-tbars > span:first-child { justify-content: flex-end; }
-.fc-tbars i { height: 0.75rem; min-width: 2px; }
+.fc-tbars i { flex: none; height: 0.75rem; min-width: 2px; }
 .fc-tbars > span:first-child i { box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 2px 0 0 2px; }
 .fc-tbars > span:last-child i { background: var(--ink); border-radius: 0 2px 2px 0; }
 /* A phone cannot show 82 marks a row at a readable size, so the rows become two bars. */
@@ -512,6 +513,11 @@ table.fc-rbr td { font-family: var(--mono); font-variant-numeric: tabular-nums; 
   .fc-tbars { display: grid; }
   .fc-th-bars { display: flex; }
   .fc-lphone { display: block; margin-top: 0.75rem; font-size: 0.875rem; color: var(--ink-2); }
+}
+/* At 320 px the bars drop to their own line under the team, so the fixed columns still fit at 200% text. */
+@media (max-width: 22rem) {
+  .fc-terrain a, .fc-terrain-head { grid-template-columns: 1.75rem minmax(0, 1fr) auto; }
+  .fc-terrain a .fc-tbars, .fc-terrain-head .fc-th-bars { grid-column: 1 / -1; grid-row: 2; }
 }
 details.fc-more > div.fc-more-wide { max-width: none; color: var(--ink); }
 table.fc-cmp.fc-cmp-l th:first-child { color: var(--ink); font-weight: 400; }
@@ -704,7 +710,7 @@ table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-we
 .fc-hc { max-width: 48rem; margin-top: 1rem; }
 .fc-night .fc-hc-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; font-size: 0.8125rem; color: var(--ink-2); }
 .fc-hc-key span { display: inline-flex; align-items: center; gap: 0.375rem; }
-.fc-hc-plot { position: relative; height: 11rem; margin: 1.5rem 0 0 1.75rem; border-bottom: 1px solid var(--rule-strong); }
+.fc-hc-plot { container-type: inline-size; position: relative; height: 11rem; margin: 1.5rem 0 0 1.75rem; border-bottom: 1px solid var(--rule-strong); }
 .fc-hc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .fc-hc-plot .h-grid { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .fc-hc-plot .h-avg { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
@@ -717,7 +723,7 @@ table.fc-cmp.fc-cmp-l tr.fc-tot th, table.fc-cmp.fc-cmp-l tr.fc-tot td { font-we
   content: ""; position: absolute; left: -0.25rem; top: -0.25rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--surface);
 }
 .fc-st.fc-now:not([data-empty])::after { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px var(--surface); }
-.fc-hl { position: absolute; left: 0.5rem; top: 0.25rem; width: max-content; padding: 0 0.125rem; background: var(--surface); font: 700 0.8125rem/1.25 var(--sans); color: var(--ink); }
+.fc-hl { position: absolute; left: 0.5rem; top: 0.25rem; width: max-content; max-width: 46cqw; padding: 0 0.125rem; background: var(--surface); font: 700 0.8125rem/1.25 var(--sans); color: var(--ink); }
 .fc-hl.fc-up { top: auto; bottom: 0.25rem; }
 .fc-hl.fc-r { left: auto; right: 0.5rem; }
 .fc-night .fc-hc-ends { position: relative; height: 1.25rem; margin: 0.375rem 0 0 1.75rem; font: 0.75rem/1.3 var(--mono); color: var(--ink-2); }

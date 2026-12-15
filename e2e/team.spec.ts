@@ -111,7 +111,11 @@ test("no single game is marked won or lost; a final reads as a neutral score", a
     await pick(page, i)
     expect(await reading(page).textContent()).not.toMatch(/\b(Won|Lost|win|loss)\b/)
   }
-  await pick(page, 2)
+  // A tap on the row picks the game nearest the pointer.
+  await pick(page, 0)
+  const third = (await marks(page).nth(2).boundingBox())!
+  await page.mouse.click(third.x + third.width / 2, third.y + third.height / 2)
+  await expect(strip(page)).toHaveAttribute("aria-valuenow", "3")
   await expect(page.locator(".fc-pick p")).toContainText("Final: Denver 95, Miami 99.")
   await expect(page.locator(".fc-pick p")).not.toContainText(/Won|Lost/)
 })

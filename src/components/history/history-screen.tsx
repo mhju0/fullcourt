@@ -217,9 +217,13 @@ function EraPairs({ eras }: { eras: EraRow[] }) {
 
 // ─── Home court, season by season ─────────────────────────────────
 
+/** Home games a season in progress needs before it is drawn on the home-court line. */
+export const OPEN_SEASON_MIN_GAMES = 100
+
 function HomeCourtStrip({ rows, avg }: { rows: HomeCourtSeasonRow[]; avg: { pct: number; games: number } }) {
   const ext = homeCourtExtremes(rows)
-  const drawn = rows.filter((r) => r.home)
+  // A season in progress joins the line once it has enough games not to stretch the scale on its own.
+  const drawn = rows.filter((r) => r.home && (r.complete || r.home.games >= OPEN_SEASON_MIN_GAMES))
   const pcts = [...drawn.map((r) => r.home!.pct), avg.pct]
   // The scale is cut to the figures: a few points of room below the lowest and above the highest.
   const min = Math.floor(Math.min(...pcts) - 3)
@@ -229,9 +233,10 @@ function HomeCourtStrip({ rows, avg }: { rows: HomeCourtSeasonRow[]; avg: { pct:
     : `Home win rate by season, on a scale from ${min} to ${max}. All seasons together ${of100(avg.pct)} of 100.`
   const x = (i: number) => (rows.length > 1 ? (i / (rows.length - 1)) * 100 : 50)
   const y = (pct: number) => ((pct - min) / (max - min)) * 100
-  const points = rows.map((r, i) => ({ r, i })).filter((p) => p.r.home)
+  const points = rows.map((r, i) => ({ r, i })).filter((p) => drawn.includes(p.r))
   const done = points.filter((p) => p.r.complete)
   const open = points.filter((p) => !p.r.complete)
+  const last = open.length ? open[open.length - 1].r : null
   const path = (list: typeof points) => list.map((p) => `${x(p.i)},${100 - y(p.r.home!.pct)}`).join(" ")
   const grid = Array.from({ length: 11 }, (_, i) => i * 10).filter((t) => t > min && t < max)
   const decades = rows.map((r, i) => ({ r, i })).filter((p) => p.i === 0 || (Number(p.r.season.slice(0, 4)) % 10 === 5 && p.i < rows.length - 4) || p.i === rows.length - 1)
@@ -246,15 +251,24 @@ function HomeCourtStrip({ rows, avg }: { rows: HomeCourtSeasonRow[]; avg: { pct:
         </svg>
         {grid.map((t) => <span key={t} className="fc-hc-y" style={{ bottom: `${y(t)}%` }} aria-hidden="true">{t}</span>)}
         <span className="fc-hc-avgl" style={{ bottom: `${y(avg.pct)}%` }} aria-hidden="true">All seasons: {of100(avg.pct)}</span>
-        {rows.map((r, i) => (
-          <span key={r.season} className={`fc-st${r.complete ? "" : " fc-now"}${ext && (r === ext.high || r === ext.low) ? " fc-ext" : ""}`} style={r.home ? { left: `${x(i)}%`, bottom: `${y(r.home.pct)}%` } : { left: `${x(i)}%`, bottom: 0 }} data-empty={r.home ? undefined : ""} aria-hidden="true">
-            {r.home && ((ext && (r === ext.high || r === ext.low)) || !r.complete) ? (
-              <span className={`fc-hl${i > rows.length / 2 ? " fc-r" : ""}${ext && r === ext.high ? " fc-up" : ""}`}>
-                {of100(r.home.pct)}{r.complete ? <> in {r.season}</> : " so far"}
-              </span>
-            ) : null}
-          </span>
-        ))}
+        {rows.map((r, i) => {
+          const on = drawn.includes(r)
+          const extreme = Boolean(ext && (r === ext.high || r === ext.low))
+          const prev = done.length ? done[done.length - 1].r.home!.pct : avg.pct
+          // The open season's label sits on the side its line is heading; an extreme right beside it takes the other side.
+          const openUp = last ? last.home!.pct >= prev : false
+          const beside = Boolean(last) && r.complete && i >= rows.length - 3
+          const up = r.complete ? (beside ? !openUp : Boolean(ext && r === ext.high)) : openUp
+          return (
+            <span key={r.season} className={`fc-st${r.complete ? "" : " fc-now"}${extreme ? " fc-ext" : ""}`} style={on ? { left: `${x(i)}%`, bottom: `${y(r.home!.pct)}%` } : { left: `${x(i)}%`, bottom: 0 }} data-empty={on ? undefined : ""} aria-hidden="true">
+              {on && (extreme || !r.complete) ? (
+                <span className={`fc-hl${i > rows.length / 2 ? " fc-r" : ""}${up ? " fc-up" : ""}`}>
+                  {of100(r.home!.pct)}{r.complete ? <> in {r.season}</> : " so far"}
+                </span>
+              ) : null}
+            </span>
+          )
+        })}
       </div>
       <p className="fc-hc-ends" aria-hidden="true">
         {decades.map((p) => <span key={p.r.season} className="fc-nb" style={{ left: `${x(p.i)}%` }} data-end={p.i === 0 ? "first" : p.i === rows.length - 1 ? "last" : undefined}>{p.r.season}</span>)}
@@ -315,7 +329,7 @@ function HomeCourt({ analysis, error, retry }: { analysis: AnalysisResponse | un
         <p>
           {ext ? keepTogether(`Home teams won ${of100(ext.high.home!.pct)} of 100 in ${ext.high.season}, the most of any finished season, and ${of100(ext.low.home!.pct)} in ${ext.low.season}, the fewest. `) : null}
           The dashed line is every game since <span className="fc-nb">{rows[0].season}</span> together, <span data-fc-rate="" data-fc-n={base.games}>{of100(base.homeWinPct)} of 100 ({num(base.games)} games)</span>.
-          {now ? <> <span className="fc-nb">{now.season}</span> so far: <span data-fc-rate="" data-fc-n={now.home!.games}>{of100(now.home!.pct)} of 100 ({num(now.home!.wins)} of {num(now.home!.games)})</span>, drawn hollow at the end of a dotted line.</> : null}
+          {now ? <> <span className="fc-nb">{now.season}</span> so far: <span data-fc-rate="" data-fc-n={now.home!.games}>{of100(now.home!.pct)} of 100 ({num(now.home!.wins)} of {num(now.home!.games)})</span>{now.home!.games >= OPEN_SEASON_MIN_GAMES ? ", drawn hollow at the end of a dotted line." : ", too few games to draw yet."}</> : null}
           {" "}That is why a rested home team is always compared with home teams.
         </p>
         <HomeCourtStrip rows={rows} avg={{ pct: base.homeWinPct, games: base.games }} />

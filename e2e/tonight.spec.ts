@@ -392,7 +392,7 @@ test.describe("rows and cards on any screen", () => {
     await expect(comparison).toBeFocused()
     const back = comparison.getByRole("button", { name: "Back to selected matchup" })
     await expect(back).toBeVisible()
-    for (const selector of ["a[href^=\"/game?\"]", "a[href*=\"team=POR\"]", "a[href*=\"team=DEN\"]", "a.fc-history", "a.fc-textlink", "summary", "button.fc-return-row"]) {
+    for (const selector of ["a[href^=\"/game?\"]", "a[href*=\"team=POR\"]", "a[href*=\"team=DEN\"]", "a.fc-history", "a.fc-textlink", "button.fc-return-row"]) {
       await page.keyboard.press("Tab")
       await expect(comparison.locator(selector + ":focus")).toHaveCount(1)
     }

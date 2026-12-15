@@ -114,6 +114,9 @@ function watchRank(onChange: () => void) {
   return () => window.removeEventListener("hashchange", onChange)
 }
 
+/** A bar's share of its half, after the room its own count takes, so the longest bar is not squeezed. */
+const barWidth = (share: number) => `calc((100% - 3ch) * ${share.toFixed(4)})`
+
 function ScheduleMap({ data, ranking, season, hasReport }: { data: ScheduleDisparityResponse; ranking: LeagueRanking; season: string; hasReport: boolean }) {
   const fragment = useSyncExternalStore(watchRank, () => window.location.hash, () => "")
   const zoom = (abbreviation: string) => () => { try { sessionStorage.setItem(ZOOM_KEY, abbreviation) } catch { /* storage off */ } }
@@ -159,8 +162,8 @@ function ScheduleMap({ data, ranking, season, hasReport }: { data: ScheduleDispa
                 {t.strip ? <OverviewSvg marks={decodeStrip(t.strip)} next={t.stripNext} /> : <svg viewBox="0 0 328 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line className="t-mid" x1="0" y1="16" x2="328" y2="16" /></svg>}
                 {games && t.favorableGames !== null && t.unfavorableGames !== null ? (
                   <span className="fc-tbars" aria-hidden="true">
-                    <span>{t.unfavorableGames}<i style={{ width: `${(t.unfavorableGames / most) * 100}%` }} /></span>
-                    <span><i style={{ width: `${(t.favorableGames / most) * 100}%` }} />{t.favorableGames}</span>
+                    <span>{t.unfavorableGames}<i style={{ width: barWidth(t.unfavorableGames / most) }} /></span>
+                    <span><i style={{ width: barWidth(t.favorableGames / most) }} />{t.favorableGames}</span>
                   </span>
                 ) : <span className="fc-tbars" aria-hidden="true" />}
                 <span className="fc-netv">{r.value === null ? <MissingValue><span className="fc-vh">Not measured</span></MissingValue> : signedNumber(r.value)}</span>
