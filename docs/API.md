@@ -18,7 +18,6 @@ are authoritative for individual fields, optional values, and units.
 | `/api/home-court` | None | Annual home-court study evidence. Each `seasonWinRates` row retains the ordinary home/rested-home fields and adds `largeRestGap: { games, restedTeamWins, winPct }` for the rested home team at 5+. Both groups derive from one eligible-game snapshot and completion set. Zero large-gap games means zero counts and `winPct: null`, not 0%. Large-gap percentages use raw wins/counts; the optional chart view retains the actual counts and a general sample-size note (D-114 amendment) | `inSeason`, with stamped origin cache |
 | `/api/season-report` | Optional browsable `season` | Completed results, team records, notable games, and schedule/workload data with source-basis labels | `inSeason` |
 | `/api/season-report-publication` | No parameters | Ordered seasons with a published valid final and both fatigue sides; result-page discovery only | `inSeason` |
-| `/api/season-readiness` | Required browsable `season` | `{ season, ready, expectedAfterDate }`; operational current-season availability, independent of fatigue evidence and publication coverage | `inSeason` |
 | `/api/schedule-disparity` | Optional rankable `season` | Relative team schedule measures and pricing; separate fixture coverage and unsettled-result status | Current/upcoming: `inSeason`; historical: `historical` |
 | `/api/playoffs` | Optional `season` | Bracket, series, stored prediction records, and latest published season. No page reads it since D-175; kept read-only by owner decision (D-183) | `inSeason` |
 | `/api/officiating/[season]` | Path `season` with published L2M reports; optional pinned `publication` hash | That season's reviewed games from the validated daily publication, with bundled fallback. `/officiating` carries every season's totals and fetches only the selected season's list. 400 for a season with no reports; 404 for a missing pinned publication | `inSeason` |
@@ -117,9 +116,8 @@ stored-final reconciliation rules. See [Data pipeline](DATA_PIPELINE.md) and
 
 ### Quiet season availability
 
-`/api/season-readiness` remains a compatibility/diagnostic endpoint; it no longer controls
-result-tab publication. Each page follows its own observation and artifact availability.
-See [publication policy](EARLY_SEASON_PUBLICATION.md). `/api/player-rest` overlays verified
+Each page follows its own observation and artifact availability; no shared readiness endpoint
+controls result-tab publication. See [publication policy](EARLY_SEASON_PUBLICATION.md). `/api/player-rest` overlays verified
 current ESPN observations on historical NBA rows without merging identities by name.
 Officiating game lists pin their content-addressed publication hash; `/api/officiating/report`
 serves the matching detail. Source check failures preserve fallback data with its actual dates.
