@@ -309,6 +309,24 @@ export interface AnalysisResponse {
   }[];
 }
 
+// ─── Game search ─────────────────────────────────────────────────
+
+export interface GameSearchResult {
+  gameId: number;
+  date: string;
+  season: string;
+  homeTeamAbbreviation: string;
+  awayTeamAbbreviation: string;
+  homeScore: number;
+  awayScore: number;
+  homeFatigueScore: number;
+  awayFatigueScore: number;
+  /** Absolute rest advantage differential (always >= 0). */
+  restAdvantageDifferential: number;
+  advantageTeam: "home" | "away";
+  restedTeamWon: boolean;
+}
+
 /** One prior final game shown in the detail modal's Recent Games list. */
 export interface TeamRecentResultGame {
   /** Primary key of this game (for drill-down navigation). */
@@ -327,6 +345,13 @@ export interface GameDetailResponse {
   /** Each team's last 5 final games, whenever they were played. Not a calendar week. */
   homeRecentWeek: TeamRecentResultGame[];
   awayRecentWeek: TeamRecentResultGame[];
+}
+
+export interface GameSearchResponse {
+  games: GameSearchResult[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 // ─── Upcoming games (Future Games page) ──────────────────────────
