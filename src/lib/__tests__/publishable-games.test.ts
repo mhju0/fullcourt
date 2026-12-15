@@ -36,7 +36,6 @@ const PUBLISHING_READERS = [
   "getCompletedGamesStamp",
   "getCompletedGamesWithFatigue",
   "getCompletedGamesWithFatigueCoverage",
-  "searchRegularSeasonGames",
   "getUpcomingGamesWithRA",
   "getRegularSeasonScheduleForDisparity",
   "getSeasonReportRows",

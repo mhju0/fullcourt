@@ -55,10 +55,7 @@ import {
 } from "@/lib/nba-season";
 import {
   classifyRestAdvantage,
-  NEUTRAL_REST_ADVANTAGE_THRESHOLD,
   type HistoricalGameEvidenceRow,
-  type HistoricalGameSearchFilters,
-  type HistoricalGameSearchRow,
 } from "@/lib/rest-advantage-evidence";
 import type {
   FatigueInfo,
@@ -991,81 +988,6 @@ export async function getIncompleteRegularSeasonSeasons(): Promise<Set<string>> 
 /** Cache-key form of the pending-season state used by the historical study. */
 export async function getIncompleteRegularSeasonSeasonsStamp(): Promise<string> {
   return [...(await getIncompleteRegularSeasonSeasons())].sort().join(",");
-}
-
-// ─── Game search query ────────────────────────────────────────────
-
-/**
- * Returns final regular-season games matching the given filters, newest first.
- * Result filtering (correct/incorrect) and pagination are done by the caller
- * after computing restedTeamWon in JavaScript.
- */
-export async function searchRegularSeasonGames(
-  filters: HistoricalGameSearchFilters
-): Promise<HistoricalGameSearchRow[]> {
-  const homeTeam = alias(teams, "home_team");
-  const awayTeam = alias(teams, "away_team");
-  const homeFatigue = latestFatigueSubquery("home_fatigue_latest");
-  const awayFatigue = latestFatigueSubquery("away_fatigue_latest");
-
-  // Build conditions array — always filter to publishable final games
-  const conditions = [
-    publishableGames(),
-    eq(games.status, "final"),
-    isNotNull(games.homeScore),
-    isNotNull(games.awayScore),
-    // The search route always discards neutral games (|rest advantage| < 0.5).
-    // Exclude them in SQL so an unfiltered search doesn't scan+join ~all ~46k
-    // regular games only to drop half of them in JS. A higher minRA below raises
-    // this floor further.
-    sql`abs(cast(${awayFatigue.score} as numeric) - cast(${homeFatigue.score} as numeric)) >= ${NEUTRAL_REST_ADVANTAGE_THRESHOLD}`,
-  ];
-
-  if (filters.season) {
-    conditions.push(eq(games.season, filters.season));
-  }
-
-  if (filters.team) {
-    // TypeScript requires a non-nullable assertion; `or` can return undefined when given no args
-    const teamCond = or(
-      eq(homeTeam.abbreviation, filters.team),
-      eq(awayTeam.abbreviation, filters.team)
-    );
-    if (teamCond) conditions.push(teamCond);
-  }
-
-  if (filters.minRA && filters.minRA > 0) {
-    conditions.push(
-      sql`abs(cast(${awayFatigue.score} as numeric) - cast(${homeFatigue.score} as numeric)) >= ${filters.minRA}`
-    );
-  }
-
-  return boundedRead(db, tx => tx
-    .select({
-      id: games.id,
-      date: games.date,
-      season: games.season,
-      homeTeamAbbr: homeTeam.abbreviation,
-      awayTeamAbbr: awayTeam.abbreviation,
-      homeScore: games.homeScore,
-      awayScore: games.awayScore,
-      homeFatigueScore: homeFatigue.score,
-      awayFatigueScore: awayFatigue.score,
-      neutralSite: games.neutralSite,
-    })
-    .from(games)
-    .innerJoin(homeTeam, eq(games.homeTeamId, homeTeam.id))
-    .innerJoin(awayTeam, eq(games.awayTeamId, awayTeam.id))
-    .innerJoin(
-      homeFatigue,
-      and(eq(homeFatigue.gameId, games.id), eq(homeFatigue.teamId, games.homeTeamId))
-    )
-    .innerJoin(
-      awayFatigue,
-      and(eq(awayFatigue.gameId, games.id), eq(awayFatigue.teamId, games.awayTeamId))
-    )
-    .where(and(...conditions))
-    .orderBy(desc(games.date)));
 }
 
 // ─── Private helpers ─────────────────────────────────────────────

@@ -1,8 +1,6 @@
 import type {
   AnalysisResponse,
   EraRates,
-  GameSearchResponse,
-  GameSearchResult,
   GapRangeBucket,
   HomeAwayBreakdown,
   RestAdvantage,
@@ -350,102 +348,6 @@ export function buildHistoricalBacktest(
     homeAwayBreakdown,
     venueBaseline,
     seasonWinRates,
-  };
-}
-
-export type HistoricalGameSearchRow = HistoricalGameEvidenceRow & {
-  id: number;
-  homeTeamAbbr: string;
-  awayTeamAbbr: string;
-};
-
-/**
- * What narrows the rows, applied in SQL.
- *
- * `minRA` absent means no floor beyond the neutral cutoff the query always applies.
- * Lives here rather than in `queries.ts` for the same reason
- * {@link HistoricalGameSearchRow} does: the evidence module owns the vocabulary, and the
- * query is one reader of it.
- */
-export type HistoricalGameSearchFilters = {
-  minRA?: number;
-  /** Team abbreviation — matches either side of the game. */
-  team?: string;
-  /** "YYYY-YY". */
-  season?: string;
-};
-
-/** Which side was the more-rested one. Every choice leaves neutral sites out (D-92). */
-export type ExploreSide = "home" | "away" | "either";
-
-/**
- * What shapes the page, applied after the rows are in hand.
- *
- * `gap` and `side` run here rather than in SQL so they read the same rounded gap and the same
- * `isCalledSide` the backtest does: a bar's count and the rows it opens then cannot disagree,
- * which an unrounded SQL bound could at a range edge. The query still applies the range floor.
- */
-export type HistoricalGameSearchOptions = {
-  result: "all" | "correct" | "incorrect";
-  page: number;
-  limit: number;
-  gap?: GapRangeKey;
-  side?: ExploreSide;
-};
-
-/** Builds the user-facing game explorer result from already-filtered regular-season rows. */
-export function buildHistoricalGameSearch(
-  rows: readonly HistoricalGameSearchRow[],
-  options: HistoricalGameSearchOptions
-): GameSearchResponse {
-  const decisive: GameSearchResult[] = [];
-
-  for (const row of rows) {
-    if (row.homeScore === null || row.awayScore === null) continue;
-
-    const homeFatigueScore = Number.parseFloat(row.homeFatigueScore);
-    const awayFatigueScore = Number.parseFloat(row.awayFatigueScore);
-    const restAdvantage = classifyRestAdvantage(
-      homeFatigueScore,
-      awayFatigueScore
-    );
-    if (restAdvantage.advantageTeam === "neutral") continue;
-    if (options.side !== undefined && row.neutralSite) continue;
-    if (options.side === "home" && !isCalledSide(restAdvantage.advantageTeam, row.neutralSite)) continue;
-    if (options.side === "away" && restAdvantage.advantageTeam !== "away") continue;
-    if (options.gap !== undefined && !inGapRange(restAdvantage.differential, gapRangeByKey(options.gap))) continue;
-
-    const homeWon = row.homeScore > row.awayScore;
-    decisive.push({
-      gameId: row.id,
-      date: row.date,
-      season: row.season,
-      homeTeamAbbreviation: row.homeTeamAbbr,
-      awayTeamAbbreviation: row.awayTeamAbbr,
-      homeScore: row.homeScore,
-      awayScore: row.awayScore,
-      homeFatigueScore,
-      awayFatigueScore,
-      restAdvantageDifferential: Math.abs(restAdvantage.differential),
-      advantageTeam: restAdvantage.advantageTeam,
-      restedTeamWon:
-        restAdvantage.advantageTeam === "home" ? homeWon : !homeWon,
-    });
-  }
-
-  const filtered =
-    options.result === "correct"
-      ? decisive.filter((row) => row.restedTeamWon)
-      : options.result === "incorrect"
-        ? decisive.filter((row) => !row.restedTeamWon)
-        : decisive;
-  const offset = (options.page - 1) * options.limit;
-
-  return {
-    games: filtered.slice(offset, offset + options.limit),
-    total: filtered.length,
-    page: options.page,
-    limit: options.limit,
   };
 }
 

@@ -5,7 +5,6 @@ import {
   getRegularSeasonScheduleForDisparity,
   getSeasonReportRows,
   getUpcomingGamesWithRA,
-  searchRegularSeasonGames,
 } from "@/lib/db/queries";
 
 // serverless-pool.pg.ts proves the cap on PostgreSQL. This pins which reads carry it.
@@ -37,12 +36,6 @@ describe("reads with multi-second worst cases in production run under the statem
     expect(await getCompletedGamesStamp()).toBe("completed-v3:0:0:0:0");
     expect(bounded).toHaveBeenCalledOnce();
     expect(boundedStatement(/completed_stamp_inputs/)).toContain("bit_xor");
-  });
-
-  it("the historical game search", async () => {
-    expect(await searchRegularSeasonGames({})).toEqual([]);
-    expect(bounded).toHaveBeenCalledOnce();
-    boundedStatement(/"home_team"/);
   });
 
   it("the upcoming rest-advantage board", async () => {
