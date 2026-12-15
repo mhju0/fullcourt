@@ -5,7 +5,7 @@
   font: 500 clamp(1.875rem, 3.65vw, 3.625rem)/1.08 var(--editorial);
   max-width: 32ch; letter-spacing: -.04em; text-wrap: balance;
 }
-.fc-night .fc-lede .fc-sub { max-width: 73ch; margin-top: .75rem; }
+.fc-night .fc-lede .fc-sub { max-width: calc(73 * var(--ch)); margin-top: .75rem; }
 .fc-night .fc-kicker {
   font: 650 .75rem/1.5 var(--sans); color: var(--ink-2);
   text-transform: uppercase; letter-spacing: .1em; margin-bottom: .75rem;
@@ -24,7 +24,7 @@
 .fc-night :is(h2, section) { scroll-margin-top: 1.5rem; }
 .fc-night p { text-wrap: pretty; }
 .fc-night .fc-panel > h2 { text-wrap: balance; }
-.fc-night .fc-panel > h2 + p { max-width: 72ch; }
+.fc-night .fc-panel > h2 + p { max-width: calc(72 * var(--ch)); }
 .fc-night :is(.fc-honest, .fc-caveat, .fc-callout, .fc-model-reading) {
   background: var(--sunk); padding: 1rem 1.5rem; border: 0;
   border-inline-start: 3px solid var(--rule-strong); border-radius: 0;
@@ -76,10 +76,10 @@
   .fc-dot-study { display: grid; grid-template-columns: 1fr 1.25fr; column-gap: 3rem; align-content: start; }
   .fc-dot-study > :not(.fc-dotfig) { grid-column: 1; }
   .fc-evpair .fc-dotfig { grid-column: 2; grid-row: 1 / span 4; max-width: 31rem; gap: 3rem; margin: 0; }
-  .fc-dot-study > h2 + p { font: 1.25rem/1.5 var(--editorial); color: var(--ink); }
+  .fc-dot-study > h2 + p { font: 1.25rem/1.5 var(--editorial); --ch: 1ch; color: var(--ink); }
 }
 .fc-night .fc-panel.fc-context { background: var(--sunk); }
-.fc-method .fc-method-chapter p { font: 1.1875rem/1.58 var(--editorial); max-width: 65ch; }
+.fc-method .fc-method-chapter p { font: 1.1875rem/1.58 var(--editorial); --ch: 1ch; max-width: 65ch; }
 
 /* Size to the longest live reading, even when the season or text scale changes. */
 .fc-model-headings { display: grid; }
@@ -88,7 +88,7 @@
 .fc-shotvalue .fc-model-headings :is(h1, .fc-head-measure) {
   max-width: 48ch; font-size: 2rem; overflow-wrap: anywhere;
 }
-.fc-night .fc-prose { font: 1.125rem/1.55 var(--editorial); max-width: 65ch; }
+.fc-night .fc-prose { font: 1.125rem/1.55 var(--editorial); --ch: 1ch; max-width: 65ch; }
 .fc-terrain li { scroll-margin-top: 30vh; }
 .fc-terrain li[data-current] { background: var(--selection); }
 .fc-initials::before {

@@ -2,11 +2,40 @@
    Every shell class carries the fc- prefix so it cannot restyle the screens still waiting for
    their redesign (PRs 5 to 13). */
 
+/* Stands in for Geist until it loads. next/font's generated fallback set Arial at 106.28%,
+   which ran 3.3% wider than Geist on this site's body copy and cost paragraphs a line when the
+   font arrived. It also drew bold text with regular Arial's widths. Two faces, each scaled to
+   Geist's measured width on page text: 102.81% at weight 400 and 102.17% for 600 and up. The
+   overrides keep Geist's ascent (1.005em) and descent (0.295em) at those sizes. */
+@font-face {
+  font-family: "Geist Fallback";
+  font-weight: 100 599;
+  src: local("Arial");
+  size-adjust: 102.81%;
+  ascent-override: 97.75%;
+  descent-override: 28.69%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 102.17%;
+  ascent-override: 98.37%;
+  descent-override: 28.87%;
+  line-gap-override: 0%;
+}
+
 /* ── Tokens: editorial surfaces and semantic colors ─────────────────────────── */
 :root {
   color-scheme: light;
   --sans: var(--font-geist), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  /* One `ch` of Geist, measured: the advance of its "0". Text measures use this, not `ch`,
+     because `ch` follows whichever font is drawn, so a paragraph changed width, and its line
+     count, when Geist replaced the fallback. Serif text does not swap fonts, so the rules that
+     set it put `--ch` back to `1ch`. */
+  --ch: 0.663em;
   --bg: #f2f6f4;
   --surface: #ffffff;
   --sunk: #e4efea;
@@ -250,7 +279,7 @@ body {
 .fc-frow { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: center; }
 .fc-footer a { display: inline-flex; min-height: 2.75rem; align-items: center; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .fc-theme-slot { display: inline-flex; flex-wrap: wrap; gap: 0 1.25rem; min-height: 2.75rem; }
-.fc-notice { margin: 0.5rem 0 0; max-width: 62ch; line-height: 1.5; }
+.fc-notice { margin: 0.5rem 0 0; max-width: calc(62 * var(--ch)); line-height: 1.5; }
 
 /* ── Not found and errors ───────────────────────────────────────────────── */
 .fc-lost { max-width: 46rem; }
@@ -258,7 +287,7 @@ body {
   margin: 0; max-width: 24ch; font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.375rem); line-height: 1.12;
   letter-spacing: -0.025em; font-weight: 700; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere;
 }
-.fc-lost .fc-sub { margin: 0.5rem 0 0; max-width: 52ch; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
+.fc-lost .fc-sub { margin: 0.5rem 0 0; max-width: calc(52 * var(--ch)); color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
 .fc-lost-strip { margin-top: 1.5rem; max-width: 30rem; }
 .fc-lost-strip svg { display: block; width: 100%; height: auto; overflow: visible; }
 .fc-lost-strip .s-base { stroke: var(--rule-strong); stroke-width: 1; }

@@ -155,7 +155,7 @@
 .fc-reading-layout .reference-section { counter-increment: chapter; }
 .fc-reading-layout .reference-section h2::before { content: counter(chapter, decimal-leading-zero) "  "; color: var(--focus); font: 600 .875rem var(--sans); white-space: pre; }
 .fc-reading-layout .reference-section-body > .fc-prose {
-  font: 1.1875rem/1.58 var(--editorial); max-width: 65ch;
+  font: 1.1875rem/1.58 var(--editorial); --ch: 1ch; max-width: 65ch;
 }
 
 .fc-night .reference-contents nav { grid-template-columns: minmax(0, 1fr); padding: 0; }
