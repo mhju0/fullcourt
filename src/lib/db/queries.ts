@@ -43,7 +43,7 @@ import type { DisparityGameRow } from "@/lib/schedule-disparity";
 import type { SeasonReportRow } from "@/lib/season-report";
 import { travelLegKey } from "@/lib/season-travel";
 import { publishedSeasonTravelLegs } from "@/lib/season-report-travel";
-import { stripLookbackStart, teamStrip, type StripGameRow } from "@/lib/strip-days";
+import { STRIP_LOOKBACK_DAYS, stripLookbackStart, teamStrip, type StripGameRow } from "@/lib/strip-days";
 import { countGamesByDate } from "@/lib/slate-date-counts";
 import { ABNORMAL_STRETCHES } from "@/lib/season-regime";
 import { daysOffBeforeGame } from "@/lib/days-off";
@@ -174,34 +174,36 @@ function publishableGames(...extra: (SQL | undefined)[]): SQL | undefined {
   return and(eq(games.gameType, "regular"), gameIsNormallyPlayed, ...extra);
 }
 
-async function getTeamGameCountsInDaysBefore(
+/** The fields of a physical-schedule row the workload counts read; `getStripRows` returns them. */
+type WorkloadWindowRow = Pick<StripGameRow, "date" | "homeTeamId" | "awayTeamId">;
+
+/**
+ * Both counts below read rows the caller already holds: the Season strip's
+ * (`getStripRows`: these teams, workload statuses, `STRIP_LOOKBACK_DAYS` back through the game
+ * date). Each used to send its own statement for a window inside that one, three extra round
+ * trips per slate on the single production connection. A window longer than the strip's would
+ * silently undercount, so it is refused.
+ */
+function windowStart(gameDateYmd: string, daysBack: number): string {
+  if (daysBack > STRIP_LOOKBACK_DAYS) {
+    throw new Error(`Workload window of ${daysBack} days exceeds the ${STRIP_LOOKBACK_DAYS}-day rows read`);
+  }
+  return format(subDays(parseISO(gameDateYmd), daysBack), "yyyy-MM-dd");
+}
+
+/** Games each team played or is due to play in the `days` days before the game date, exclusive. */
+function getTeamGameCountsInDaysBefore(
+  rows: readonly WorkloadWindowRow[],
   gameDateYmd: string,
   teamIds: number[],
   days: number
-): Promise<Map<number, number>> {
-  const unique = [...new Set(teamIds)];
-  const out = new Map(unique.map((id) => [id, 0]));
-  if (unique.length === 0) return out;
+): Map<number, number> {
+  const out = new Map([...new Set(teamIds)].map((id) => [id, 0]));
+  if (out.size === 0) return out;
 
-  const tip = parseISO(gameDateYmd);
-  const start = format(subDays(tip, days), "yyyy-MM-dd");
-
-  const rows = await db
-    .select({
-      homeTeamId: games.homeTeamId,
-      awayTeamId: games.awayTeamId,
-    })
-    .from(games)
-    .where(
-      and(
-        or(inArray(games.homeTeamId, unique), inArray(games.awayTeamId, unique)),
-        inArray(games.status, [...WORKLOAD_STATUSES]),
-        gte(games.date, start),
-        lt(games.date, gameDateYmd)
-      )
-    );
-
+  const start = windowStart(gameDateYmd, days);
   for (const row of rows) {
+    if (row.date < start || row.date >= gameDateYmd) continue;
     if (out.has(row.homeTeamId)) {
       out.set(row.homeTeamId, (out.get(row.homeTeamId) ?? 0) + 1);
     }
@@ -220,33 +222,20 @@ async function getTeamGameCountsInDaysBefore(
  * was scored against: with a finals-only filter every date still ahead read "no 3-in-4" beside a
  * score that had charged for one.
  */
-async function computeScheduleDensityMap(
+function computeScheduleDensityMap(
+  rows: readonly WorkloadWindowRow[],
   gameDate: string,
   teamIds: number[],
   nights: number,
   minimumGames: number
-): Promise<Map<number, boolean>> {
+): Map<number, boolean> {
   const unique = [...new Set(teamIds)];
   const counts = new Map(unique.map((id) => [id, 0]));
   if (unique.length === 0) return new Map();
 
-  const start = format(subDays(parseISO(gameDate), nights - 1), "yyyy-MM-dd");
-  const rows = await db
-    .select({
-      homeTeamId: games.homeTeamId,
-      awayTeamId: games.awayTeamId,
-    })
-    .from(games)
-    .where(
-      and(
-        or(inArray(games.homeTeamId, unique), inArray(games.awayTeamId, unique)),
-        inArray(games.status, [...WORKLOAD_STATUSES]),
-        gte(games.date, start),
-        lte(games.date, gameDate)
-      )
-    );
-
+  const start = windowStart(gameDate, nights - 1);
   for (const row of rows) {
+    if (row.date < start || row.date > gameDate) continue;
     if (counts.has(row.homeTeamId)) {
       counts.set(row.homeTeamId, (counts.get(row.homeTeamId) ?? 0) + 1);
     }
@@ -486,10 +475,12 @@ async function toGameResponses(rows: GameFatigueJoinRow[]): Promise<GameResponse
   const date = String(rows[0].date);
   const teamIds = rows.flatMap((r) => [r.homeTeamId, r.awayTeamId]);
   // Sequential: one connection in production (pool.ts). Every row here shares one date, so it
-  // shares one season, so one scalar covers them all.
-  const is4In6Map = await computeScheduleDensityMap(date, teamIds, 6, 4);
-  const is3In4Map = await computeScheduleDensityMap(date, teamIds, 4, 3);
-  const games30Map = await getTeamGameCountsInDaysBefore(date, teamIds, 30);
+  // shares one season, so one scalar covers them all. The strip rows also feed the three
+  // workload counts, which are windows inside the strip's own.
+  const stripRows = await getStripRows(date, teamIds);
+  const is4In6Map = computeScheduleDensityMap(stripRows, date, teamIds, 6, 4);
+  const is3In4Map = computeScheduleDensityMap(stripRows, date, teamIds, 4, 3);
+  const games30Map = getTeamGameCountsInDaysBefore(stripRows, date, teamIds, 30);
   const firstUnplayed = await getFirstUnplayedDate(String(rows[0].season));
   const records = await getGameTeamRecords(rows);
   const published = publishedCupFatigue(rows).map(row => ({ ...row,
@@ -499,7 +490,6 @@ async function toGameResponses(rows: GameFatigueJoinRow[]): Promise<GameResponse
   }));
   const cupPending = await getCupSchedulePending(rows.filter(row => needsCupScheduleContext(row.season, String(row.date))), published);
   const projectedFatigue = isProjectedFatigue(date, firstUnplayed);
-  const stripRows = await getStripRows(date, teamIds);
 
   return rows.map((row) => ({
     ...mapJoinedRowToGameResponse(row, is4In6Map, is3In4Map, games30Map, cupPending.get(row.id)),
