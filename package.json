@@ -19,7 +19,7 @@
     "verify:release": "tsx scripts/verify_release.ts"
   },
   "dependencies": {
-    "@sentry/nextjs": "^11.23.0",
+    "@sentry/nextjs": "^11.27.0",
     "@supabase/supabase-js": "^2.120.0",
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/pg": "8.23.1",
@@ -45,7 +45,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
-    "postgres": "^4.2.0",
+    "postgres": "^4.3.0",
     "shadcn": "4.24.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
