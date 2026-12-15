@@ -336,18 +336,29 @@ function useZoomOnArrival(team: string): boolean {
  * and no single game is marked won or lost (D-170).
  */
 export function TeamScreen() {
-  const { season, setSeason, fallbackNote } = useSeasonUrl(LATEST_SEASON, SEASONS)
+  const { season: askedSeason, setSeason, fallbackNote } = useSeasonUrl(LATEST_SEASON, SEASONS)
   const { params, update } = usePageQuery()
   const requested = params.get("team")?.trim().toUpperCase() || null
-  const abbr = requested && CURRENT_TEAM_ABBREVIATIONS.includes(requested) ? requested : null
+  const askedAbbr = requested && CURRENT_TEAM_ABBREVIATIONS.includes(requested) ? requested : null
   const today = formatEasternDateKey()
 
-  const schedule = useSWR<TeamScheduleGame[]>(abbr ? `/api/games/team?season=${encodeURIComponent(season)}&team=${abbr}` : null, apiFetcher, { revalidateOnFocus: false })
-  const { data: analysis } = useSWR<AnalysisResponse>(abbr ? "/api/analysis" : null, apiFetcher, { revalidateOnFocus: false })
+  const schedule = useSWR<TeamScheduleGame[]>(askedAbbr ? `/api/games/team?season=${encodeURIComponent(askedSeason)}&team=${askedAbbr}` : null, apiFetcher, { revalidateOnFocus: false, keepPreviousData: true })
+  const { data: analysis } = useSWR<AnalysisResponse>(askedAbbr ? "/api/analysis" : null, apiFetcher, { revalidateOnFocus: false })
   const games = useMemo(() => teamGames(schedule.data ?? []), [schedule.data])
 
+  // A newly picked team or season keeps the one already on screen, under its own name and marked
+  // busy, until its games arrive. Swapping to a placeholder first moved the page twice.
+  const [shown, setShown] = useState<{ abbr: string; season: string } | null>(null)
+  const own = shown !== null && shown.abbr === askedAbbr && shown.season === askedSeason
+  if (askedAbbr && schedule.data && !schedule.isLoading && !schedule.error && !own) setShown({ abbr: askedAbbr, season: askedSeason })
+  const holding = Boolean(askedAbbr && shown && !own && schedule.data && schedule.isLoading && !schedule.error)
+  const abbr = holding && shown ? shown.abbr : askedAbbr
+  const season = holding && shown ? shown.season : askedSeason
+  // Games kept from another team or season are not this one's: a failed first load is an error.
+  const ownGames = holding || own ? schedule.data : undefined
+
   const onTeam = (value: string) => update({ team: value })
-  const pickers = <Pickers team={abbr} season={season} onTeam={onTeam} onSeason={setSeason} />
+  const pickers = <Pickers team={askedAbbr} season={askedSeason} onTeam={onTeam} onSeason={setSeason} />
   const seasonNote = fallbackNote ? <p className="fc-callout">{fallbackNote}</p> : null
 
   if (!abbr) {
@@ -368,7 +379,7 @@ export function TeamScreen() {
 
   const team = teamName(abbr, season)
   let body: ReactNode
-  if (schedule.error && !schedule.data) {
+  if (schedule.error && !ownGames) {
     body = (
       <>
         <div className="fc-lede"><h1>We couldn&apos;t load {teamSubject(team).possessive} season.</h1></div>
@@ -379,7 +390,7 @@ export function TeamScreen() {
         {pickers}
       </>
     )
-  } else if (!schedule.data) {
+  } else if (!ownGames) {
     body = (
       <>
         <div className="fc-lede" aria-busy="true">
@@ -446,7 +457,8 @@ export function TeamScreen() {
   }
 
   return (
-    <div className="fc-night fc-team">
+    <div className="fc-night fc-team" aria-busy={holding || undefined}>
+      <p role="status" className="fc-vh">{holding && askedAbbr ? `Loading ${teamSubject(teamName(askedAbbr, askedSeason)).possessive} ${askedSeason} season` : ""}</p>
       {seasonNote}
       {body}
       <p className="fc-topic-link"><Link className="fc-textlink" href="/behind-the-data/schedule-edge">How a schedule is measured</Link></p>

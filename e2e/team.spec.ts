@@ -185,6 +185,52 @@ test("the pickers keep the address in sync", async ({ page }) => {
   await expect(page).toHaveURL(/team=NYK.*season=2024-25|season=2024-25.*team=NYK/)
 })
 
+// UI audit 2026-12-15, finding 2: a change used to swap the page for a placeholder and rebuild it.
+test("a newly picked team keeps the one on screen, marked busy, until its season arrives", async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((ok) => { release = ok })
+  await page.route("**/api/analysis", (route) => route.fulfill({ json: { data: releaseAnalysis, error: null } }))
+  await page.route("**/api/schedule-disparity?*", (route) => route.fulfill({ json: { data: disparity, error: null } }))
+  await page.route("**/api/games/team?*", async (route) => {
+    if (route.request().url().includes("team=NYK")) await held
+    await route.fulfill({ json: { data: season(), error: null } })
+  })
+  await page.goto("/teams?team=DEN&season=2026-27")
+  await expect(marks(page)).toHaveCount(7)
+  const screen = page.locator(".fc-team")
+  const teamPicker = page.getByLabel("Team", { exact: true })
+  const before = { top: (await teamPicker.boundingBox())!.y + await page.evaluate(() => window.scrollY), h1: await h1(page).innerText() }
+  expect(before.h1).toContain("Denver")
+
+  await teamPicker.selectOption("NYK")
+  await expect(screen).toHaveAttribute("aria-busy", "true")
+  await expect(page.getByRole("status").filter({ hasText: /Loading New York.s 2026-27 season/ })).toBeAttached()
+  await page.waitForTimeout(600)
+  await expect(h1(page)).toHaveText(before.h1)
+  await expect(marks(page)).toHaveCount(7)
+  await expect(teamPicker).toHaveValue("NYK")
+  expect((await teamPicker.boundingBox())!.y + await page.evaluate(() => window.scrollY)).toBe(before.top)
+
+  release()
+  await expect(h1(page)).toContainText("New York")
+  await expect(screen).not.toHaveAttribute("aria-busy", "true")
+  expect((await teamPicker.boundingBox())!.y + await page.evaluate(() => window.scrollY)).toBe(before.top)
+})
+
+test("a newly picked team that fails to load says so, without the old team's games", async ({ page }) => {
+  await page.route("**/api/analysis", (route) => route.fulfill({ json: { data: releaseAnalysis, error: null } }))
+  await page.route("**/api/schedule-disparity?*", (route) => route.fulfill({ json: { data: disparity, error: null } }))
+  await page.route("**/api/games/team?*", (route) => route.request().url().includes("team=NYK")
+    ? route.fulfill({ status: 503, json: { data: null, error: "Temporary failure" } })
+    : route.fulfill({ json: { data: season(), error: null } }))
+  await page.goto("/teams?team=DEN&season=2026-27")
+  await expect(marks(page)).toHaveCount(7)
+  await page.getByLabel("Team", { exact: true }).selectOption("NYK")
+  await expect(h1(page)).toHaveText(/^We couldn.t load New York.s season\.$/)
+  await expect(page.getByRole("alert").filter({ hasText: "The season did not load" })).toBeVisible()
+  await expect(marks(page)).toHaveCount(0)
+})
+
 test("a past season reads as complete", async ({ page }) => {
   await mock(page, () => [g("2025-01-02"), g("2025-04-10", { isHome: false, opponent: NYK })])
   await page.goto("/teams?team=DEN&season=2024-25")
