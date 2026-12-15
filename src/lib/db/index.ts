@@ -1,5 +1,5 @@
 import type { Pool } from "pg";
-import { createDatabase, createDbPool, dbPoolConfig } from "./pool";
+import { createDatabase, createDbPool, dbPoolConfig, reportUnverifiedTls } from "./pool";
 
 export type DbInstance = ReturnType<typeof createDatabase>;
 
@@ -24,6 +24,7 @@ function getOrCreateDb(): DbInstance {
   }
   const state = getDbGlobal();
   if (!state.dbInstance) {
+    reportUnverifiedTls(url);
     state.sqlClient = createDbPool(dbPoolConfig(url));
     state.dbInstance = createDatabase(state.sqlClient);
   }
