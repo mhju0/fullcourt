@@ -373,6 +373,9 @@ async function getGameTeamRecords(targets: GameFatigueJoinRow[]): Promise<Map<nu
 async function getCupSchedulePending(targets: CupTargetSnapshot[], publishedFatigue?: Record<string, unknown>[]): Promise<Map<number, CupPendingSides>> {
   if (!targets.length) return new Map();
   const ids = sql.join(targets.map(target => sql`${target.id}`), sql`, `);
+  // The targets' own seasons, not a literal: which seasons need this context is decided once,
+  // in `needsCupScheduleContext`.
+  const seasons = sql.join([...new Set(targets.map(target => target.season))].map(season => sql`${season}`), sql`, `);
   const { rows: [snapshot] } = await db.execute<{
     games: Record<string, unknown>[]; teams: Record<string, unknown>[]; fatigue: Record<string, unknown>[];
   }>(sql`
@@ -383,7 +386,7 @@ async function getCupSchedulePending(targets: CupTargetSnapshot[], publishedFati
         'away_lat', a.latitude, 'away_lon', a.longitude, 'away_altitude', a.altitude_flag
       ) order by g.date, g.id) from games g
         join teams h on h.id = g.home_team_id join teams a on a.id = g.away_team_id
-        where g.season = '2026-27'), '[]'::jsonb) as games,
+        where g.season in (${seasons})), '[]'::jsonb) as games,
       coalesce((select jsonb_agg(to_jsonb(t)) from teams t), '[]'::jsonb) as teams,
       coalesce((select jsonb_agg(to_jsonb(latest)) from (
         select distinct on (f.game_id, f.team_id) f.* from fatigue_scores f

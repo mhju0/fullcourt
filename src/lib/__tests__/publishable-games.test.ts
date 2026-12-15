@@ -118,6 +118,15 @@ describe("publishableGames", () => {
     expect(bodyOf("latestPlayoffPredictionSubquery")).toContain("eq(playoffSeriesPredictions.modelVersion, PLAYOFF_MODEL_VERSION)");
   });
 
+  // The season was written into the SQL as '2026-27' while `needsCupScheduleContext` decided
+  // which seasons reach it: next season's targets would have read last season's schedule.
+  it("reads Cup schedule context for the targets' own seasons, not a written-in one", () => {
+    const body = bodyOf("getCupSchedulePending");
+    expect(body).toContain("where g.season in (${seasons})");
+    expect(body).toContain("targets.map(target => target.season)");
+    expect(body).not.toMatch(/'20\d{2}-\d{2}'/);
+  });
+
   it("withholds Cup-pending comparisons from Schedule Edge the way Games does", () => {
     const body = bodyOf("getRegularSeasonScheduleForDisparity");
     expect(body).toContain("getCupSchedulePending(rows");
