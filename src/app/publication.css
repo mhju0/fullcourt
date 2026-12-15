@@ -89,18 +89,8 @@
   max-width: 48ch; font-size: 2rem; overflow-wrap: anywhere;
 }
 .fc-night .fc-prose { font: 1.125rem/1.55 var(--editorial); max-width: 65ch; }
-.fc-balance { display: none; }
 .fc-terrain li { scroll-margin-top: 30vh; }
 .fc-terrain li[data-current] { background: var(--selection); }
-@media (min-width: 68rem) {
-  .fc-balance { display: flex; margin-block: 1.5rem; background: var(--sunk); border-radius: .5rem; }
-  .fc-balance a { flex: 1; display: grid; grid-template-rows: auto 6rem auto; gap: .5rem; text-align: center; padding-block: .75rem; font: 600 .75rem var(--sans); text-decoration: none; }
-  .fc-balance i { position: relative; }
-  .fc-balance i::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--rule-strong); }
-  .fc-balance b { position: absolute; inset-inline: 24%; background: var(--ink); }
-  .fc-balance a:is(:hover,:focus-visible) { background: var(--selection); color: var(--focus); }
-  .fc-balance a:is(:hover,:focus-visible) b { background: var(--focus); }
-}
 .fc-initials::before {
   content: attr(data-code);
   padding-block: .25rem;
@@ -164,10 +154,7 @@
 .fc-night .fc-pgrid .fc-gap-reading { background: transparent; border-color: transparent; }
 .fc-night .fc-pgrid b { font-size: 2rem; }
 .fc-night .fc-uncertainty { margin-top: .75rem; color: var(--ink-2); }
-.fc-balance-note { display: none; }
 @media (min-width: 68rem) {
-  .fc-night .fc-balance-note { display: block; margin-top: 1.5rem; color: var(--ink-2); font-size: .9375rem; }
-  .fc-night .fc-balance { margin-top: .5rem; }
   .fc-shotvalue .fc-sv-main.compare { grid-template-columns: minmax(0, 1fr) minmax(16rem, 24%); }
   .fc-shotvalue .fc-sv-main.compare .fc-sv-aside { display: block; }
   .fc-shotvalue .fc-sv-aside { background: var(--sunk); padding: 1rem; border-radius: .5rem; }
@@ -191,10 +178,10 @@
 }
 /* The font shorthand resets inherited numeric features on these display labels. */
 .fc-dotcol figcaption b, .fc-dotcol figcaption b small, .fc-finding strong,
-.fc-night .fc-balance a, .fc-night .fc-terrain a, .fc-night .fc-lgt a, .fc-night .fc-lg-list a {
+.fc-night .fc-terrain a, .fc-night .fc-lgt a, .fc-night .fc-lg-list a {
   font-variant-numeric: lining-nums tabular-nums;
 }
-.fc-night .fc-balance a:not(:hover, :focus-visible), .fc-night .fc-terrain a, .fc-night .fc-lgt a, .fc-night .fc-lg-list a {
+.fc-night .fc-terrain a, .fc-night .fc-lgt a, .fc-night .fc-lg-list a {
   color: var(--ink);
 }
 
