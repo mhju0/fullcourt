@@ -4,29 +4,13 @@ import {
   getCompletedGamesWithFatigueCoverage,
   getIncompleteRegularSeasonSeasons,
   getIncompleteRegularSeasonSeasonsStamp,
-  searchRegularSeasonGames,
 } from "@/lib/db/queries";
 import {
   buildHistoricalBacktest,
-  buildHistoricalGameSearch,
-  gapRangeByKey,
   type HistoricalGameEvidenceRow,
-  type HistoricalGameSearchFilters,
-  type HistoricalGameSearchOptions,
-  type HistoricalGameSearchRow,
 } from "@/lib/rest-advantage-evidence";
 import { createStampedCache, ORIGIN_CACHE_MAX_AGE } from "@/lib/stamped-cache";
-import type { AnalysisResponse, GameSearchResponse } from "@/types";
-
-/**
- * Everything a reader asked of the game explorer: what to narrow to, and how to page it.
- *
- * One type rather than two arguments, because the caller is a route handing over a
- * validated query string and has no reason to know which half reaches SQL. Splitting them
- * is this module's job.
- */
-export type HistoricalGameSearchRequest = HistoricalGameSearchFilters &
-  HistoricalGameSearchOptions;
+import type { AnalysisResponse } from "@/types";
 
 /**
  * The backtest is expensive and rarely different: it reads every final
@@ -80,44 +64,4 @@ export async function getHistoricalBacktest(seasonMinRA: number): Promise<Analys
 /** Coverage includes neutral sites, which the home-court venue baseline excludes. */
 export async function getHistoricalEvidenceCoverage() {
   return getCompletedGamesWithFatigueCoverage();
-}
-
-/**
- * The explorer's rows per SQL filter, behind the same stamp as the backtest's population.
- * Paging, result, side and exact gap bounds are applied in memory, so they share one read.
- * Bounded because team, season and threshold arrive from a query string.
- */
-const readSearchRows = createStampedCache<string, HistoricalGameSearchRow[]>({
-  readStamp: () => getCompletedGamesStamp(),
-  maxAgeMs: ORIGIN_CACHE_MAX_AGE.inSeason,
-  load: (key) => searchRegularSeasonGames(JSON.parse(key) as HistoricalGameSearchFilters),
-  maxEntries: 32,
-});
-
-/**
- * Complete server-side game-explorer operation, including retrieval.
- *
- * `minRA` of 0 is normalized to "no floor" here rather than at the route. It arrives as 0
- * because `minRAParam` defaults it there, and 0 is not a threshold a reader can mean — the
- * query already discards neutral games below `NEUTRAL_REST_ADVANTAGE_THRESHOLD`, so asking
- * for `>= 0` and asking for no floor return the same rows. The route was translating this
- * before calling, which put a rule about what rest-advantage values mean in a file whose
- * job is parsing a query string.
- */
-export async function searchHistoricalGameEvidence(
-  request: HistoricalGameSearchRequest
-): Promise<GameSearchResponse> {
-  // A gap range narrows the query to just under its floor: the SQL compares the unrounded
-  // scores, and a gap of 2.996 rounds to 3.00 (D-87), so it must still arrive. The exact bounds
-  // and the side are applied to the rounded gap in `buildHistoricalGameSearch`, as the backtest
-  // counts them.
-  const gapFloor = request.gap ? gapRangeByKey(request.gap).min - 0.01 : 0
-  const floor = Math.max(request.minRA ?? 0, gapFloor)
-  const filters: HistoricalGameSearchFilters = {
-    minRA: floor > 0 ? floor : undefined,
-    team: request.team,
-    season: request.season,
-  };
-  const rows = await readSearchRows(JSON.stringify(filters));
-  return buildHistoricalGameSearch(rows, request);
 }

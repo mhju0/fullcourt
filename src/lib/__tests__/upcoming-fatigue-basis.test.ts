@@ -54,4 +54,32 @@ describe("the schedule-density readers", () => {
       expect(bodyOf(name)).not.toContain('eq(games.status, "final")');
     }
   );
+
+  // Each used to send its own statement for a window inside the Season strip's 30 days:
+  // 7 statements per slate, 4 once they count the strip's rows (audit 2026-12-15, P2).
+  it.each(["getTeamGameCountsInDaysBefore", "computeScheduleDensityMap"])(
+    "%s counts rows already read and sends no statement of its own",
+    (name) => {
+      expect(bodyOf(name)).not.toMatch(/\bdb\b|\bawait\b/);
+      expect(bodyOf(name)).toContain("windowStart(");
+    }
+  );
+
+  it("reads the strip rows once per slate and refuses a window longer than them", () => {
+    const slate = bodyOf("toGameResponses");
+    expect(slate.match(/getStripRows\(/g)).toHaveLength(1);
+    expect(slate.indexOf("getStripRows(")).toBeLessThan(slate.indexOf("computeScheduleDensityMap("));
+    expect(bodyOf("windowStart")).toContain("daysBack > STRIP_LOOKBACK_DAYS");
+    expect(bodyOf("getStripRows")).toContain("stripLookbackStart(date)");
+    expect(bodyOf("getStripRows")).toContain("inArray(games.status, [...WORKLOAD_STATUSES])");
+  });
+
+  // The counts are right only while the strip read keeps every physical game of these teams:
+  // a publishing filter, a season bound or a row limit there would silently lower them.
+  it("keeps the strip read free of anything that would drop a physical game", () => {
+    const strip = bodyOf("getStripRows");
+    expect(strip).toContain("or(inArray(games.homeTeamId, unique), inArray(games.awayTeamId, unique))");
+    expect(strip).toContain("lte(games.date, date)");
+    expect(strip).not.toMatch(/publishableGames\(|games\.gameType|games\.season|\.limit\(|leftJoin|eq\(games\.status/);
+  });
 });
