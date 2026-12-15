@@ -94,6 +94,7 @@ test("the season answers with the next game and draws every game from the team's
   await expect(strip(page)).toHaveAttribute("aria-valuetext", /against Boston in Mexico City/)
   await expect(marks(page).nth(3)).not.toHaveAttribute("data-role")
   await expect(page.getByText("Less rest than the opponent in", { exact: false }).or(page.getByText("More rest than the opponent in", { exact: false })).first()).toBeVisible()
+  await pick(page, 5)
   const cupDay = page.locator(".fc-window li").filter({ hasText: "Dec 11" })
   await expect(cupDay).toContainText("No regular-season game")
   await expect(page.getByText("The Cup final is excluded.", { exact: false })).toBeVisible()

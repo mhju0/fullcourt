@@ -365,7 +365,7 @@ details.fc-more > div p + p { margin-top: 0.5rem; }
 .fc-skel-card { min-height: 12rem; border-radius: 12px; }
 /* A loading screen keeps the loaded screen's shape: the same headline block, and a placeholder
    tall enough that nothing below it is on screen to move when the content arrives. */
-.fc-skel-tall { min-height: 80vh; min-height: 80svh; }
+.fc-skel.fc-skel-tall { min-height: 80vh; min-height: 80svh; }
 .fc-wait, .fc-backrow.fc-wait .fc-btn { visibility: hidden; }
 
 /* ── Team: the season strip, its overview, the pickers, the record (b2.css "Team season calendar",

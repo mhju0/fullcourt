@@ -657,7 +657,14 @@ export function LeagueScreen() {
 
   let top: ReactNode
   if (waiting) {
-    top = <div className="fc-lede" aria-busy="true"><h1>Loading the league</h1><p className="fc-sub">Checking which seasons are published.</p></div>
+    top = (
+      <div className="fc-lede" aria-busy="true">
+        <p className="fc-kicker">League</p>
+        <div className="fc-finding fc-wait" aria-hidden="true"><strong>&nbsp;</strong>&nbsp;</div>
+        <h1>Loading the league</h1>
+        <p className="fc-sub">Checking which seasons are published.</p>
+      </div>
+    )
   } else if (!rankable) {
     top = (
       <div className="fc-lede">
@@ -684,7 +691,6 @@ export function LeagueScreen() {
           <h1>Loading the {season} schedules</h1>
           <p className="fc-sub">Every team&apos;s season, friendliest first.</p>
         </div>
-        <div className="fc-skel fc-skel-strip fc-skel-tall" aria-hidden="true" />
       </>
     )
   } else {
@@ -700,9 +706,11 @@ export function LeagueScreen() {
           <span>{season} season{still ? ", still being played" : report?.seasonComplete ? ", complete" : ""}</span>
           <HowThisWorks />
         </div>
-      ) : null}
+      ) : <div className="fc-metarow" aria-hidden="true">&nbsp;</div>}
       {notes}
       {picker}
+      {/* The placeholder sits where the schedules will, so the season picker above it stays put. */}
+      {waiting || (rankable && !(disparity.error && !disparity.data) && (!ranking || !disparity.data)) ? <div className="fc-skel fc-skel-strip fc-skel-tall" aria-hidden="true" /> : null}
       {!waiting && rankable && ranking && disparity.data ? <ScheduleMap data={disparity.data} ranking={ranking} season={season} hasReport={Boolean(report)} /> : null}
       {!waiting && !rankable ? <NotRankable season={season} /> : null}
       {!waiting && report ? <Workload report={report} season={season} base={base} /> : null}
