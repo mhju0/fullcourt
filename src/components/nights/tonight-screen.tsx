@@ -20,7 +20,6 @@ import type { AnalysisResponse, GameResponse } from "@/types"
 import { gameHref, GameCard, GameRow, longDate, nightHref, shortDate } from "./game-parts"
 import { Explainer, SlateChecked } from "./how-dialog"
 import { NightsNav } from "./nights-nav"
-import { LegendInline } from "./strip"
 import { UpcomingGaps } from "./upcoming-gaps"
 
 /** Same-page navigation (a night's link, Back, a shared URL) reaches the slate through here. */
@@ -258,7 +257,6 @@ export function TonightScreen() {
               <p className="fc-kicker">Selected matchup</p>
               <GameCard game={featured} now={now} analysis={analysis} dayName={dayName} target={featured.id === targetId} />
               <Link className="fc-textlink" href={gameHref(featured)}>Open game details</Link>
-              <LegendInline />
               <button type="button" className="fc-textlink fc-return-row"
                 onClick={() => document.getElementById(`game-${featured.id}`)?.focus()}>
                 Back to selected matchup

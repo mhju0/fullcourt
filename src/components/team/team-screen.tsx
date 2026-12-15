@@ -393,7 +393,7 @@ function headline(team: TeamName, next: TeamGame | null, today: string, season: 
   return { h1: <>{subject.lead} {where} {when}. {gap}</>, called: Boolean(next.call) }
 }
 
-/** Arrived from a 10-day strip's team link: the season strip grows out of it once. */
+/** Arrived from a week strip's team link: the season strip grows out of it once. */
 function useZoomOnArrival(team: string): boolean {
   // The strip renders only after its data loads, never on the server, so storage is readable here.
   const [zoom] = useState(() => {

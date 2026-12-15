@@ -13,7 +13,7 @@ import type { AnalysisResponse, TeamInfo, TeamScheduleGame } from "@/types"
  * game, and the record by rest. No verdict is made here that Tonight would not make.
  */
 
-/** Set by a 10-day strip's team link, so the season strip grows out of it on arrival. */
+/** Set by a week strip's team link, so the season strip grows out of it on arrival. */
 export const ZOOM_KEY = "fc-zoom"
 
 export interface TeamGame extends TeamScheduleGame {

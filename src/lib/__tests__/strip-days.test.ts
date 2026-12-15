@@ -27,24 +27,24 @@ const miles = (from: Abbr, to: Abbr) =>
   Math.round(haversineDistance(Number(TEAMS[from].lat), Number(TEAMS[from].lon), Number(TEAMS[to].lat), Number(TEAMS[to].lon)));
 
 describe("the Season strip's days", () => {
-  it("covers the 9 days before tip-off and loads 30 for the first leg", () => {
-    expect(STRIP_DAYS_BEFORE).toBe(9);
-    expect(stripStartDate("2027-01-14")).toBe("2027-01-05");
+  it("covers the 7 days before tip-off and loads 30 for the first leg", () => {
+    expect(STRIP_DAYS_BEFORE).toBe(7);
+    expect(stripStartDate("2027-01-14")).toBe("2027-01-07");
     expect(stripLookbackStart("2027-01-14")).toBe("2026-12-15");
   });
 
   it("lists each game in the window with where it was, the miles into it and whether it was played", () => {
-    const before = game("2027-01-04", "LAL", "DEN");
-    const first = game("2027-01-05", "BOS", "LAL");
-    const sameArena = game("2027-01-06", "BOS", "LAL", { overtimePeriods: 2 });
+    const before = game("2027-01-06", "LAL", "DEN");
+    const first = game("2027-01-07", "BOS", "LAL");
+    const sameArena = game("2027-01-08", "BOS", "LAL", { overtimePeriods: 2 });
     const ahead = game("2027-01-12", "DEN", "LAL", { status: "scheduled" });
     const tonight = game("2027-01-14", "LAL", "BOS", { status: "scheduled" });
     const strip = teamStrip([tonight, ahead, sameArena, first, before], TEAMS.LAL.id, tonight.gameId, "2027-01-14");
 
     expect(strip.days).toEqual([
-      { date: "2027-01-05", home: false, neutralCity: null, miles: miles("LAL", "BOS"), played: true, overtime: false },
-      { date: "2027-01-06", home: false, neutralCity: null, miles: 0, played: true, overtime: true },
-      { date: "2027-01-12", home: false, neutralCity: null, miles: miles("BOS", "DEN"), played: false, overtime: false },
+      { date: "2027-01-07", opponent: "BOS", home: false, neutralCity: null, miles: miles("LAL", "BOS"), played: true, overtime: false },
+      { date: "2027-01-08", opponent: "BOS", home: false, neutralCity: null, miles: 0, played: true, overtime: true },
+      { date: "2027-01-12", opponent: "DEN", home: false, neutralCity: null, miles: miles("BOS", "DEN"), played: false, overtime: false },
     ]);
     expect(strip.tonightMiles).toBe(miles("DEN", "LAL"));
   });
@@ -67,7 +67,7 @@ describe("the Season strip's days", () => {
     const neutral = game("2027-01-10", "LAL", "BOS", { neutralSite: true, neutralVenueCity: "Mexico City" });
     const tonight = game("2027-01-12", "LAL", "DEN");
     const strip = teamStrip([neutral, tonight], TEAMS.LAL.id, tonight.gameId, "2027-01-12");
-    expect(strip.days[0]).toMatchObject({ home: false, neutralCity: "Mexico City" });
+    expect(strip.days[0]).toMatchObject({ opponent: "BOS", home: false, neutralCity: "Mexico City" });
   });
 
   it("ignores other teams' games, games after tip-off, and leaves tonight's leg unknown without tonight's row", () => {

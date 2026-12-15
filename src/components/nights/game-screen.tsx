@@ -18,7 +18,7 @@ import type { AnalysisResponse, FatigueInfo, GameDateCount, GameDetailResponse, 
 
 import { Headline, HistoryWords, MissingValue, nightHref, OfBars, shortDate, WhenText } from "./game-parts"
 import { HowThisWorks } from "./how-dialog"
-import { LegendInline, Strips } from "./strip"
+import { Strips } from "./strip"
 
 const validDate = (d: string | null): d is string =>
   !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T12:00:00Z`).toISOString().slice(0, 10) === d
@@ -125,9 +125,8 @@ function GameView({ detail, analysis, backDate, team }: { detail: GameDetailResp
         <div>
           <div className="fc-panel">
             <p className="fc-answer">{words.body}</p>
-            <Strips game={game} answer={answer} asLink dayName={game.date === today ? "Tonight" : shortDate(game.date)} />
-            <LegendInline />
-            <p className="fc-note">{projected ? "Updates after each game. " : ""}Tap a strip to see that team&apos;s whole season.</p>
+            <Strips game={game} answer={answer} full dayName={game.date === today ? "Tonight" : shortDate(game.date)} />
+            <p className="fc-note">{projected ? "Updates after each game. " : ""}Tap a team code to see that team&apos;s whole season.</p>
           </div>
         </div>
         <div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GuideLink } from "./guide-link";
 
 const title = "NBA rest days, travel and back-to-backs";
-const description = "Compare two teams’ rest days and travel before an NBA game. See how to count back-to-backs and read the last ten days of each schedule.";
+const description = "Compare two teams’ rest days and travel before an NBA game. See how to count back-to-backs and read the last seven days of each schedule.";
 
 export const metadata: Metadata = {
   title,
