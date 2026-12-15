@@ -238,8 +238,10 @@ export function GameScreen() {
   } else if (!detail.data) {
     body = (
       <>
-        <div className="fc-lede" aria-busy="true"><h1>Loading the game</h1><p className="fc-sub">Who is more rested, and why.</p></div>
-        <div className="fc-two" aria-hidden="true"><div className="fc-skel fc-skel-card" /><div className="fc-skel fc-skel-card" /></div>
+        <p className="fc-backrow fc-wait" aria-hidden="true"><span className="fc-btn">Back</span></p>
+        <div className="fc-lede" aria-busy="true"><p className="fc-kicker">Game · Schedule comparison</p><h1>Loading the game</h1></div>
+        <div className="fc-metarow" aria-hidden="true">&nbsp;</div>
+        <div className="fc-two" aria-hidden="true"><div className="fc-skel fc-skel-card fc-skel-tall" /><div className="fc-skel fc-skel-card fc-skel-tall" /></div>
       </>
     )
   } else {

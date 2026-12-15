@@ -35,7 +35,7 @@ function Lede({ finding, h1, sub, extra, busy }: { finding?: ReactNode; h1: Reac
   return (
     <div className="fc-lede" aria-busy={busy || undefined}>
       <p className="fc-kicker">Tonight · Eastern time</p>
-      {finding}
+      {busy ? <div className="fc-finding fc-wait" aria-hidden="true"><strong>&nbsp;</strong>&nbsp;</div> : finding}
       <h1>{h1}</h1>
       {sub ? <p className="fc-sub">{sub}</p> : null}
       {extra}
@@ -148,7 +148,7 @@ export function TonightScreen() {
         <>
           <Lede busy h1={selected && kind !== "today" ? `The games on ${shortDate(selected)}` : "Tonight's games"} sub="Loading the night's games." />
           <div className="fc-slate" aria-hidden="true">
-            <div className="fc-skel fc-skel-card" /><div className="fc-skel fc-skel-card" />
+            <div className="fc-skel fc-skel-card fc-skel-tall" /><div className="fc-skel fc-skel-card fc-skel-tall" />
           </div>
         </>
       )

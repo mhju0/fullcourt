@@ -678,8 +678,13 @@ export function LeagueScreen() {
   } else if (!ranking || !disparity.data) {
     top = (
       <>
-        <div className="fc-lede" aria-busy="true"><h1>Loading the {season} schedules</h1><p className="fc-sub">Every team&apos;s season, friendliest first.</p></div>
-        <div className="fc-skel fc-skel-strip" aria-hidden="true" />
+        <div className="fc-lede" aria-busy="true">
+          <p className="fc-kicker">League · {season}</p>
+          <div className="fc-finding fc-wait" aria-hidden="true"><strong>&nbsp;</strong>&nbsp;</div>
+          <h1>Loading the {season} schedules</h1>
+          <p className="fc-sub">Every team&apos;s season, friendliest first.</p>
+        </div>
+        <div className="fc-skel fc-skel-strip fc-skel-tall" aria-hidden="true" />
       </>
     )
   } else {

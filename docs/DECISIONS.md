@@ -2853,3 +2853,15 @@ The other items left open by the D-194 audit and by D-195 are closed:
 - **`scripts/verify_completed_games_stamp.ts` runs again.** It had failed since D-191 put the fingerprint inside `boundedRead`, which opens a transaction that the script's reserved connection could not start. The script now runs that read in a savepoint. All 11 cases passed and the rollback check held, against a throwaway local PostgreSQL 16 database with a five-game fixture, not against a copy of production.
 - **`fatigue_scores_latest_idx` is applied** (`drizzle/0015`), so its roadmap item is removed.
 
+## D-197 — The week strip replaces the 10-day strip; five charts are redrawn (2026-12-15)
+
+The owner chose these from mock-ups on 2026-12-15, after finding the 10-day strip unreadable without its key. ADR 0017 carries the amendment.
+
+- **Week strip (Tonight, Game).** Seven days and the game, not ten. The days-off number leads; each game is a dot with "vs" or "at" and the opponent under it; days are labelled; the days off since the last game are shaded. `recentDays` in `/api/games/[date]` now covers 7 days and carries `opponent`.
+- **Travel on Game.** Two bars on one scale that ends at the next 1,000 miles above the longer week. A "typical week" band was mocked from 634 team-games of one season and is not shipped; it needs a figure derived over full seasons first.
+- **One wording.** "vs" at home or at a neutral site, "at" on the road, on every strip. The "@" prefix is retired; `opponentParts` replaces `opponentCode`.
+- **Team.** The scrolling lane and the small overview become one row of marks with a tally sentence and a key in view. The row is one slider, so no game is a target of its own; the ten-day row and the Earlier game and Later game buttons reach the same games at 44 px.
+- **League.** The season strips stay, with the key in view and unplayed games outlined. The column chart above them repeated the Net column and is removed. Under 34rem a row shows games with less rest and games with more as two bars.
+- **Does rest matter?** Rested visitors by era are two dots per era on a scale cut to the figures. Home court by season is a line on a scale from just below the lowest season to just above the highest; the scale's ends are written under each chart. The home-court title is unchanged.
+- **Loading.** Tonight, Game, Teams and League keep the loaded screen's headline block while loading, and their placeholder is tall enough that nothing below it is on screen to move. The same collapse on a team, season or night change is not addressed here.
+

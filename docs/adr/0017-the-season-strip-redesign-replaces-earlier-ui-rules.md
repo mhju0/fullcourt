@@ -274,3 +274,15 @@ D-185 supersedes the earlier palette and display type. The order below is light 
 | Selection | #e5eafb | #2a3854 |
 
 Use editorial serif headlines and tabular Geist for aligned findings. Preserve the rest and venue definitions, including the difference between no measurement and a measured zero.
+
+### 2026-12-15 · The week strip and the chart revisions (D-197)
+
+The owner found the 10-day strip hard to read without its key and chose a replacement from two rounds of mock-ups ("I like version1 for the strip"). D-197 amends the first row of the scale table above: Tonight and Game now show **7 days per team**, not 10, the same 7 days the games-in-7-days and travel figures cover.
+
+- The days-off number comes first, then the week: a dot per game with "vs" or "at" and the opponent under it, weekday and date under that, the game ringed at the right edge, the days off since the last game shaded.
+- Game adds each team's estimated travel as two bars on one scale. No "typical week" band is drawn: that reference has not been derived over full seasons.
+- The key under the strip is gone; the marks are named in How this works.
+- Home and away read "vs" and "at" on every strip, the Teams ten-day row included. A neutral site reads "vs" and is starred on Teams.
+- Team: the season is one row of marks that works as a single slider. League: the season strips stay, with the key in view, unplayed games outlined, and two bars per team under 34rem. Does rest matter?: the eras are two dots per era, and home court by season is a line on a scale cut to its figures.
+
+The motif (a line, one mark per unit, "now" at the right edge, up for more rested) is unchanged.

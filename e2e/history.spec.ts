@@ -147,14 +147,14 @@ test.describe("gap by gap, against home court", () => {
 })
 
 test.describe("home court, season by season", () => {
-  test("every season is drawn from 0, the season so far hollow, its figures in a table with counts", async ({ page }) => {
+  test("every season is a point on the line, the season so far hollow, its figures in a table with counts", async ({ page }) => {
     await mockAnalysis(page, mocked)
     await page.goto("/history")
     const sec = homeCourt(page)
     await expect(sec.locator(".fc-st")).toHaveCount(4)
     await expect(sec.locator(".fc-st.fc-now")).toHaveCount(1)
     await expect(sec.getByRole("heading", { level: 2 })).toHaveText("Home court, season by season: 68 of 100 home wins in 2024-25, 54 in 2023-24")
-    await expect(sec).toContainText("2025-26 so far: 48 of 100 (484 of 1,000), drawn hollow.")
+    await expect(sec).toContainText("2025-26 so far: 48 of 100 (484 of 1,000), drawn hollow at the end of a dotted line.")
     await sec.getByText("Every season, with the rested home team").click()
     const now = sec.locator("tbody tr").first()
     await expect(now).toContainText("2025-26so far")

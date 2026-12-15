@@ -382,8 +382,13 @@ export function TeamScreen() {
   } else if (!schedule.data) {
     body = (
       <>
-        <div className="fc-lede" aria-busy="true"><h1>Loading {teamSubject(team).possessive} season</h1><p className="fc-sub">Every game, with who had more rest.</p></div>
-        <div className="fc-skel fc-skel-strip" aria-hidden="true" />
+        <div className="fc-lede" aria-busy="true">
+          <p className="fc-kicker">Teams · {season}</p>
+          <div className="fc-finding fc-wait" aria-hidden="true"><strong>&nbsp;</strong>&nbsp;</div>
+          <h1>Loading {teamSubject(team).possessive} season</h1>
+        </div>
+        <div className="fc-metarow" aria-hidden="true">&nbsp;</div>
+        <div className="fc-skel fc-skel-strip fc-skel-tall" aria-hidden="true" />
         {pickers}
       </>
     )
