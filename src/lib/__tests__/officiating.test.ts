@@ -1,8 +1,11 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import data from "@/data/officiating.json";
 import {
   categoryLabel,
   filterReviews,
+  parseReviewReport,
   reviewUrl,
   missedShare,
   reviewGameSeason,
@@ -100,5 +103,46 @@ describe("the close-game study", () => {
     expect(rows.reduce((total, row) => total + row.wrong, 0)).toBe(data.seasons[0].wrong * 2);
     expect(missedShare({ missed: 9, wrong: 0 })).toBeNull();
     expect(missedShare({ missed: 9, wrong: 1 })).toBe(90);
+  });
+});
+
+describe("the report check the browser runs", () => {
+  const folder = join(process.cwd(), "public", "data", "officiating", "2024-25");
+  const read = (name: string) => JSON.parse(readFileSync(join(folder, name), "utf8"));
+  const names = readdirSync(folder).filter((name) => name.endsWith(".json"));
+  const sample = read(names[0]);
+
+  it("accepts every bundled 2024-25 report unchanged", () => {
+    expect(names.length).toBeGreaterThan(100);
+    for (const name of names) {
+      const report = read(name);
+      expect(parseReviewReport(report), name).toEqual(report);
+    }
+  });
+
+  it("drops keys the page does not read", () => {
+    const parsed = parseReviewReport({ ...sample, extra: 1, events: [{ ...sample.events[0], extra: 1 }] });
+    expect(parsed).not.toHaveProperty("extra");
+    expect(parsed.events[0]).not.toHaveProperty("extra");
+  });
+
+  it.each([
+    ["not an object", null],
+    ["an array", []],
+    ["a numeric id", { ...sample, id: 1 }],
+    ["a source that is not a URL", { ...sample, source: "not a url" }],
+    ["a crew that is not a list of names", { ...sample, crew: [1] }],
+    ["events that are not a list", { ...sample, events: {} }],
+    ["an unknown grade", { ...sample, events: [{ ...sample.events[0], grade: "XX" }] }],
+    ["a numeric clock", { ...sample, events: [{ ...sample.events[0], clock: 5 }] }],
+    ["a video that is not a URL", { ...sample, events: [{ ...sample.events[0], video: "nope" }] }],
+    ["a missing verdict", { ...sample, events: [{ ...sample.events[0], verdict: undefined }] }],
+  ])("refuses %s", (_label, value) => {
+    expect(() => parseReviewReport(value)).toThrow("Report unavailable");
+  });
+
+  it("stays free of the schema library, which would ship to the browser with it", () => {
+    const source = readFileSync(join(process.cwd(), "src", "lib", "officiating.ts"), "utf8");
+    expect(source).not.toMatch(/from ["']zod["']/);
   });
 });

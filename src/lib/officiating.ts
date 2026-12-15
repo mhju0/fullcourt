@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 export type ReviewGrade = "IC" | "INC" | "CC" | "CNC" | "Undetectable" | "NCI" | "NCC" | "";
 export interface ReviewGame {
   detailUrl?: string;
@@ -126,24 +124,61 @@ export function reviewTally(missed: number, wrong: number) {
 
 export const isReviewError = (grade: ReviewGrade) => grade === "IC" || grade === "INC";
 
-const reportSchema = z.object({
-  id: z.string(),
-  sha256: z.string(),
-  crew: z.array(z.string()),
-  source: z.string().url(),
-  events: z.array(z.object({
-    id: z.string(),
-    period: z.string(),
-    clock: z.string().nullable(),
-    category: z.string(),
-    grade: z.enum(["IC", "INC", "CC", "CNC", "Undetectable", "NCI", "NCC", ""]),
-    verdict: z.string(),
-    video: z.string().url().nullable(),
-  })),
-});
+export interface ReviewEvent {
+  id: string;
+  period: string;
+  clock: string | null;
+  category: string;
+  grade: ReviewGrade;
+  verdict: string;
+  video: string | null;
+}
+export interface ReviewReport {
+  id: string;
+  sha256: string;
+  crew: string[];
+  source: string;
+  events: ReviewEvent[];
+}
+
+const REVIEW_GRADES: readonly string[] = ["IC", "INC", "CC", "CNC", "Undetectable", "NCI", "NCC", ""];
+const isText = (value: unknown): value is string => typeof value === "string";
+function isUrl(value: unknown): value is string {
+  if (!isText(value)) return false;
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * One game's report as the browser receives it, checked by hand. A schema library here put all
+ * of zod (34 KB gzipped) into the page's script for this one check.
+ * Unknown keys are dropped; anything else out of shape refuses the whole report.
+ */
+export function parseReviewReport(value: unknown): ReviewReport {
+  const refuse = (): never => { throw new Error("Report unavailable"); };
+  if (!isRecord(value) || !isText(value.id) || !isText(value.sha256) || !isUrl(value.source)
+    || !Array.isArray(value.crew) || !value.crew.every(isText) || !Array.isArray(value.events)) return refuse();
+  const events = value.events.map((event: unknown): ReviewEvent => {
+    if (!isRecord(event) || !isText(event.id) || !isText(event.period) || !isText(event.category)
+      || !isText(event.verdict) || !(event.clock === null || isText(event.clock))
+      || !(event.video === null || isUrl(event.video))
+      || !isText(event.grade) || !REVIEW_GRADES.includes(event.grade)) return refuse();
+    return {
+      id: event.id, period: event.period, clock: event.clock, category: event.category,
+      grade: event.grade as ReviewGrade, verdict: event.verdict, video: event.video,
+    };
+  });
+  return { id: value.id, sha256: value.sha256, crew: [...value.crew], source: value.source, events };
+}
 
 export async function fetchReviewReport(url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Report unavailable");
-  return reportSchema.parse(await response.json());
+  return parseReviewReport(await response.json());
 }
