@@ -73,4 +73,13 @@ describe("the schedule-density readers", () => {
     expect(bodyOf("getStripRows")).toContain("stripLookbackStart(date)");
     expect(bodyOf("getStripRows")).toContain("inArray(games.status, [...WORKLOAD_STATUSES])");
   });
+
+  // The counts are right only while the strip read keeps every physical game of these teams:
+  // a publishing filter, a season bound or a row limit there would silently lower them.
+  it("keeps the strip read free of anything that would drop a physical game", () => {
+    const strip = bodyOf("getStripRows");
+    expect(strip).toContain("or(inArray(games.homeTeamId, unique), inArray(games.awayTeamId, unique))");
+    expect(strip).toContain("lte(games.date, date)");
+    expect(strip).not.toMatch(/publishableGames\(|games\.gameType|games\.season|\.limit\(|leftJoin|eq\(games\.status/);
+  });
 });
