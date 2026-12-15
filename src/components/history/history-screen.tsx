@@ -167,39 +167,99 @@ function EraLadder({ eras, scale, whiskers }: { eras: EraRow[]; scale: LadderSca
   )
 }
 
+/**
+ * Each era on one line: what any visitor won (hollow) and what a rested visitor won (filled), on a
+ * scale cut to the figures so the gap between the two dots is the reading.
+ */
+function EraPairs({ eras }: { eras: EraRow[] }) {
+  const all = eras.flatMap((r) => [r.basePct, r.winPct])
+  const min = Math.floor((Math.min(...all) - 3) / 5) * 5
+  const max = Math.ceil((Math.max(...all) + 3) / 5) * 5
+  const x = (pct: number) => ((pct - min) / (max - min)) * 100
+  const ticks = Array.from({ length: (max - min) / 5 + 1 }, (_, i) => min + i * 5)
+  return (
+    <>
+      <p className="fc-hc-key" aria-hidden="true">
+        <span><i className="fc-ep-k" />Any visitor</span>
+        <span><i className="fc-ep-k fc-on" />Rested visitor</span>
+      </p>
+      <ul className="fc-lrows fc-eras">
+        {eras.map((r) => {
+          const lo = Math.min(r.basePct, r.winPct)
+          const hi = Math.max(r.basePct, r.winPct)
+          const more = of100(r.winPct) - of100(r.basePct)
+          return (
+            <li key={r.key} className={`fc-lrow fc-vis${r.thin ? " fc-thin" : ""}`}>
+              <span className="fc-lab">
+                <span className="fc-lname">{r.label}</span>
+                <span className="fc-lsub">{rateSub(r, `, any visitor ${of100(r.basePct)}`)}</span>
+              </span>
+              <span className="fc-lt" aria-hidden="true">
+                {ticks.map((t) => <i key={t} className="fc-gl" style={{ left: `${x(t)}%` }} />)}
+                <i className="fc-ep-link" style={{ left: `${x(lo)}%`, width: `${x(hi) - x(lo)}%` }} />
+                <i className="fc-ep-dot" style={{ left: `${x(r.basePct)}%` }}><b className={r.winPct >= r.basePct ? "fc-l" : "fc-r"}>{of100(r.basePct)}</b></i>
+                <i className="fc-ep-dot fc-on" style={{ left: `${x(r.winPct)}%` }}><b className={r.winPct >= r.basePct ? "fc-r" : "fc-l"}>{of100(r.winPct)}</b></i>
+              </span>
+              <span className="fc-lv"><b>{more > 0 ? `${more} more` : more < 0 ? `${-more} fewer` : "the same"}</b><span>per 100</span></span>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="fc-lrow fc-lax fc-eras-ax" aria-hidden="true">
+        <span className="fc-lab" />
+        <span className="fc-lt">{ticks.map((t) => <span key={t} style={{ left: `${x(t)}%` }}>{t}</span>)}</span>
+        <span className="fc-lv" />
+      </div>
+      <p className="fc-laxis">Wins per 100 games. The scale runs from {min} to {max}, not from 0. The two recent eras have far fewer games, so read them more loosely.</p>
+    </>
+  )
+}
+
 // ─── Home court, season by season ─────────────────────────────────
 
 function HomeCourtStrip({ rows, avg }: { rows: HomeCourtSeasonRow[]; avg: { pct: number; games: number } }) {
   const ext = homeCourtExtremes(rows)
   const drawn = rows.filter((r) => r.home)
+  const pcts = [...drawn.map((r) => r.home!.pct), avg.pct]
+  // The scale is cut to the figures: a few points of room below the lowest and above the highest.
+  const min = Math.floor(Math.min(...pcts) - 3)
+  const max = Math.ceil(Math.max(...pcts) + 2)
   const label = ext
-    ? `Home win rate in each of ${drawn.length} seasons, from 0. Highest ${of100(ext.high.home!.pct)} of 100 in ${ext.high.season}, lowest ${of100(ext.low.home!.pct)} in ${ext.low.season}. All seasons together ${of100(avg.pct)} of 100.`
-    : `Home win rate by season, from 0. All seasons together ${of100(avg.pct)} of 100.`
+    ? `Home win rate in each of ${drawn.length} seasons, on a scale from ${min} to ${max}. Highest ${of100(ext.high.home!.pct)} of 100 in ${ext.high.season}, lowest ${of100(ext.low.home!.pct)} in ${ext.low.season}. All seasons together ${of100(avg.pct)} of 100.`
+    : `Home win rate by season, on a scale from ${min} to ${max}. All seasons together ${of100(avg.pct)} of 100.`
+  const x = (i: number) => (rows.length > 1 ? (i / (rows.length - 1)) * 100 : 50)
+  const y = (pct: number) => ((pct - min) / (max - min)) * 100
+  const points = rows.map((r, i) => ({ r, i })).filter((p) => p.r.home)
+  const done = points.filter((p) => p.r.complete)
+  const open = points.filter((p) => !p.r.complete)
+  const path = (list: typeof points) => list.map((p) => `${x(p.i)},${100 - y(p.r.home!.pct)}`).join(" ")
+  const grid = Array.from({ length: 11 }, (_, i) => i * 10).filter((t) => t > min && t < max)
+  const decades = rows.map((r, i) => ({ r, i })).filter((p) => p.i === 0 || (Number(p.r.season.slice(0, 4)) % 10 === 5 && p.i < rows.length - 4) || p.i === rows.length - 1)
   return (
     <div className="fc-hc">
-      <p className="fc-hc-key" aria-hidden="true">
-        <span><i className="fc-k" />A season</span>
-        <span><i className="fc-k fc-k-now" />Still being played</span>
-        <span><i className="fc-k fc-k-avg" />All seasons together</span>
-      </p>
       <div className="fc-hc-plot" role="img" aria-label={label}>
-        {rows.map((r) => (
-          <span key={r.season} className={`fc-st${r.complete ? "" : " fc-now"}`}>
-            {r.home ? <i style={{ height: `${r.home.pct}%` }} /> : <i className="fc-empty" />}
-            {ext && (r === ext.high || r === ext.low) ? (
-              <span className={`fc-hl${rows.indexOf(r) > rows.length / 2 ? " fc-r" : ""}`} style={{ bottom: `calc(${r.home!.pct}% + 0.25rem)` }}>
-                {of100(r.home!.pct)}<small>{r.season}</small>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {grid.map((t) => <line key={t} className="h-grid" x1="0" x2="100" y1={100 - y(t)} y2={100 - y(t)} />)}
+          <line className="h-avg" x1="0" x2="100" y1={100 - y(avg.pct)} y2={100 - y(avg.pct)} />
+          <polyline className="h-line" points={path(done)} />
+          {open.length && done.length ? <polyline className="h-line h-open" points={path([done[done.length - 1], ...open])} /> : null}
+        </svg>
+        {grid.map((t) => <span key={t} className="fc-hc-y" style={{ bottom: `${y(t)}%` }} aria-hidden="true">{t}</span>)}
+        <span className="fc-hc-avgl" style={{ bottom: `${y(avg.pct)}%` }} aria-hidden="true">All seasons: {of100(avg.pct)}</span>
+        {rows.map((r, i) => (
+          <span key={r.season} className={`fc-st${r.complete ? "" : " fc-now"}${ext && (r === ext.high || r === ext.low) ? " fc-ext" : ""}`} style={r.home ? { left: `${x(i)}%`, bottom: `${y(r.home.pct)}%` } : { left: `${x(i)}%`, bottom: 0 }} data-empty={r.home ? undefined : ""} aria-hidden="true">
+            {r.home && ((ext && (r === ext.high || r === ext.low)) || !r.complete) ? (
+              <span className={`fc-hl${i > rows.length / 2 ? " fc-r" : ""}${ext && r === ext.high ? " fc-up" : ""}`}>
+                {of100(r.home.pct)}{r.complete ? <> in {r.season}</> : " so far"}
               </span>
             ) : null}
           </span>
         ))}
-        <span className="fc-hc-avg" style={{ bottom: `${avg.pct}%` }} />
       </div>
       <p className="fc-hc-ends" aria-hidden="true">
-        <span className="fc-nb">{rows[0]?.season}</span>
-        <span>Bars start at 0. Dashed line: every season, {of100(avg.pct)} of 100</span>
-        <span className="fc-nb">{rows.at(-1)?.season}</span>
+        {decades.map((p) => <span key={p.r.season} className="fc-nb" style={{ left: `${x(p.i)}%` }} data-end={p.i === 0 ? "first" : p.i === rows.length - 1 ? "last" : undefined}>{p.r.season}</span>)}
       </p>
+      <p className="fc-laxis">Home wins per 100 games. The scale runs from {min} to {max}, not from 0, so the change over time shows. Dashed line: every season together.</p>
     </div>
   )
 }
@@ -255,7 +315,7 @@ function HomeCourt({ analysis, error, retry }: { analysis: AnalysisResponse | un
         <p>
           {ext ? keepTogether(`Home teams won ${of100(ext.high.home!.pct)} of 100 in ${ext.high.season}, the most of any finished season, and ${of100(ext.low.home!.pct)} in ${ext.low.season}, the fewest. `) : null}
           The dashed line is every game since <span className="fc-nb">{rows[0].season}</span> together, <span data-fc-rate="" data-fc-n={base.games}>{of100(base.homeWinPct)} of 100 ({num(base.games)} games)</span>.
-          {now ? <> <span className="fc-nb">{now.season}</span> so far: <span data-fc-rate="" data-fc-n={now.home!.games}>{of100(now.home!.pct)} of 100 ({num(now.home!.wins)} of {num(now.home!.games)})</span>, drawn hollow.</> : null}
+          {now ? <> <span className="fc-nb">{now.season}</span> so far: <span data-fc-rate="" data-fc-n={now.home!.games}>{of100(now.home!.pct)} of 100 ({num(now.home!.wins)} of {num(now.home!.games)})</span>, drawn hollow at the end of a dotted line.</> : null}
           {" "}That is why a rested home team is always compared with home teams.
         </p>
         <HomeCourtStrip rows={rows} avg={{ pct: base.homeWinPct, games: base.games }} />
@@ -435,7 +495,7 @@ export function HistoryScreen() {
           {eras.map((e, i) => <Fragment key={e.key}>{i ? (i === eras.length - 1 ? ", and " : ", ") : ""}{of100(e.basePct)}{i ? "" : " of 100"} over {e.label === "All seasons" ? "all seasons" : `the ${e.label.toLowerCase()}`}</Fragment>)}.
         </p>
         <div className="fc-ladder fc-quiet-group fc-solo">
-          <EraLadder eras={eras} scale={scale} whiskers={false} />
+          <EraPairs eras={eras} />
           <p className="fc-lg-note fc-tiny-h">Splitting each era by gap leaves very small groups:</p>
           <ul className="fc-tiny">
             {eras.slice(1).map((e) => {
