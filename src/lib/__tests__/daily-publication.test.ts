@@ -4,7 +4,7 @@ import {
   DAILY_PUBLICATION_BASE, MAX_PUBLICATION_BYTES, dailyManifestSchema,
   type DailyDataset, type DailyManifest,
 } from "@/lib/daily-publication";
-import { readDailyDataset, readDailyDatasetHistory } from "@/lib/daily-publication-server";
+import { PINNED_UNLISTED_LIMIT, readDailyDataset, readDailyDatasetHistory, resetPinnedReadBudget } from "@/lib/daily-publication-server";
 
 const NOW = "2026-10-23T12:00:00Z";
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
@@ -27,7 +27,7 @@ function serve(manifest: unknown, blobs: Map<string, Uint8Array> = new Map()) {
     return body ? new Response(new Uint8Array(body)) : new Response("Missing", { status: 404 });
   }));
 }
-beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(NOW)); });
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(NOW)); resetPinnedReadBudget(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("daily publication manifest boundaries", () => {
@@ -183,6 +183,45 @@ describe("daily publication runtime reads", () => {
     }));
     await expect(readDailyDataset("officiating")).resolves.toMatchObject({ data: { revision: "old" }, hash: old.digest });
     await expect(readDailyDataset("officiating")).resolves.toMatchObject({ data: { revision: "new" }, hash: next.digest });
+  });
+  // Any 64 hex characters used to cost one outbound request each (audit 2026-12-15, S2).
+  it("stops fetching unlisted pinned hashes past the instance budget and still serves listed ones", async () => {
+    const current = publication({ revision: "current" });
+    const retained = publication({ revision: "retained" });
+    serve(current.manifest, new Map([[current.path, current.body], [retained.path, retained.body]]));
+    const unlisted = (n: number) => n.toString(16).padStart(64, "0");
+    const blobFetches = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("/blobs/")).length;
+    const manifestFetches = () => vi.mocked(fetch).mock.calls.length - blobFetches();
+
+    for (let n = 0; n < PINNED_UNLISTED_LIMIT; n++) await readDailyDataset("officiating", unlisted(n));
+    expect(blobFetches()).toBe(PINNED_UNLISTED_LIMIT);
+    expect(manifestFetches()).toBe(0);
+
+    for (let n = 0; n < 50; n++) {
+      await expect(readDailyDataset("officiating", unlisted(1000 + n))).resolves.toMatchObject({ data: null, hash: null, status: "bundled" });
+    }
+    expect(blobFetches()).toBe(PINNED_UNLISTED_LIMIT);
+    expect(manifestFetches()).toBe(1);
+
+    await expect(readDailyDataset("officiating", current.digest)).resolves.toMatchObject({ data: { revision: "current" }, hash: current.digest });
+    await expect(readDailyDataset("officiating", retained.digest)).resolves.toMatchObject({ data: null });
+    expect(blobFetches()).toBe(PINNED_UNLISTED_LIMIT + 1);
+
+    vi.setSystemTime(new Date(Date.parse(NOW) + 60_000));
+    await expect(readDailyDataset("officiating", retained.digest)).resolves.toMatchObject({ data: { revision: "retained" }, hash: retained.digest });
+  });
+  it("never charges the budget for a hash it has already verified or seen in a manifest", async () => {
+    const current = publication({ revision: "current" });
+    const retained = publication({ revision: "retained" });
+    serve(current.manifest, new Map([[current.path, current.body], [retained.path, retained.body]]));
+    await readDailyDataset("officiating");
+    await readDailyDataset("officiating", retained.digest);
+    for (let n = 1; n < PINNED_UNLISTED_LIMIT; n++) await readDailyDataset("officiating", n.toString(16).padStart(64, "0"));
+    for (let n = 0; n < 5; n++) {
+      await expect(readDailyDataset("officiating", current.digest)).resolves.toMatchObject({ hash: current.digest });
+      await expect(readDailyDataset("officiating", retained.digest)).resolves.toMatchObject({ hash: retained.digest });
+    }
+    await expect(readDailyDataset("officiating", "f".repeat(64))).resolves.toMatchObject({ data: null, status: "bundled" });
   });
   it("rejects malformed pins and unknown runtime dataset names before making requests", async () => {
     vi.stubGlobal("fetch", vi.fn());
