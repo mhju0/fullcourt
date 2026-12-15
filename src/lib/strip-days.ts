@@ -6,8 +6,9 @@ import type { StripDay, TeamStrip } from "@/types";
 export type { StripDay, TeamStrip };
 
 /**
- * A team's last days before a game, for the Season strip (ADR 0017): the 9 days before tip-off,
- * so the strip shows 10 days with tonight.
+ * A team's last days before a game, for the week strip (ADR 0017, amended by D-197): the 7 days
+ * before tip-off, so the strip shows 8 columns with tonight and covers the same 7 days as the
+ * board's games-in-7-days and travel figures.
  *
  * Every game the schedule holds counts, played or not, as the fatigue model counts them
  * (`WORKLOAD_STATUSES`). Each leg is the miles flown into that game under the model's own leg
@@ -15,7 +16,7 @@ export type { StripDay, TeamStrip };
  * building. Nothing here is a score or a call; the strip draws the days and the board's
  * `restAdvantage` stays the only verdict.
  */
-export const STRIP_DAYS_BEFORE = 9;
+export const STRIP_DAYS_BEFORE = 7;
 
 /**
  * How far back the reader loads games so the first leg inside the strip starts from the right
@@ -59,6 +60,7 @@ export function teamStrip(
     .sort((a, b) => a.date.localeCompare(b.date) || a.gameId - b.gameId)
     .map((row): StripDay => ({
       date: row.date,
+      opponent: row.homeTeamId === teamId ? row.awayAbbr : row.homeAbbr,
       home: rowToRecentGame(row, teamId).isHome,
       neutralCity: row.neutralSite ? row.neutralVenueCity ?? null : null,
       miles: Math.round(legs.get(travelLegKey(row.gameId, teamId)) ?? 0),

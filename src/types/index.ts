@@ -99,6 +99,11 @@ export interface GameDateCount {
 /** One game in a team's last days before another, for the Season strip (`src/lib/strip-days.ts`). */
 export interface StripDay {
   date: string;
+  /**
+   * The other team's abbreviation. Absent from responses built before it existed; the strip then
+   * shows where the game was without a name.
+   */
+  opponent?: string;
   /** Played in this team's own arena. False on the road and at a neutral site. */
   home: boolean;
   /** The city of a neutral-site game, or null. */
@@ -111,9 +116,9 @@ export interface StripDay {
   overtime: boolean;
 }
 
-/** A team's 9 days before a game, and the leg into it. */
+/** A team's 7 days before a game, and the leg into it. */
 export interface TeamStrip {
-  /** Games in the 9 days before tip-off, oldest first. */
+  /** Games in the 7 days before tip-off, oldest first. */
   days: StripDay[];
   /** Miles flown into this game, or null when it is not known. */
   tonightMiles: number | null;

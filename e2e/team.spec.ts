@@ -59,8 +59,15 @@ async function mock(page: Page, games: () => TeamScheduleGame[] = season, status
 }
 
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 })
-const strip = (page: Page) => page.getByRole("group", { name: /season calendar/ })
-const marks = (page: Page) => strip(page).getByRole("button")
+const strip = (page: Page) => page.getByRole("slider", { name: /season, game by game/ })
+const marks = (page: Page) => strip(page).locator(".fc-sm")
+const reading = (page: Page) => page.locator(".fc-pick p")
+/** Move the season slider to game `index` (0-based) with the keyboard. */
+async function pick(page: Page, index: number) {
+  await strip(page).focus()
+  await page.keyboard.press("Home")
+  for (let i = 0; i < index; i++) await page.keyboard.press("ArrowRight")
+}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-09T17:00:00Z"))
@@ -76,14 +83,18 @@ test("the season answers with the next game and draws every game from the team's
   const called = strip(page).locator('[data-fc-mark="called"]')
   await expect(called).toHaveCount(2)
   await expect(called.first()).toHaveAttribute("data-fc-gap", "medium")
-  await expect(marks(page).nth(1).locator(".fc-gbar")).toHaveClass(/fc-down(?!.*fc-n)/)
-  await expect(marks(page).nth(2).locator(".fc-gbar")).toHaveClass(/fc-n/)
-  // D-164: @ on the road, * at a neutral site, the site named in the reading.
-  await expect(marks(page).nth(1).locator(".fc-opp")).toHaveText("@NYK")
-  await expect(marks(page).nth(3).locator(".fc-opp")).toHaveText("*BOS")
-  await expect(marks(page).nth(3)).toHaveAccessibleName(/against Boston in Mexico City/)
-  await expect(marks(page).nth(3).locator(".fc-gbar")).toHaveClass(/fc-n/)
-  await expect(strip(page).locator(".fc-todayline")).toHaveText("Today, no regular-season game")
+  await expect(marks(page).nth(1)).toHaveAttribute("data-role", "tired")
+  await expect(marks(page).nth(2)).not.toHaveAttribute("data-role")
+  // D-197: "at" on the road, "vs" at home, a neutral site starred and named in the reading.
+  await pick(page, 1)
+  await expect(page.locator(".fc-window button[aria-pressed=true] .fc-wopp")).toHaveText("at NYK")
+  await pick(page, 3)
+  await expect(page.locator(".fc-window button[aria-pressed=true] .fc-wopp")).toHaveText("vs BOS*")
+  await expect(reading(page)).toContainText("against Boston in Mexico City")
+  await expect(strip(page)).toHaveAttribute("aria-valuetext", /against Boston in Mexico City/)
+  await expect(marks(page).nth(3)).not.toHaveAttribute("data-role")
+  await expect(page.getByText("Less rest than the opponent in", { exact: false }).or(page.getByText("More rest than the opponent in", { exact: false })).first()).toBeVisible()
+  await pick(page, 5)
   const cupDay = page.locator(".fc-window li").filter({ hasText: "Dec 11" })
   await expect(cupDay).toContainText("No regular-season game")
   await expect(page.getByText("The Cup final is excluded.", { exact: false })).toBeVisible()
@@ -94,37 +105,47 @@ test("no single game is marked won or lost; a final reads as a neutral score", a
   await mock(page)
   await page.goto("/teams?team=DEN&season=2026-27")
   await expect(marks(page)).toHaveCount(7)
-  for (const res of await strip(page).locator(".fc-res").allTextContents()) expect(res).toMatch(/^(NEXT)?$/)
-  await expect(marks(page).nth(2)).toHaveAccessibleName(/^@MIA 4\. Wed, Nov.4, at Miami\..*Final: Denver 95, Miami 99\./)
-  const names = await marks(page).evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""))
-  for (const name of names) expect(name).not.toMatch(/\b(Won|Lost|win|loss)\b/)
-  await marks(page).nth(2).click()
+  await pick(page, 2)
+  await expect(reading(page)).toContainText(/Wed, Nov.4, at Miami\..*Final: Denver 95, Miami 99\./)
+  for (let i = 0; i < 7; i++) {
+    await pick(page, i)
+    expect(await reading(page).textContent()).not.toMatch(/\b(Won|Lost|win|loss)\b/)
+  }
+  // A tap on the row picks the game nearest the pointer.
+  await pick(page, 0)
+  const third = (await marks(page).nth(2).boundingBox())!
+  await page.mouse.click(third.x + third.width / 2, third.y + third.height / 2)
+  await expect(strip(page)).toHaveAttribute("aria-valuenow", "3")
   await expect(page.locator(".fc-pick p")).toContainText("Final: Denver 95, Miami 99.")
   await expect(page.locator(".fc-pick p")).not.toContainText(/Won|Lost/)
 })
 
-test("a Cup-pending game shows CUP and no stale rest pair", async ({ page }) => {
+test("a Cup-pending game shows no gap and no stale rest pair", async ({ page }) => {
   await mock(page)
   await page.goto("/teams?team=DEN&season=2026-27")
   const cup = marks(page).nth(4)
-  await expect(cup.locator(".fc-sign")).toHaveText("CUP")
-  await expect(cup.locator(".fc-gbar")).toHaveCount(0)
-  await expect(cup).toHaveAccessibleName(/Rest gap coming once the Cup schedule is set/)
+  await expect(cup).toHaveAttribute("data-sign", "none")
+  await pick(page, 4)
+  await expect(reading(page)).toContainText("Rest gap coming once the Cup schedule is set")
   await expect(page.getByText("NBA Cup window.")).toBeVisible()
 })
 
 test("arrow keys move along the season and each game opens on Game", async ({ page }) => {
   await mock(page)
   await page.goto("/teams?team=DEN&season=2026-27")
-  const next = marks(page).nth(5)
-  await expect(next).toHaveAttribute("aria-pressed", "true")
-  await expect(page.locator(".fc-pick p")).toContainText("Next game. Sat, Dec 12, home to Boston. Denver is much more rested.")
-  await next.focus()
+  await expect(strip(page)).toHaveAttribute("aria-valuenow", "6")
+  await expect(marks(page).nth(5)).toHaveAttribute("data-sel", "")
+  await expect(reading(page)).toContainText("Next game. Sat, Dec 12, home to Boston. Denver is much more rested.")
+  await strip(page).focus()
   await page.keyboard.press("ArrowRight")
-  await expect(marks(page).nth(6)).toBeFocused()
-  await expect(page.locator(".fc-pick p")).toContainText("Mon, Dec 14, at New York. About even.")
+  await expect(strip(page)).toHaveAttribute("aria-valuenow", "7")
+  await expect(reading(page)).toContainText("Mon, Dec 14, at New York. About even.")
+  await page.getByRole("button", { name: "Earlier game" }).click()
+  await expect(strip(page)).toHaveAttribute("aria-valuenow", "6")
   await page.keyboard.press("Home")
-  await expect(marks(page).nth(0)).toHaveAttribute("aria-pressed", "true")
+  await strip(page).focus()
+  await page.keyboard.press("Home")
+  await expect(marks(page).nth(0)).toHaveAttribute("data-sel", "")
   await expect(page.getByRole("link", { name: "Open this game" })).toHaveAttribute("href", "/game?id=100&date=2026-11-01&team=DEN")
   await expect(page.getByRole("link", { name: "The next game in full" })).toHaveAttribute("href", "/game?id=105&date=2026-12-12&team=DEN")
 })
@@ -168,7 +189,7 @@ test("a past season reads as complete", async ({ page }) => {
   await mock(page, () => [g("2025-01-02"), g("2025-04-10", { isHome: false, opponent: NYK })])
   await page.goto("/teams?team=DEN&season=2024-25")
   await expect(h1(page)).toHaveText("Denver’s 2024-25 season is complete.")
-  await expect(strip(page).locator(".fc-todayline")).toHaveCount(0)
+  await expect(page.getByText("82 games played", { exact: false }).or(page.getByText("games played, about even", { exact: false })).first()).toBeVisible()
 })
 
 test("no team asks for one, and an unknown team says so", async ({ page }) => {
@@ -201,7 +222,7 @@ test("a failed load says why and retry recovers; a failed refresh keeps the seas
   await expect(marks(page)).toHaveCount(7)
 })
 
-test("arriving from a 10-day strip grows the season out of it", async ({ page }) => {
+test("arriving from a week strip grows the season out of it", async ({ page }) => {
   await mock(page)
   await page.addInitScript(() => sessionStorage.setItem("fc-zoom", "DEN"))
   await page.goto("/teams?team=DEN&season=2026-27")
@@ -210,14 +231,18 @@ test("arriving from a 10-day strip grows the season out of it", async ({ page })
 })
 
 for (const width of [320, 390]) {
-  test(`fits ${width}px without sideways scroll, each game a 44px target`, async ({ page }) => {
+  test(`fits ${width}px without sideways scroll, the season one target of 44px or more`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await mock(page)
     await page.goto("/teams?team=DEN&season=2026-27")
     await expect(marks(page)).toHaveCount(7)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    const box = (await marks(page).first().boundingBox())!
-    expect(Math.round(box.width)).toBeGreaterThanOrEqual(44)
+    const box = (await strip(page).boundingBox())!
+    expect(Math.round(Math.min(box.width, box.height))).toBeGreaterThanOrEqual(44)
+    for (const name of ["Earlier game", "Later game"]) {
+      const button = (await page.getByRole("button", { name }).boundingBox())!
+      expect(Math.round(Math.min(button.width, button.height))).toBeGreaterThanOrEqual(44)
+    }
   })
 }
 

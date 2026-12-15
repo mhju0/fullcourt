@@ -13,7 +13,7 @@ import type { AnalysisResponse, TeamInfo, TeamScheduleGame } from "@/types"
  * game, and the record by rest. No verdict is made here that Tonight would not make.
  */
 
-/** Set by a 10-day strip's team link, so the season strip grows out of it on arrival. */
+/** Set by a week strip's team link, so the season strip grows out of it on arrival. */
 export const ZOOM_KEY = "fc-zoom"
 
 export interface TeamGame extends TeamScheduleGame {
@@ -65,9 +65,49 @@ export function dayLabel(date: string, weekday = true): string {
     .replace(/ (\d+)$/, "\u00a0$1")
 }
 
-/** The opponent as the calendar prints it: `@` on the road, `*` at a neutral site (D-164). */
-export function opponentCode(game: Pick<TeamScheduleGame, "isHome" | "neutralCity" | "opponent">, season?: string): string {
-  return `${game.neutralCity ? "*" : game.isHome ? "" : "@"}${season ? getTeamBranding(game.opponent.abbreviation, season).abbreviation : game.opponent.abbreviation}`
+/**
+ * Where a game is, from the team's side, in the two words every strip uses: "vs" at home or at a
+ * neutral site, "at" on the road. A neutral site is starred, as in the key.
+ */
+export function opponentParts(game: Pick<TeamScheduleGame, "isHome" | "neutralCity" | "opponent">, season?: string): { where: "vs" | "at"; code: string } {
+  const code = season ? getTeamBranding(game.opponent.abbreviation, season).abbreviation : game.opponent.abbreviation
+  return { where: game.isHome || game.neutralCity ? "vs" : "at", code: `${code}${game.neutralCity ? "*" : ""}` }
+}
+
+export interface SeasonTally { up: number; even: number; down: number }
+
+/**
+ * How often the team has had more rest, about the same, or less than its opponent: games played
+ * and games still to come, counted apart. `unread` is every game without a rest reading.
+ */
+export function seasonTally(games: readonly TeamGame[]): { played: SeasonTally; toCome: SeasonTally; unread: number } {
+  const played = { up: 0, even: 0, down: 0 }
+  const toCome = { up: 0, even: 0, down: 0 }
+  let unread = 0
+  for (const game of games) {
+    if (game.sign === null) { unread++; continue }
+    const into = isPlayed(game) ? played : toCome
+    into[game.sign === 1 ? "up" : game.sign === -1 ? "down" : "even"]++
+  }
+  return { played, toCome, unread }
+}
+
+/** The tally as the season chart's headline and its detail line. */
+export function tallyWords(games: readonly TeamGame[]): { head: string; detail: string } {
+  const { played, toCome, unread } = seasonTally(games)
+  const done = played.up + played.even + played.down
+  const left = toCome.up + toCome.even + toCome.down
+  const games_ = (n: number) => `${n} ${n === 1 ? "game" : "games"}`
+  const soFar = left ? " so far" : ""
+  const head = !done ? "No games played yet."
+    : played.down > played.up ? `Less rest than the opponent in ${games_(played.down)}${soFar}, more rest in ${played.up}.`
+      : played.up > played.down ? `More rest than the opponent in ${games_(played.up)}${soFar}, less rest in ${played.down}.`
+        : `More rest than the opponent in ${games_(played.up)}${soFar}, and less rest in as many.`
+  const parts: string[] = []
+  if (done) parts.push(`${games_(done)} played, about even in ${played.even}.`)
+  if (left) parts.push(`Still to come: more rest in ${toCome.up}, about even in ${toCome.even}, less rest in ${toCome.down}.`)
+  if (unread) parts.push(`${games_(unread)} ${unread === 1 ? "has" : "have"} no rest reading.`)
+  return { head, detail: parts.join(" ") }
 }
 
 type City = (team: Pick<TeamInfo, "abbreviation" | "city" | "name">) => string

@@ -4,7 +4,7 @@ import { decodeStrip, encodeMark } from "@/lib/league-strip"
 import { teamCity } from "@/lib/night-answer"
 import type { CalendarDay } from "@/lib/team-calendar"
 import {
-  finalWords, gameWords, nextGameIndex, opponentCode, recordByRest, restFacts, scheduleRank, teamGames, venueBaselines,
+  finalWords, gameWords, nextGameIndex, opponentParts, recordByRest, restFacts, scheduleRank, seasonTally, tallyWords, teamGames, venueBaselines,
 } from "@/lib/team-season"
 import type { AnalysisResponse, RestAdvantage, TeamScheduleGame } from "@/types"
 
@@ -68,10 +68,28 @@ describe("the next game", () => {
 })
 
 describe("the calendar's words (D-164)", () => {
-  it("prints @ on the road and * at a neutral site", () => {
-    expect(opponentCode(game({ isHome: true }))).toBe("BOS")
-    expect(opponentCode(game({ isHome: false }))).toBe("@BOS")
-    expect(opponentCode(game({ isHome: true, neutralCity: "Paris" }))).toBe("*BOS")
+  it("says vs at home, at on the road, and stars a neutral site", () => {
+    expect(opponentParts(game({ isHome: true }))).toEqual({ where: "vs", code: "BOS" })
+    expect(opponentParts(game({ isHome: false }))).toEqual({ where: "at", code: "BOS" })
+    expect(opponentParts(game({ isHome: true, neutralCity: "Paris" }))).toEqual({ where: "vs", code: "BOS*" })
+  })
+
+  it("tallies more rest, even and less rest for games played and games to come, apart", () => {
+    const list = teamGames([
+      game({ isHome: true, ra: home(4) }),
+      game({ isHome: false, ra: home(6) }),
+      game({ isHome: false, ra: home(2) }),
+      game({ isHome: true, ra: home(0.2) }),
+      game({ isHome: true, ra: null }),
+      game({ status: "scheduled", teamScore: null, opponentScore: null, isHome: true, ra: home(5) }),
+    ])
+    expect(seasonTally(list)).toEqual({ played: { up: 1, even: 1, down: 2 }, toCome: { up: 1, even: 0, down: 0 }, unread: 1 })
+    expect(tallyWords(list)).toEqual({
+      head: "Less rest than the opponent in 2 games so far, more rest in 1.",
+      detail: "4 games played, about even in 1. Still to come: more rest in 1, about even in 0, less rest in 0. 1 game has no rest reading.",
+    })
+    expect(tallyWords(list.slice(0, 1)).head).toBe("More rest than the opponent in 1 game, less rest in 0.")
+    expect(tallyWords([]).head).toBe("No games played yet.")
   })
 
   it("names the neutral site and reads a final as a neutral score, never won or lost", () => {

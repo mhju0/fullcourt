@@ -20,7 +20,6 @@ import type { AnalysisResponse, GameResponse } from "@/types"
 import { gameHref, GameCard, GameRow, longDate, nightHref, shortDate } from "./game-parts"
 import { Explainer, SlateChecked } from "./how-dialog"
 import { NightsNav } from "./nights-nav"
-import { LegendInline } from "./strip"
 import { UpcomingGaps } from "./upcoming-gaps"
 
 /** Same-page navigation (a night's link, Back, a shared URL) reaches the slate through here. */
@@ -36,7 +35,7 @@ function Lede({ finding, h1, sub, extra, busy }: { finding?: ReactNode; h1: Reac
   return (
     <div className="fc-lede" aria-busy={busy || undefined}>
       <p className="fc-kicker">Tonight · Eastern time</p>
-      {finding}
+      {busy ? <div className="fc-finding fc-wait" aria-hidden="true"><strong>&nbsp;</strong>&nbsp;</div> : finding}
       <h1>{h1}</h1>
       {sub ? <p className="fc-sub">{sub}</p> : null}
       {extra}
@@ -149,7 +148,7 @@ export function TonightScreen() {
         <>
           <Lede busy h1={selected && kind !== "today" ? `The games on ${shortDate(selected)}` : "Tonight's games"} sub="Loading the night's games." />
           <div className="fc-slate" aria-hidden="true">
-            <div className="fc-skel fc-skel-card" /><div className="fc-skel fc-skel-card" />
+            <div className="fc-skel fc-skel-card fc-skel-tall" /><div className="fc-skel fc-skel-card fc-skel-tall" />
           </div>
         </>
       )
@@ -258,7 +257,6 @@ export function TonightScreen() {
               <p className="fc-kicker">Selected matchup</p>
               <GameCard game={featured} now={now} analysis={analysis} dayName={dayName} target={featured.id === targetId} />
               <Link className="fc-textlink" href={gameHref(featured)}>Open game details</Link>
-              <LegendInline />
               <button type="button" className="fc-textlink fc-return-row"
                 onClick={() => document.getElementById(`game-${featured.id}`)?.focus()}>
                 Back to selected matchup

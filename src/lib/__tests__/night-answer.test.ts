@@ -109,7 +109,7 @@ describe("words", () => {
 })
 
 describe("strip travel caption", () => {
-  it("identifies the seven-day estimate on a ten-day strip", () => {
+  it("identifies the seven-day estimate in the strip's words", () => {
     const fatigue = { ...game(1, {}).homeFatigue!, travelDistanceMiles: 1234 }
     for (const past of [true, false]) {
       expect(stripFacts(fatigue, past)).toContain("1,234 mi of estimated travel in 7 days")

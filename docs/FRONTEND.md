@@ -8,7 +8,7 @@ In FullCourt 2.0, the Season strip design puts the answer first and the schedule
 | --- | --- |
 | `/` | Tonight gives the number of clear gaps with the rested team at home, explains each matchup, and opens any night from the date picker or a `?date=YYYY-MM-DD` link. |
 | `/game` | The matchup reached by `?id=` and `date=` shows who is more rested and why, the record against home court, each team's week and its recent games. |
-| `/teams` | One team's season (`?team=&season=`), from its next game through the season strip and a closer look at ten days. |
+| `/teams` | One team's season (`?team=&season=`), from its next game through the season strip (one row, one slider) and a closer look at ten days. |
 | `/league` | The schedule ranking, season strips, travel and time zones, crowded days, and the season so far against home court. `?season=` selects a season and `#so-far` opens the results section. |
 | `/history` | Does rest matter? The rest-gap comparisons keep their venue baselines and sample sizes. `#home-court` opens the home win-rate history. |
 | `/studies` | Five questions with one finding and its sample size. Each tile opens its study. |
@@ -35,7 +35,7 @@ The answer is the page's single `h1`, visible on a 390 × 844 viewport. Put a sh
 - [`publication.css`](../src/app/publication.css) applies the approved editorial hierarchy, selected matchup, team detail window, linked league ranking, model comparison and article contents. Keep heading and court geometry stable when the data changes. See D-185 for the palette and team identity policy.
 - [`nights.css`](../src/app/nights.css) styles the answer screens and their shared charts. Reuse `.fc-lede`, `.fc-stbl`, `details.fc-more`, `.fc-caveat` and `.fc-link-row`. Modifiers on one element use a compound selector such as `.fc-night.fc-study`.
 - Use the shared [game parts](../src/components/nights/game-parts.tsx) for `OfBars`, the [strip](../src/components/nights/strip.tsx) for a game's recent days, and [study charts](../src/components/studies/charts.tsx) for `StripKey` and the waffle. Space, marks, text and shape carry meaning together. Teal and orange-red indicate the rested and tired sides of a called gap. Shot value uses its own comparison colors.
-- Time reads from left to right across a ten-day, season, day-of-season or multi-season strip. The strip uses one mark per time unit and an end ring for the current state where relevant. Use tables for exact comparisons and a half court for locations. Give wide semantic tables a named, keyboard-scrollable region so the page stays within the viewport.
+- Time reads from left to right across a week, season, day-of-season or multi-season strip. Home and away read "vs" and "at". The strip uses one mark per time unit and an end ring for the current state where relevant. Use tables for exact comparisons and a half court for locations. Give wide semantic tables a named, keyboard-scrollable region so the page stays within the viewport.
 - Keep targets at least 44 × 44 CSS px. Use visible focus, honor reduced motion, and check 320 px at 200% text. Use `.fc-nb` around season labels and let groups of labels or controls wrap. A chart has a textual reading and must remain intelligible in both themes. Navigation and the answer work with reduced motion and without View Transitions.
 
 ## Data and state

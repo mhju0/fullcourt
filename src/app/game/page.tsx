@@ -5,7 +5,7 @@ import { GameScreen } from "@/components/nights/game-screen";
 
 export const metadata: Metadata = {
   title: "Game",
-  description: "One NBA game: which team is more rested and why, each team's last 10 days, and what history says against home court.",
+  description: "One NBA game: which team is more rested and why, each team's days off and last 7 days, and what history says against home court.",
 };
 
 /** Game (ADR 0017): `/game?id=<id>`, or the first game of the night with no id. */

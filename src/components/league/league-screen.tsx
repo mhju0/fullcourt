@@ -114,20 +114,20 @@ function watchRank(onChange: () => void) {
   return () => window.removeEventListener("hashchange", onChange)
 }
 
+/** A bar's share of its half, after the room its own count takes, so the longest bar is not squeezed. */
+const barWidth = (share: number) => `calc((100% - 3ch) * ${share.toFixed(4)})`
+
 function ScheduleMap({ data, ranking, season, hasReport }: { data: ScheduleDisparityResponse; ranking: LeagueRanking; season: string; hasReport: boolean }) {
   const fragment = useSyncExternalStore(watchRank, () => window.location.hash, () => "")
   const zoom = (abbreviation: string) => () => { try { sessionStorage.setItem(ZOOM_KEY, abbreviation) } catch { /* storage off */ } }
   const games = ranking.unit === "games"
   const { league } = data
-  const extent = Math.max(1, ...ranking.rows.map(row => Math.abs(row.value ?? 0)))
+  const most = Math.max(1, ...ranking.rows.flatMap(row => [row.team.favorableGames ?? 0, row.team.unfavorableGames ?? 0]))
   const unsettled = data.provisional || league.projectedGames > 0 || (data.missingFixtureGames ?? 0) > 0
   return (
     <section className="fc-panel" aria-labelledby="map-h">
       <h2 id="map-h">All {ranking.rows.length} schedules, friendliest first</h2>
-      <p>
-        Each row is one team&apos;s season, game by game. Marks above the line: more rest than the opponent. Below: less.
-        Teal and orange only for the rested team at home with a gap of 3 or more, and its visitor.
-      </p>
+      <p>Each row is one team&apos;s season, one mark per game, with the vertical line at its next game. Net is games with more rest than the opponent minus games with less. Select a team to see its season.</p>
       <nav className="fc-contents" aria-label="League sections">
         {hasReport ? <>
           <a href="#lg">Travel and time zones</a>
@@ -135,19 +135,16 @@ function ScheduleMap({ data, ranking, season, hasReport }: { data: ScheduleDispa
         </> : null}
         <a href="#so-far">Results</a>
       </nav>
-      <p className="fc-balance-note">Net {ranking.unit} above or below zero. Select a team to find its season strip.</p>
-      <div className="fc-balance" aria-label="Schedule ranking" role="group">
-        {ranking.rows.map(({ team, value }) => {
-          const code = getTeamBranding(team.abbreviation, season).abbreviation
-          return <a key={team.teamId} href={`#rank-${code}`} aria-current={fragment === `#rank-${code}` ? "location" : undefined}>
-            <span>{value === null ? "—" : signedNumber(value)}</span>
-            <i aria-hidden="true"><b style={{ height: `${50 * Math.abs(value ?? 0) / extent}%`, bottom: value && value < 0 ? "auto" : "50%", top: value && value < 0 ? "50%" : "auto" }} /></i>
-            <span>{code}</span>
-            <span className="fc-vh">, {fullName(team.abbreviation, season)}, {value === null ? "not measured" : "net " + ranking.unit}</span>
-          </a>
-        })}
-      </div>
-      <div className="fc-terrain-head" aria-hidden="true"><span /><span>Team</span><span>Opening night to the last game</span><span>Net</span></div>
+      <ul className="fc-key fc-lkey">
+        <li><i className="fc-kb fc-up" aria-hidden="true" />Above the line: more rest than the opponent</li>
+        <li><i className="fc-kb fc-down" aria-hidden="true" />Below: less rest</li>
+        <li><i className="fc-kb fc-eq" aria-hidden="true" />About even</li>
+        <li><i className="fc-kb fc-todo" aria-hidden="true" />Outlined: not played yet</li>
+        <li><i className="fc-kb fc-tall" aria-hidden="true" />Taller: a bigger gap</li>
+        <li><i className="fc-kb fc-called" aria-hidden="true" />Colour: a rested home team with a gap of 3+, and its visitor</li>
+      </ul>
+      <p className="fc-lphone">On a screen this narrow a season of marks is too small to read, so each row shows two bars: games with less rest (outlined) and games with more (filled). Select a team for its season, game by game.</p>
+      <div className="fc-terrain-head" aria-hidden="true"><span /><span>Team</span><span className="fc-th-strip"><span>Opening night</span><span>Last game</span></span><span className="fc-th-bars"><span>Less rest</span><span>More rest</span></span><span>Net</span></div>
       <ol className="fc-terrain">
         {ranking.rows.map((r) => {
           const t = r.team
@@ -163,6 +160,12 @@ function ScheduleMap({ data, ranking, season, hasReport }: { data: ScheduleDispa
                   {r.value === null ? "Not measured yet." : games ? `${r.rank === 1 ? "Friendliest" : ordinal(r.rank!)}: ${t.favorableGames} ${unit}` : `${ordinal(r.rank!)}: ${unit}`}
                 </span>
                 {t.strip ? <OverviewSvg marks={decodeStrip(t.strip)} next={t.stripNext} /> : <svg viewBox="0 0 328 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line className="t-mid" x1="0" y1="16" x2="328" y2="16" /></svg>}
+                {games && t.favorableGames !== null && t.unfavorableGames !== null ? (
+                  <span className="fc-tbars" aria-hidden="true">
+                    <span>{t.unfavorableGames}<i style={{ width: barWidth(t.unfavorableGames / most) }} /></span>
+                    <span><i style={{ width: barWidth(t.favorableGames / most) }} />{t.favorableGames}</span>
+                  </span>
+                ) : <span className="fc-tbars" aria-hidden="true" />}
                 <span className="fc-netv">{r.value === null ? <MissingValue><span className="fc-vh">Not measured</span></MissingValue> : signedNumber(r.value)}</span>
                 <span className="fc-vh">. View season for {city(t.abbreviation, season)}.</span>
               </Link>
@@ -657,7 +660,14 @@ export function LeagueScreen() {
 
   let top: ReactNode
   if (waiting) {
-    top = <div className="fc-lede" aria-busy="true"><h1>Loading the league</h1><p className="fc-sub">Checking which seasons are published.</p></div>
+    top = (
+      <div className="fc-lede" aria-busy="true">
+        <p className="fc-kicker">League</p>
+        <div className="fc-finding fc-wait" aria-hidden="true"><strong>&nbsp;</strong>&nbsp;</div>
+        <h1>Loading the league</h1>
+        <p className="fc-sub">Checking which seasons are published.</p>
+      </div>
+    )
   } else if (!rankable) {
     top = (
       <div className="fc-lede">
@@ -678,8 +688,12 @@ export function LeagueScreen() {
   } else if (!ranking || !disparity.data) {
     top = (
       <>
-        <div className="fc-lede" aria-busy="true"><h1>Loading the {season} schedules</h1><p className="fc-sub">Every team&apos;s season, friendliest first.</p></div>
-        <div className="fc-skel fc-skel-strip" aria-hidden="true" />
+        <div className="fc-lede" aria-busy="true">
+          <p className="fc-kicker">League · {season}</p>
+          <div className="fc-finding fc-wait" aria-hidden="true"><strong>&nbsp;</strong>&nbsp;</div>
+          <h1>Loading the {season} schedules</h1>
+          <p className="fc-sub">Every team&apos;s season, friendliest first.</p>
+        </div>
       </>
     )
   } else {
@@ -695,9 +709,11 @@ export function LeagueScreen() {
           <span>{season} season{still ? ", still being played" : report?.seasonComplete ? ", complete" : ""}</span>
           <HowThisWorks />
         </div>
-      ) : null}
+      ) : <div className="fc-metarow" aria-hidden="true">&nbsp;</div>}
       {notes}
       {picker}
+      {/* The placeholder sits where the schedules will, so the season picker above it stays put. */}
+      {waiting || (rankable && !(disparity.error && !disparity.data) && (!ranking || !disparity.data)) ? <div className="fc-skel fc-skel-strip fc-skel-tall" aria-hidden="true" /> : null}
       {!waiting && rankable && ranking && disparity.data ? <ScheduleMap data={disparity.data} ranking={ranking} season={season} hasReport={Boolean(report)} /> : null}
       {!waiting && !rankable ? <NotRankable season={season} /> : null}
       {!waiting && report ? <Workload report={report} season={season} base={base} /> : null}

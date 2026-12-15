@@ -37,7 +37,7 @@ export function HowThisWorks() {
         onClose={() => opener.current?.focus()}
       >
         <h2 id="how-h" tabIndex={-1}>How this works</h2>
-        <p>Each strip is one team&apos;s last 10 days up to the game, which sits at the right edge. The fuller the strip, the heavier the week.</p>
+        <p>Each strip starts with the days off before the game, then shows that team&apos;s last 7 days, with the game at the right edge. The more dots, the heavier the week.</p>
         <LegendFull />
         <p>
           We add those up for each team and compare. The team with the lighter week is the more rested one. An upward
