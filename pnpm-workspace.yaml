@@ -37,8 +37,9 @@ overrides:
   sharp@<0.35.5: 0.35.5
   # 2026-11-05 Dependabot sweep. vite is a peer of vitest, so `pnpm update` leaves the
   # resolved 8.0.3 in place; the 8.0.x-8.1.5 advisories are patched in the 8.1.6 backport.
-  # Test-only (vitest), never shipped.
-  vite@>=8.0.0 <8.1.6: 8.1.6
+  # GHSA-p4f5-76q4-ffq7 (2026-12-16, code execution through a network-exposed dev server,
+  # <8.1.7) raised it to 8.1.7. Reached through vitest and @sentry/nextjs → @sentry/cloudflare.
+  vite@>=8.0.0 <8.1.7: 8.1.7
   # GHSA-67mh-4wv8-2f99 (dev-server CORS, <=0.24.2) reaches drizzle-kit through the deprecated
   # @esbuild-kit/core-utils, which pins ~0.18.20; the 0.27.3-0.28.0 advisory reaches vite.
   # Both are dev tooling. Re-check if drizzle-kit drops @esbuild-kit.
