@@ -1,5 +1,14 @@
 # Release history
 
+## 2.3.0 — 2026-12-17
+
+- Week strips show the last seven days with days off first and name each game's opponent. A Teams season sits on one row with a tally, and Teams and League keep the key in view. History charts use scales cut to their figures.
+- Tonight, Game, Teams, League and History move less while they load. Teams keeps the current team on screen until the newly picked team or season arrives, and text no longer reflows when the site font loads late.
+- Officiating reports load a smaller page script. Each night's slate takes four database statements instead of seven, and the completed-games stamp is reused for 60 seconds.
+- The slate address refuses year 0000. Requests for unpublished publication hashes are limited.
+- Production logs when the database connection does not verify TLS. A connection string that check cannot parse no longer stops database reads.
+- Development moves to TypeScript 7 beside the 6.0 API, ESLint 10 and Node 26 types. Includes Sentry 11.27, Playwright 1.66 and the vite 8.1.7 security fix. Removed eight unused modules and a game search no page used.
+
 ## 2.2.2 — 2026-12-14
 
 - Link the NBA rest guide from the repository README.
