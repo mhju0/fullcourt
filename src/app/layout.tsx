@@ -19,6 +19,9 @@ const geist = localFont({
   style: "normal",
   variable: "--font-geist",
   display: "swap",
+  // The fallback face is declared in shell.css with a width measured on this site's text.
+  adjustFontFallback: false,
+  fallback: ["Geist Fallback"],
 });
 
 // Reserve Geist Mono for formulas and compact identifiers.
