@@ -2,6 +2,11 @@ version: 2
 # Monthly and grouped, so routine bumps arrive as at most two PRs a month (one for actions,
 # one for npm). Security fixes do not wait for this schedule: Dependabot security updates
 # open their own PRs as soon as an advisory lands, and CI's `pnpm audit --prod` fails on one.
+#
+# Python has no scheduled entry on purpose. The dependency graph already tracks all three
+# requirements files, so an advisory still opens a PR. Routine bumps would not be tested:
+# CI installs only `ml/requirements.txt`, which pins the modeling environment the published
+# fits were produced with, and the root file is a local pipeline environment CI never installs.
 updates:
   - package-ecosystem: github-actions
     directory: /

@@ -9,7 +9,6 @@ import {
   getCompletedGamesWithFatigueCoverage,
   getIncompleteRegularSeasonSeasons,
   getIncompleteRegularSeasonSeasonsStamp,
-  searchRegularSeasonGames,
 } from "@/lib/db/queries";
 import type { HistoricalGameEvidenceRow } from "@/lib/rest-advantage-evidence";
 
@@ -19,7 +18,6 @@ vi.mock("@/lib/db/queries", () => ({
   getCompletedGamesWithFatigueCoverage: vi.fn(),
   getIncompleteRegularSeasonSeasons: vi.fn(),
   getIncompleteRegularSeasonSeasonsStamp: vi.fn(),
-  searchRegularSeasonGames: vi.fn(),
 }));
 
 const mockStamp = vi.mocked(getCompletedGamesStamp);
@@ -27,7 +25,6 @@ const mockRows = vi.mocked(getCompletedGamesWithFatigue);
 const mockCoverage = vi.mocked(getCompletedGamesWithFatigueCoverage);
 const mockIncomplete = vi.mocked(getIncompleteRegularSeasonSeasons);
 const mockIncompleteStamp = vi.mocked(getIncompleteRegularSeasonSeasonsStamp);
-const mockSearch = vi.mocked(searchRegularSeasonGames);
 
 const ROWS: HistoricalGameEvidenceRow[] = [
   {
@@ -133,113 +130,6 @@ describe("getHistoricalBacktest", () => {
     await getHistoricalBacktest(0);
     expect(mockRows).toHaveBeenCalledTimes(1);
     expect(mockStamp).toHaveBeenCalledOnce();
-  });
-});
-
-/**
- * The explorer splits one request into the half that narrows rows in SQL and the half
- * that shapes the page. Both halves used to be decided at the route: it translated a
- * `minRA` of 0 into "no floor" before calling, which put a rule about what
- * rest-advantage values mean into a file whose job is parsing a query string.
- */
-describe("searchHistoricalGameEvidence", () => {
-  beforeEach(() => {
-    mockSearch.mockReset();
-    mockSearch.mockResolvedValue([]);
-  });
-
-  const REQUEST = { result: "all", page: 1, limit: 20 } as const;
-
-  it("reads a threshold of 0 as no floor, not as a threshold of zero", async () => {
-    // `minRAParam` defaults to 0, and the query already discards neutral games below the
-    // neutral cutoff — so `>= 0` and no floor return the same rows either way.
-    const { searchHistoricalGameEvidence } = await loadModule();
-
-    await searchHistoricalGameEvidence({ ...REQUEST, minRA: 0 });
-
-    expect(mockSearch).toHaveBeenCalledWith({
-      minRA: undefined,
-      team: undefined,
-      season: undefined,
-    });
-  });
-
-  it("passes a real threshold through", async () => {
-    const { searchHistoricalGameEvidence } = await loadModule();
-
-    await searchHistoricalGameEvidence({
-      ...REQUEST,
-      minRA: 5,
-      team: "SEA",
-      season: "1995-96",
-    });
-
-    expect(mockSearch).toHaveBeenCalledWith({
-      minRA: 5,
-      team: "SEA",
-      season: "1995-96",
-    });
-  });
-
-  it("keeps the paging half out of the query", async () => {
-    const { searchHistoricalGameEvidence } = await loadModule();
-
-    await searchHistoricalGameEvidence({
-      result: "correct",
-      page: 3,
-      limit: 50,
-      minRA: 2,
-    });
-
-    expect(mockSearch).toHaveBeenCalledWith({
-      minRA: 2,
-      team: undefined,
-      season: undefined,
-    });
-  });
-
-  it("narrows the query to just under a gap range's floor, leaving the exact bounds to the rows", async () => {
-    // The SQL compares unrounded scores, and 2.996 rounds to 3.00 (D-87), so it must arrive.
-    const { searchHistoricalGameEvidence } = await loadModule();
-
-    await searchHistoricalGameEvidence({ ...REQUEST, gap: "medium", side: "home" });
-
-    expect(mockSearch).toHaveBeenCalledWith({ minRA: 2.99, team: undefined, season: undefined });
-  });
-
-  it("reads the rows once across pages, results and sides of the same filters", async () => {
-    // Paging is in memory, so each page used to cost the whole population (review, 2026-10-21).
-    mockStamp.mockResolvedValue("1230@2025-04-13");
-    const { searchHistoricalGameEvidence } = await loadModule();
-
-    for (let page = 1; page <= 5; page++) {
-      await searchHistoricalGameEvidence({ ...REQUEST, page });
-      await searchHistoricalGameEvidence({ ...REQUEST, page, result: "correct", side: "home" });
-    }
-
-    expect(mockSearch).toHaveBeenCalledTimes(1);
-  });
-
-  it("re-reads the rows when a game goes final", async () => {
-    mockStamp.mockResolvedValueOnce("1230@2025-04-13").mockResolvedValueOnce("1231@2025-04-14");
-    const { searchHistoricalGameEvidence } = await loadModule();
-
-    await searchHistoricalGameEvidence(REQUEST);
-    await searchHistoricalGameEvidence(REQUEST);
-
-    expect(mockSearch).toHaveBeenCalledTimes(2);
-  });
-
-  it("carries the paging half into the response", async () => {
-    const { searchHistoricalGameEvidence } = await loadModule();
-
-    const response = await searchHistoricalGameEvidence({
-      result: "correct",
-      page: 3,
-      limit: 50,
-    });
-
-    expect(response).toMatchObject({ page: 3, limit: 50 });
   });
 });
 

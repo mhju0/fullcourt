@@ -18,6 +18,51 @@ export function dbPoolConfig(url: string, env: Record<string, string | undefined
   };
 }
 
+/**
+ * Why a production connection would not verify the database server's certificate, or null.
+ *
+ * `pg` verifies when given a CA (`DATABASE_SSL_CA`, above) or when the URL asks for it. A URL
+ * with neither connects without TLS, or with TLS that accepts any certificate, and nothing
+ * says so. The URL rules are pg-connection-string 2.14's; the reason never quotes the URL.
+ */
+export function unverifiedTlsReason(url: string, env: Record<string, string | undefined> = process.env): string | null {
+  if (env.VERCEL_ENV !== "production" || env.DATABASE_SSL_CA) return null;
+  const params = new URL(url).searchParams;
+  const mode = params.get("sslmode");
+  const hasRootCert = params.has("sslrootcert");
+  if (mode !== null) {
+    if (mode === "disable") return "sslmode=disable turns TLS off";
+    if (params.get("uselibpqcompat") === "true") {
+      return mode === "prefer" || (mode === "require" && !hasRootCert)
+        ? `sslmode=${mode} with uselibpqcompat accepts any certificate` : null;
+    }
+    return mode === "no-verify" ? "sslmode=no-verify accepts any certificate" : null;
+  }
+  if (hasRootCert || params.has("sslcert") || params.has("sslkey")) return null;
+  const ssl = params.get("ssl");
+  if (ssl === "true" || ssl === "1") return null;
+  if (ssl === "no-verify") return "ssl=no-verify accepts any certificate";
+  if (ssl === null && params.get("sslnegotiation") === "direct") return null;
+  if (ssl === null && ["prefer", "require", "verify-ca", "verify-full"].includes(env.PGSSLMODE ?? "")) return null;
+  return "the connection string does not ask for TLS";
+}
+
+/**
+ * Says so once, where the pool is made. It changes nothing about the connection, so a string
+ * `new URL` rejects must not throw here: the driver accepts some of them. The caught error is
+ * dropped because it carries the connection string.
+ */
+export function reportUnverifiedTls(url: string, env: Record<string, string | undefined> = process.env): void {
+  let reason: string | null;
+  try {
+    reason = unverifiedTlsReason(url, env);
+  } catch {
+    console.error("Database TLS could not be checked in production: the connection string is not a valid URL.");
+    return;
+  }
+  if (reason) console.error(`Database TLS is not verified in production: ${reason}. Set DATABASE_SSL_CA.`);
+}
+
 export function createDbPool(config: PoolConfig): Pool {
   const pool = new Pool(config);
   // pg removes failed idle clients itself; an unhandled error would crash the worker.

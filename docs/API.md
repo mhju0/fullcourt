@@ -16,10 +16,8 @@ are authoritative for individual fields, optional values, and units.
 | `/api/game/[id]` | Positive integer database ID | Game and contextual detail; 404 if absent | No explicit edge-cache policy |
 | `/api/analysis` | Optional nonnegative `seasonMinRA` (no published page sends it since D-102) | Historical backtest, per-season home counts, venue baselines, evidence dates and completion state. `gapRanges` splits the called games into small 0.5–3, medium 3–5 and large 5+, each game in one range; `eras` groups complete seasons in fives, each with its own home win rate and the same three ranges (D-102). `thresholds` retains cumulative 3+ and 5+ rates. `seasonMinRA` narrows the rested-home annual rows only; top-level baselines and threshold buckets keep their full historical population. The homepage separately pools all completed eligible seasons (D-127) and shows current-season observations separately. The Games guide links to Model Results for historical comparisons | `inSeason` (the population includes current finals) |
 | `/api/home-court` | None | Annual home-court study evidence. Each `seasonWinRates` row retains the ordinary home/rested-home fields and adds `largeRestGap: { games, restedTeamWins, winPct }` for the rested home team at 5+. Both groups derive from one eligible-game snapshot and completion set. Zero large-gap games means zero counts and `winPct: null`, not 0%. Large-gap percentages use raw wins/counts; the optional chart view retains the actual counts and a general sample-size note (D-114 amendment) | `inSeason`, with stamped origin cache |
-| `/api/games/search` | Optional `season`, 2–3 letter uppercase `team`, nonnegative `minRA`, `gap` (`small`, `medium`, `large`), `side` (`home`, `away`, `either`), `result` (`all`, `correct`, `incorrect`), `page`, `limit` | Paginated historical game evidence. Without `side` both venues are returned, rested visitors included, although the model does not call those games; any `side` drops neutral-site games, and `home` is exactly the called games. `gap` keeps one disjoint range on the rounded gap (D-102). `correct` / `incorrect` mean the rested team won / lost, not that a call was right; page defaults to 1, limit to 20 and caps at 100 | `inSeason` |
 | `/api/season-report` | Optional browsable `season` | Completed results, team records, notable games, and schedule/workload data with source-basis labels | `inSeason` |
 | `/api/season-report-publication` | No parameters | Ordered seasons with a published valid final and both fatigue sides; result-page discovery only | `inSeason` |
-| `/api/season-readiness` | Required browsable `season` | `{ season, ready, expectedAfterDate }`; operational current-season availability, independent of fatigue evidence and publication coverage | `inSeason` |
 | `/api/schedule-disparity` | Optional rankable `season` | Relative team schedule measures and pricing; separate fixture coverage and unsettled-result status | Current/upcoming: `inSeason`; historical: `historical` |
 | `/api/playoffs` | Optional `season` | Bracket, series, stored prediction records, and latest published season. No page reads it since D-175; kept read-only by owner decision (D-183) | `inSeason` |
 | `/api/officiating/[season]` | Path `season` with published L2M reports; optional pinned `publication` hash | That season's reviewed games from the validated daily publication, with bundled fallback. `/officiating` carries every season's totals and fetches only the selected season's list. 400 for a season with no reports; 404 for a missing pinned publication | `inSeason` |
@@ -118,9 +116,8 @@ stored-final reconciliation rules. See [Data pipeline](DATA_PIPELINE.md) and
 
 ### Quiet season availability
 
-`/api/season-readiness` remains a compatibility/diagnostic endpoint; it no longer controls
-result-tab publication. Each page follows its own observation and artifact availability.
-See [publication policy](EARLY_SEASON_PUBLICATION.md). `/api/player-rest` overlays verified
+Each page follows its own observation and artifact availability; no shared readiness endpoint
+controls result-tab publication. See [publication policy](EARLY_SEASON_PUBLICATION.md). `/api/player-rest` overlays verified
 current ESPN observations on historical NBA rows without merging identities by name.
 Officiating game lists pin their content-addressed publication hash; `/api/officiating/report`
 serves the matching detail. Source check failures preserve fallback data with its actual dates.

@@ -115,6 +115,16 @@ describe("GET /api/games/[date]", () => {
     expect(mockGetGamesByDate).not.toHaveBeenCalled();
   });
 
+  // Postgres has no year 0000 and failed the read as a 500 (audit 2026-12-15, S1).
+  it("refuses year 0000 before it reaches the database", async () => {
+    for (const bad of ["0000-01-01", "0000-12-31"]) {
+      const res = await GET(req(), { params: Promise.resolve({ date: bad }) });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ data: null, error: "Date does not exist" });
+    }
+    expect(mockGetGamesByDate).not.toHaveBeenCalled();
+  });
+
   it("returns 200 with an empty array when no games exist for that date", async () => {
     mockGetGamesByDate.mockResolvedValueOnce([]);
 
