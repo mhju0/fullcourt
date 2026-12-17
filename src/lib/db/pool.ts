@@ -47,9 +47,19 @@ export function unverifiedTlsReason(url: string, env: Record<string, string | un
   return "the connection string does not ask for TLS";
 }
 
-/** Says so once, where the pool is made. It changes nothing about the connection. */
+/**
+ * Says so once, where the pool is made. It changes nothing about the connection, so a string
+ * `new URL` rejects must not throw here: the driver accepts some of them. The caught error is
+ * dropped because it carries the connection string.
+ */
 export function reportUnverifiedTls(url: string, env: Record<string, string | undefined> = process.env): void {
-  const reason = unverifiedTlsReason(url, env);
+  let reason: string | null;
+  try {
+    reason = unverifiedTlsReason(url, env);
+  } catch {
+    console.error("Database TLS could not be checked in production: the connection string is not a valid URL.");
+    return;
+  }
   if (reason) console.error(`Database TLS is not verified in production: ${reason}. Set DATABASE_SSL_CA.`);
 }
 

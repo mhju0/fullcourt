@@ -67,6 +67,21 @@ describe("database connection lifecycle", () => {
       reportUnverifiedTls(remote, { ...production, DATABASE_SSL_CA: "public-ca-pem" });
       expect(error).not.toHaveBeenCalled();
     });
+
+    // The driver accepts all three; `new URL` throws, and its error carries the string.
+    it.each([
+      ["an empty host", "postgresql://app:secret-value@/postgres"],
+      ["no scheme", "secret-value@localhost/postgres"],
+      ["a socket path", "/var/run/secret-value postgres"],
+    ])("never stops the pool over a connection string with %s", (_shape, url) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(() => reportUnverifiedTls(url, production)).not.toThrow();
+      expect(error).toHaveBeenCalledExactlyOnceWith(
+        "Database TLS could not be checked in production: the connection string is not a valid URL.");
+      error.mockClear();
+      reportUnverifiedTls(url, { VERCEL_ENV: "preview" });
+      expect(error).not.toHaveBeenCalled();
+    });
   });
 
   it("handles idle connection failures without an uncaught pool error", async () => {
