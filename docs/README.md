@@ -18,6 +18,7 @@ Start with the topic you need; do not use old release notes as setup instruction
 | How do I add a page? | [Surface contract](ADDING_A_SURFACE.md) |
 | What can each endpoint return? | [API](API.md) and `src/types/` |
 | How is data stored? | [Database](DATABASE.md) |
+| What is exposed, and what protects it? | [Threat model](THREAT_MODEL.md) |
 | How do I refresh or reproduce data? | [Data pipeline](DATA_PIPELINE.md), [script inventory](../scripts/README.md), [analysis inventory](../ml/README.md) |
 | How are NBA L2M reports published? | [Officiating operations](OFFICIATING.md) |
 | How do I test and release? | [Testing and CI/CD](TESTING_AND_CICD.md) |
