@@ -58,7 +58,7 @@ describe("server Sentry console capture", () => {
   });
 
   it("still captures console.error", () => {
-    const names = (serverOptions().integrations as { name: string }[]).map((i) => i.name);
-    expect(names).toContain("CaptureConsole");
+    const integrations = serverOptions().integrations as (defaults: never[]) => { name: string }[];
+    expect(integrations([]).map(({ name }) => name)).toContain("CaptureConsole");
   });
 });

@@ -875,8 +875,10 @@ request answers within 2 seconds.
 ### D-76 · Errors are reported to Sentry — ACTIVE
 
 Set up with the owner on 2026-10-06. `@sentry/nextjs` reports errors only: no tracing, no session
-replay, `sendDefaultPii` off. Settings live in `src/lib/sentry-options.ts`. The SDK is on only in a
-production build with `NEXT_PUBLIC_SENTRY_DSN` set, so CI and an unconfigured clone send nothing.
+replay, `sendDefaultPii` off. **2026-12-26 amendment:** Sentry 11 has no `sendDefaultPii`, so that
+setting did nothing; D-199 replaces it. Settings live in `src/lib/sentry-options.ts`. The SDK is on
+only in a production build with `NEXT_PUBLIC_SENTRY_DSN` set, so CI and an unconfigured clone send
+nothing.
 
 - Browser errors: `src/instrumentation-client.ts`, plus `error.tsx`.
 - Server errors: `src/instrumentation.ts`. API routes catch their own failures and log them with
@@ -2880,3 +2882,12 @@ An unattended audit of security, performance and architecture, fixed on one bran
 - **Python gets no scheduled Dependabot updates.** The audit first proposed them and then turned them down. CI installs only `ml/requirements.txt`, the pinned modeling environment, so a routine bump elsewhere would merge untested. Advisories already open PRs: the dependency graph tracks the three files.
 - **The Cup schedule read is unchanged.** `getCupSchedulePending` reads every 2026-27 game on each slate, game, team and schedule read from 2026-12-05. Caching it would weaken the rule that an estimate with incomplete inputs is withheld, and trimming columns saves little. It needs `pg_stat_statements` from production before anything is changed. Its season is now bound from the targets, not written into the SQL.
 - **Open, for the owner: D-98 and the Game screen.** ADR 0017 says D-98 (one decimal, cut) still holds, but "The numbers behind it" on Game prints two decimals, as the approved prototype did and as `e2e/game.spec.ts` pins. `cutToTenths()` is imported by no page. Either the Game line moves to one decimal or ADR 0017 and D-98 say that this line shows two. Nothing was changed.
+
+## D-199 — Error reports match the privacy page (2026-12-26)
+
+The privacy page says that a Sentry report has the error, the page address and the browser type, with no cookies and no recorded IP address. D-76 relied on `sendDefaultPii: false` for that. Sentry 11 dropped the option without an error, so from October until 2.3.2 the reports said more. A recording of a production build against a stand-in Sentry showed it. Server reports had the IP address, the cookies and the request headers, including the city and coordinates that Vercel adds. Only values whose names look like a credential arrived as `[Filtered]`. Browser reports had the previous page, the language, the time zone and recent clicks. Every visit was counted, even when nothing failed. The owner chose to change the reports, not the notice.
+
+- **The settings name what may be sent.** `src/lib/sentry-options.ts` covers every kind of data the SDK can collect and allows the page address and the `User-Agent` header. The names of other headers still arrive, each with `[Filtered]` as its value. A caller that sends Sentry's own `baggage` header still gets those values into a report; the site sends none.
+- **An SDK update gets checked.** The type check fails if an option used here disappears or `dataCollection` gets a new key. `sentry-report-server.test.ts` and `sentry-report-browser.test.ts` start the real SDK with the site's own settings. They fail if another part of it starts to run, or if a report holds one of the private values they plant. Any other new option, or a change on Sentry's servers, would pass, so read the release notes before an update.
+- **No location.** Sentry's server looks up a city from the connection even when it is told not to keep the address. It skips that when a report already has a location, so each report carries an empty one.
+- **Given up:** the clicks and requests that led to an error, and Sentry's counts of visits, requests and crash-free sessions.

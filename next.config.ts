@@ -36,7 +36,9 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: false,
   },
   // Sentry here is errors only (tracesSampleRate 0), so its tracing and debug code is dead
-  // weight in the client bundle. Booleans, not strings: Turbopack inlines strings as literals.
+  // weight in the client bundle. On the server the first one also keeps a promise of the privacy
+  // page: the sample rate alone does not stop a request whose `sentry-trace` header asks for
+  // tracing. Booleans, not strings: Turbopack inlines strings as literals.
   compiler: {
     define: { __SENTRY_TRACING__: false, __SENTRY_DEBUG__: false },
   },
