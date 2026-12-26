@@ -47,6 +47,7 @@ beforeAll(async () => {
   vi.stubEnv("NEXT_RUNTIME", "nodejs");
   // The SDK counts requests only when it knows the release, as it does on Vercel.
   vi.stubEnv("SENTRY_RELEASE", "test");
+  vi.stubGlobal("__SENTRY_TRACING__", false); // As next.config.ts sets it in every build.
   vi.spyOn(console, "error").mockImplementation(() => {});
 
   sentry = await import("@sentry/nextjs");
@@ -71,6 +72,7 @@ beforeEach(() => {
 afterAll(async () => {
   await sentry.close(1000);
   servers.forEach((server) => server.close());
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
 
@@ -104,6 +106,14 @@ it("reports a failed API route with its address and browser, and nothing else ab
   // Sentry's server looks up a city unless the report already has a location; an empty one counts.
   expect(event.user).toEqual({ geo: {} });
   expectNothingPrivate();
+  // Every part of the SDK that runs. After an update, read what a new one sends before adding it.
+  expect(new Set(event.sdk.integrations)).toEqual(new Set([
+    "EventFilters", "FunctionToString", "LinkedErrors", "Dedupe", "RequestData", "NodeSystemError",
+    "ConversationId", "Console", "NodeFetch", "OnUncaughtException", "OnUnhandledRejection",
+    "ContextLines", "LocalVariablesAsync", "AwsLambdaWeb", "Context", "ChildProcess", "WorkerThreads",
+    "Modules", "Express", "Fastify", "Hapi", "Hono", "Koa", "Nitro", "McpServer", "ORPC", "Http",
+    "NextjsUseCache", "CaptureConsole",
+  ]));
 });
 
 it("reports a page that fails to render the same way", async () => {

@@ -7,7 +7,8 @@ import type * as Sentry from "@sentry/nextjs";
  * With no DSN in the environment (CI, an unconfigured clone) the SDK stays off.
  *
  * The two `satisfies` checks fail the build when an SDK update drops an option used here or adds a
- * new kind of data. Sentry 11 dropped `sendDefaultPii`, and the setting then did nothing.
+ * key to `dataCollection`. Sentry 11 dropped `sendDefaultPii`, and the setting then did nothing.
+ * The sentry-report tests fail when another part of the SDK starts to run.
  */
 export const SENTRY_OPTIONS = {
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,

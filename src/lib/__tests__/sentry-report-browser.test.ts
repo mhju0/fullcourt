@@ -14,6 +14,7 @@ vi.mock("@sentry/nextjs", () => {
 const PAGE = "https://fullcourt.fyi/teams?team=BOS";
 const PREVIOUS_PAGE = "https://example.com/previous-page";
 const BROWSER = "TestBrowser/1.0";
+const LANGUAGE = "xx-TEST";
 
 const sent: string[] = [];
 let sentry: typeof import("@sentry/nextjs");
@@ -31,13 +32,14 @@ beforeAll(async () => {
     visibilityState: "visible",
   });
   vi.stubGlobal("location", new URL(PAGE));
-  vi.stubGlobal("navigator", { userAgent: BROWSER, language: "xx-TEST" });
+  vi.stubGlobal("navigator", { userAgent: BROWSER, language: LANGUAGE });
   vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
     sent.push(init.body);
     return new Response("{}");
   });
   // The SDK counts visits only when it knows the release, as it does on Vercel.
   vi.stubGlobal("SENTRY_RELEASE", { id: "test" });
+  vi.stubGlobal("__SENTRY_TRACING__", false); // As next.config.ts sets it in every build.
   vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://public@sentry.invalid/1");
   vi.stubEnv("NODE_ENV", "production");
 
@@ -69,10 +71,16 @@ it("reports a failure with the page address and browser, and nothing else about 
   expect(event.request.url).toBe(PAGE);
   expect(event.request.headers["User-Agent"]).toBe(BROWSER);
   expect(sent[0]).not.toContain(PREVIOUS_PAGE);
+  expect(sent[0]).not.toContain(LANGUAGE);
   expect(event.breadcrumbs).toBeUndefined();
   // Language and time zone.
   expect(event.contexts.culture).toBeUndefined();
   expect(event.sdk.settings.infer_ip).toBe("never");
   // Sentry's server looks up a city unless the report already has a location; an empty one counts.
   expect(event.user).toEqual({ geo: {} });
+  // Every part of the SDK that runs. After an update, read what a new one sends before adding it.
+  expect(new Set(event.sdk.integrations)).toEqual(new Set([
+    "EventFilters", "FunctionToString", "ConversationId", "BrowserApiErrors", "Breadcrumbs", "Console",
+    "GlobalHandlers", "LinkedErrors", "Dedupe", "HttpContext", "NextjsClientStackFrameNormalization",
+  ]));
 });
