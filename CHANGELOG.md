@@ -1,5 +1,10 @@
 # Release history
 
+## 2.3.2 — 2026-12-26
+
+- Error reports to Sentry now carry only what the privacy page says: the error, the page address and the browser type. Since October they had also carried details such as the visitor's IP address, city, language and time zone, because the installed Sentry version ignored the setting meant to keep them out.
+- Sentry no longer counts visits. Nothing is sent to it unless something fails. No change to pages, game data or analysis.
+
 ## 2.3.1 — 2026-12-26
 
 - Added a threat model, and a check that coding agents follow on the built site before they commit a visible change. No change to pages, game data or analysis.
