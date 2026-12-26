@@ -20,10 +20,12 @@ UI checks in the cloud: headless Playwright against a dev server inside the VM, 
 `scripts/check.sh` (full) and `scripts/check.sh --fast` (lint, typecheck, unit tests; no build, browser, network); ends with `GATE: PASS`. Paste the last lines.
 Browser/e2e checks: headless Playwright via `~/.agents/bin/heavy browser -- <cmd>`.
 Budget: while working run typecheck, ESLint on changed files, covering Vitest files; full `pnpm test:run` once before commit. Run only the e2e specs covering the change, one reused `pnpm build && pnpm start` server; stop it afterward. Full e2e, `audit:alignment`, site-wide sweeps only on request or pre-release. Search inside the repo only.
+Before you commit a change to what the site does or shows, follow `.claude/skills/verify/SKILL.md`: use the built site with fixture data and try to break it.
 
 ## Gotchas
 - Keep everything inside this folder; never create folders in the parent Projects dir. Never `git clean -x`/`-X` (deletes ignored archive).
 - Merging to `main` deploys to Vercel production; verify the PR preview first.
+- Read `docs/THREAT_MODEL.md` before you change an API route, a pipeline, a workflow, a credential or stored data.
 - DB: `src/lib/db/schema.ts` is deliberately incomplete (raw SQL for shot_grid, shot_value_surface). Never run drizzle-kit push/generate; hand the owner SQL for the Supabase editor, never apply it.
 - `src/lib/fatigue.ts` coefficients are ratified: change only on explicit owner decision; read ADR 0006 before any refit; use the 3-step harness (export, prepare, fit), never a DB recompute.
 - Dates: America/New_York via formatEasternDateKey(); published games via publishableGames(); never hand-write those predicates.

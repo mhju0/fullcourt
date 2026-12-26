@@ -1,5 +1,9 @@
 # Release history
 
+## 2.3.1 — 2026-12-26
+
+- Added a threat model, and a check that coding agents follow on the built site before they commit a visible change. No change to pages, game data or analysis.
+
 ## 2.3.0 — 2026-12-17
 
 - Week strips show the last seven days with days off first and name each game's opponent. A Teams season sits on one row with a tally, and Teams and League keep the key in view. History charts use scales cut to their figures.
