@@ -1367,7 +1367,7 @@ through the `verify` check and the owner's approval of each merge. The live-seas
 `LAUNCH_DAY.md` still applies to the first completed slate; it is a verification, no longer the
 end of a freeze. Dependabot #131 and #128, held for the freeze, can be merged on their own checks.
 
-## D-98 — Fatigue scores and rest gaps print at one decimal, cut rather than rounded (2026-10-16)
+## D-98 — Fatigue scores and rest gaps print at one decimal, cut rather than rounded (2026-10-16; the Game screen's detail line revised by D-200)
 
 Revises the display half of D-87; the comparison half stands. The owner wanted a smaller, cleaner
 figure ("X.Y, not X.YZ") with the calculation left alone. Nothing in the calculation changes: the
@@ -2881,7 +2881,7 @@ An unattended audit of security, performance and architecture, fixed on one bran
 - **D-75 is superseded.** Its two-second cap lived in `db/reconnect.ts`, written for the postgres.js driver. D-126 replaced that driver with node-postgres, which opens a fresh client on demand and has no reconnect backoff, and nothing imported the module. A connection that cannot be opened now fails at `connectionTimeoutMillis`, 5 seconds, in `src/lib/db/pool.ts`. Lowering that to 2 seconds was not tried: a slow first TLS handshake would then fail reads that succeed today.
 - **Python gets no scheduled Dependabot updates.** The audit first proposed them and then turned them down. CI installs only `ml/requirements.txt`, the pinned modeling environment, so a routine bump elsewhere would merge untested. Advisories already open PRs: the dependency graph tracks the three files.
 - **The Cup schedule read is unchanged.** `getCupSchedulePending` reads every 2026-27 game on each slate, game, team and schedule read from 2026-12-05. Caching it would weaken the rule that an estimate with incomplete inputs is withheld, and trimming columns saves little. It needs `pg_stat_statements` from production before anything is changed. Its season is now bound from the targets, not written into the SQL.
-- **Open, for the owner: D-98 and the Game screen.** ADR 0017 says D-98 (one decimal, cut) still holds, but "The numbers behind it" on Game prints two decimals, as the approved prototype did and as `e2e/game.spec.ts` pins. `cutToTenths()` is imported by no page. Either the Game line moves to one decimal or ADR 0017 and D-98 say that this line shows two. Nothing was changed.
+- **D-98 and the Game screen, settled by D-200.** ADR 0017 says D-98 (one decimal, cut) still holds, but "The numbers behind it" on Game prints two decimals, as the approved prototype did and as `e2e/game.spec.ts` pins. `cutToTenths()` is imported by no page. Either the Game line moves to one decimal or ADR 0017 and D-98 say that this line shows two. Nothing was changed.
 
 ## D-199 — Error reports match the privacy page (2026-12-26)
 
@@ -2891,3 +2891,15 @@ The privacy page says that a Sentry report has the error, the page address and t
 - **An SDK update gets checked.** The type check fails if an option used here disappears or `dataCollection` gets a new key. `sentry-report-server.test.ts` and `sentry-report-browser.test.ts` start the real SDK with the site's own settings. They fail if another part of it starts to run, or if a report holds one of the private values they plant. Any other new option, or a change on Sentry's servers, would pass, so read the release notes before an update.
 - **No location.** Sentry's server looks up a city from the connection even when it is told not to keep the address. It skips that when a report already has a location, so each report carries an empty one.
 - **Given up:** the clicks and requests that led to an error, and Sentry's counts of visits, requests and crash-free sessions.
+
+## D-200 — The owner's answers to the 2026-12-15 audit (2026-12-28)
+
+D-198 and the audit report left these choices to the owner, who took the recommended answer on each.
+
+- **"The numbers behind it" on Game keeps two decimals.** This revises D-98 for that one line. The line shows how the gap was made, and at two decimals the two scores always subtract to the printed gap. Cut to one, they are off by 0.1 in 20,889 of 48,431 games (D-98). No code changed.
+- **A database connection still has 5 seconds to open** (`connectionTimeoutMillis` in `src/lib/db/pool.ts`). Rejected: a shorter limit, which could fail a slow first TLS handshake that succeeds today.
+- **GitHub refuses an action that is not pinned to a full commit.** Every workflow here already pins its actions, so this stops a later edit or a compromised tag, not a current job. An action that itself calls an unpinned one is refused too, so check that before you add or update one.
+- **GitHub deletes a branch once its pull request is merged.** `data-publications` is safe while it is never the source of a pull request.
+- **Actions may still create pull requests.** The officiating refresh opens one for each data update.
+
+Still open: whether the Cup schedule read needs a bound. That takes `pg_stat_statements` from production.

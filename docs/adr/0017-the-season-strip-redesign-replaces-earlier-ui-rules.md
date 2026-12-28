@@ -230,7 +230,7 @@ These are superseded as rules for the UI and stay as history:
   - D-22 (venue baseline);
   - D-52;
   - D-55;
-  - D-86, D-87 and D-98 (precision);
+  - D-86, D-87 and D-98 (precision), except that "The numbers behind it" on Game shows two decimals (D-200);
   - D-91;
   - D-92;
   - D-109 ("rested team at home");

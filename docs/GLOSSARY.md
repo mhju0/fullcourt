@@ -17,7 +17,7 @@ a fixture requires a reviewed identity/tip-time operation. See [game lifecycle](
 
 **Rest advantage**: `away fatigue score − home fatigue score`. Positive favours the home team; negative favours the visitor. Avoid “fatigue advantage” and “rest score.”
 
-**Neutral/no-call band**: An absolute rest advantage below `0.5`. The gap is compared at the fatigue scores' two decimals (`restAdvantageDifferential`, D-87), so a gap of 0.50 is a call and 0.49 is not. The site prints both cut to one decimal (0.5 and 0.4, D-98), which keeps the printed figure on the same side of 0.5. This band is unrelated to a neutral-site venue.
+**Neutral/no-call band**: An absolute rest advantage below `0.5`. The gap is compared at the fatigue scores' two decimals (`restAdvantageDifferential`, D-87), so a gap of 0.50 is a call and 0.49 is not. Game prints both at those two decimals (D-200), so the printed figure is on the same side of 0.5 as its label. This band is unrelated to a neutral-site venue.
 
 **Rest edge size**: The size of an absolute rest advantage outside the neutral band: small from `0.5` to under `3`, medium from `3` to under `5`, large at `5` or more (D-101). A combined count of medium and large reads “3+ rest edges” on every tab (D-108). The label names the gap only; which games are counted is said beside it. The Games board and BY TEAM mark and count medium and large only when the rested team is at home off a neutral site (`restEdgeSize`), so their tiles say so beside the figure (“at home”, “rested team at home”). Schedule Edge counts them whichever team is at home and says so. “Big edge” is retired (D-108). Does rest matter? (`/history`) reads the three sizes against home court (D-102, D-172).
 
